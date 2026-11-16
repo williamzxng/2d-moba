@@ -1,0 +1,41 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {MouseButtons} from '../dist/controls.js';
+import {followCamera} from '../dist/camera.js';
+import {Game} from '../dist/engine.js';
+import {MAP,W,HEROES} from '../dist/data.js';
+
+test('held fire permits both other mouse buttons; release order is independent',()=>{
+ const m=new MouseButtons();m.update(1);assert.deepEqual(m.consume(),{attack:true,skill0:false,skill1:false});
+ m.update(3);assert.deepEqual(m.consume(),{attack:true,skill0:true,skill1:false});
+ m.update(7);assert.deepEqual(m.consume(),{attack:true,skill0:true,skill1:true});
+ m.update(5);assert.deepEqual(m.consume(),{attack:true,skill0:false,skill1:true});
+ m.update(4);assert.deepEqual(m.consume(),{attack:false,skill0:false,skill1:true});m.reset();assert.deepEqual(m.consume(),{attack:false,skill0:false,skill1:false});
+});
+test('a click between simulation frames survives release for one step',()=>{
+ const m=new MouseButtons();m.update(1);m.consume();m.update(3);m.update(1);assert.equal(m.consume().skill0,true);assert.equal(m.consume().skill0,false);assert.equal(m.consume().attack,true);
+});
+test('all six heroes fire and start both skills in the same simulation step',()=>{
+ for(let hero=0;hero<6;hero++){const g=new Game({hero}),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60,{attack:true,skill0:true,skill1:true,aim:{x:p.x+200,y:p.y-30}});assert.ok(p.attackCD>0);assert.ok(p.cd.every(n=>n>0));assert.equal(g.effects.filter(f=>f.type==='cast').length,2);}
+});
+test('camera stays still inside generous dead zone, eases at boundary, clamps, and snaps after recall',()=>{
+ const e={id:1,x:2500,y:800,h:65},c={x:2500,y:650,subject:1};followCamera(c,e,1200,700,.016);assert.equal(c.x,2500);assert.equal(c.y,650);
+ e.x+=180;e.y-=100;followCamera(c,e,1200,700,.016);assert.equal(c.x,2500);assert.equal(c.y,650);
+ e.x=2900;followCamera(c,e,1200,700,.016);assert.ok(c.x>2500&&c.x<2672);
+ e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x);
+ e.x=0;c.subject=2;followCamera(c,e,1200,700,.016);assert.equal(c.x,600);
+});
+test('map crossing takes over twice the old twelve-second trip without changing hero speed',()=>{assert.equal(W,8400);assert.ok((MAP.shops[1]-MAP.shops[0])/HEROES[0].speed>23);});
+test('animation enters takeoff, landing compression and directional impact states',()=>{
+ const g=new Game(),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60);g.step(1/60,{jump:true});assert.ok(p.jumpTime>0);assert.equal(p.grounded,false);
+ let landed=false;for(let i=0;i<100;i++){g.step(1/60,{move:1,drop:true});if(p.landTime>0){landed=true;assert.ok(p.landPower>0);break;}}assert.ok(landed);
+ const phase=p.runPhase;g.step(1/60,{move:1,drop:true});assert.ok(p.runPhase>phase);p.safe=0;g.damage(p,100,{type:'droid',team:1,x:p.x-100});assert.equal(p.hitDir,1);assert.ok(p.hitTime>0);assert.ok(p.hpTrail>p.hp);
+});
+test('enlarged turret capsule accepts low fire and remains reachable by melee',()=>{
+ const g=new Game({hero:1}),p=g.player,t=g.entities.find(t=>t.type==='turret'&&t.team===1&&t.y===920);g.entities=[p,t];p.x=t.x-75;p.y=t.y;p.face=1;p.safe=0;p.aim={x:t.x,y:t.y-35};const hp=t.hp;g.primary(p);assert.ok(t.hp<hp);assert.ok(t.h>p.h*3);
+ const before=t.hp;g.projectile(p,p.x,p.y-25,0,1000,100,{life:1,primary:true});for(let i=0;i<8;i++)g.updateShots(1/60);assert.ok(t.hp<before);
+});
+test('upper-lane bots continue flanking after a core opens and descend at the exit',()=>{
+ const g=new Game(),p=g.player;p.lane=1;p.x=3500;p.y=510;p.grounded=true;g.entities=g.entities.filter(e=>e.type!=='hero'||e===p);g.entities.find(e=>e.type==='turret'&&e.team===1&&e.y===510).alive=false;
+ assert.equal(g.botInput(p,1/60).drop,false);p.x=MAP.upperExits[1]+160;assert.equal(g.botInput(p,1/60).drop,true);
+});

@@ -5,14 +5,14 @@ export class Game {
   for(let i=0;i<6;i++){const def=order[i];this.spawnHero(def,i<3?0:1,i===0,!spectate&&i===0);}
   this.player=this.entities.find(e=>e.player);this.follow=this.player;
   this.announcement={text:'WELCOME TO MOSSBITE HOLLOW',sub:'Push the upper gate or both lower gates. Break their core.',until:5};
-  for(let t=0;t<2;t++){this.structure('core',t,t?4010:190,920,4400);this.structure('turret',t,t?2950:1250,510,2600);this.structure('turret',t,t?2710:1490,920,2200);this.structure('turret',t,t?3440:760,920,1800);}
+  for(let t=0;t<2;t++){this.structure('core',t,MAP.cores[t],920,4400);this.structure('turret',t,MAP.topGates[t],510,2600);this.structure('turret',t,MAP.outerGates[t],920,2200);this.structure('turret',t,MAP.innerGates[t],920,1800);}
   for(const x of MAP.creeps)this.spawnCreep(x);
  }
  random(){this.seed=(1664525*this.seed+1013904223)>>>0;return this.seed/4294967296;}
  emit(type,data={}){this.events.push({type,...data});if(this.events.length>160)this.events.shift();}
  entity(type,team,x,y,hp,r=24){const e={id:this.nextId++,type,team,x,y,vx:0,vy:0,hp,maxHp:hp,r,h:type==='hero'?64:40,alive:true,grounded:false,face:team===0?1:-1,attackCD:0,anim:0,slow:0,stun:0,shield:0,shieldTime:0,hurt:0,kills:0,deaths:0,damageDealt:0,structureDamage:0};this.entities.push(e);return e;}
- spawnHero(def,team,player,human){const d=HEROES[def],index=this.entities.filter(e=>e.type==='hero'&&e.team===team).length,e=this.entity('hero',team,team?3790-index*65:410+index*65,920,d.hp, d.id==='bront'?33:24);Object.assign(e,{def,player,human,h: d.id==='bront'?77:65,solar:230,cd:[0,0],upgrades:Array.from({length:4},()=>Array(6).fill(0)),jumps:0,drop:0,padCD:0,recall:0,respawn:0,aiTimer:0,lane:index%2,aim:{x:2100,y:870},retreat:false,buff:0,history:[],safe:1,level:1});return e;}
- structure(type,team,x,y,hp){const e=this.entity(type,team,x,y,hp,type==='core'?76:52);e.h=type==='core'?235:165;e.grounded=true;return e;}
+ spawnHero(def,team,player,human){const d=HEROES[def],index=this.entities.filter(e=>e.type==='hero'&&e.team===team).length,e=this.entity('hero',team,MAP.shops[team]+(team?-1:1)*index*65,920,d.hp, d.id==='bront'?33:24);Object.assign(e,{def,player,human,h: d.id==='bront'?77:65,solar:230,cd:[0,0],upgrades:Array.from({length:4},()=>Array(6).fill(0)),jumps:0,drop:0,padCD:0,recall:0,respawn:0,aiTimer:0,lane:index%2,aim:{x:W/2,y:870},runPhase:0,landTime:0,jumpTime:0,hitTime:0,lean:0,retreat:false,buff:0,history:[],safe:1,level:1});return e;}
+ structure(type,team,x,y,hp){const e=this.entity(type,team,x,y,hp,type==='core'?92:78);e.h=type==='core'?310:285;e.grounded=true;return e;}
  spawnCreep(x){const e=this.entity('creep',2,x,MAP.jungle,300,22);e.home=x;e.h=35;e.attackCD=1;return e;}
  level(t){return 1+Math.floor(Math.sqrt(this.teamXP[t]/90));}
  stats(e){const d=HEROES[e.def],u=e.upgrades,level=this.level(e.team);return {hp:d.hp+u[3][0]*160+(level-1)*40,speed:d.speed*(1+u[3][1]*.08)*(e.slow>0?.6:1)*(e.buff>0?1.28:1),jump:d.jump*(1+u[3][2]*.08),damage:d.damage*(1+u[2][0]*.18+(level-1)*.025),rate:d.rate/(1+u[2][1]*.12),range:d.range*(1+u[2][2]*.14)+u[2][3]*12,regen:5+u[3][3]*10,income:1.8+u[3][5]*.7};}
@@ -20,7 +20,7 @@ export class Game {
   if(this.waveIn<=0){this.spawnWave();this.waveIn=16;}
   if(this.creepIn<=0){for(const x of MAP.creeps)if(!this.entities.some(e=>e.type==='creep'&&e.alive&&e.home===x))this.spawnCreep(x);this.creepIn=18;}
   for(const e of this.entities){if(!e.alive){if(e.type==='hero'){e.respawn-=dt;if(e.respawn<=0)this.revive(e);}continue;}
-   e.castTime=Math.max(0,(e.castTime||0)-dt);e.hurt=Math.max(0,e.hurt-dt);e.slow=Math.max(0,e.slow-dt);e.stun=Math.max(0,e.stun-dt);e.shieldTime-=dt;if(e.shieldTime<=0)e.shield=0;e.attackCD=Math.max(0,e.attackCD-dt);e.anim=Math.max(0,e.anim-dt);e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);
+   e.hpTrail=Math.max(e.hp,(e.hpTrail??e.hp)-e.maxHp*dt*.45);e.landTime=Math.max(0,(e.landTime||0)-dt);e.jumpTime=Math.max(0,(e.jumpTime||0)-dt);e.hitTime=Math.max(0,(e.hitTime||0)-dt);e.castTime=Math.max(0,(e.castTime||0)-dt);e.hurt=Math.max(0,e.hurt-dt);e.slow=Math.max(0,e.slow-dt);e.stun=Math.max(0,e.stun-dt);e.shieldTime-=dt;if(e.shieldTime<=0)e.shield=0;e.attackCD=Math.max(0,e.attackCD-dt);e.anim=Math.max(0,e.anim-dt);e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);
    if(e.type==='hero')this.heroStep(e,dt,e.human?input:this.botInput(e,dt));
    else if(e.type==='droid')this.droidStep(e,dt);
    else if(e.type==='turret'||e.type==='core'||e.type==='sentry')this.turretStep(e,dt);
@@ -29,36 +29,38 @@ export class Game {
   this.updateShots(dt);this.updateEffects(dt);this.updatePickups(dt);
   if(this.entities.length>110)this.entities=this.entities.filter(e=>e.alive||e.type==='hero'||e.type==='turret'||e.type==='core');
  }
- revive(e){e.alive=true;e.hp=this.stats(e).hp;e.maxHp=e.hp;e.x=e.team?3790:410;e.y=920;e.vx=0;e.vy=0;e.shield=0;e.cd=[0,0];e.retreat=false;e.recall=0;e.safe=1.4;e.solar+=30;this.fx('arrival',e.x,e.y-35,e.team,.9,70);this.emit('respawn',{id:e.id});}
- spawnWave(){this.wave++;for(let t=0;t<2;t++)for(let lane=0;lane<2;lane++)for(let i=0;i<2;i++){const siege=i===0&&(this.wave>=12||(this.turretsDown[1-t]>0&&this.wave%2===0));const start=lane?730:390;const e=this.entity('droid',t,t?W-start+i*50:start-i*50,lane?510:920,(siege?740:400)*(1+Math.min(1.5,this.wave*.055)),siege?26:19);Object.assign(e,{lane,siege,power:1+Math.min(1.5,this.wave*.055),h:siege?52:36,speed:siege?85:112});}if(this.wave===1)this.notify('DROIDS DEPLOYED','Stay behind your wave to attack turrets.');}
+ revive(e){e.alive=true;e.hitTime=0;e.hurt=0;e.landTime=0;e.jumpTime=0;e.castTime=0;e.attackAnim=0;e.dash=0;e.lean=0;e.runPhase=0;e.hp=this.stats(e).hp;e.maxHp=e.hp;e.hpTrail=e.hp;e.x=MAP.shops[e.team];e.y=920;e.vx=0;e.vy=0;e.shield=0;e.cd=[0,0];e.retreat=false;e.recall=0;e.safe=1.4;e.solar+=30;this.fx('arrival',e.x,e.y-35,e.team,.9,70);this.emit('respawn',{id:e.id});}
+ spawnWave(){this.wave++;const wavePower=1+Math.min(1.5,this.wave*.055)+Math.max(0,this.wave-24)*.055;for(let t=0;t<2;t++)for(let lane=0;lane<2;lane++)for(let i=0;i<2;i++){const siege=i===0&&(this.wave>=12||(this.turretsDown[1-t]>0&&this.wave%2===0));const start=lane?1460:780;const e=this.entity('droid',t,t?W-start+i*50:start-i*50,lane?510:920,(siege?740:400)*(wavePower),siege?26:19);Object.assign(e,{lane,siege,power:wavePower,h:siege?52:36,speed:siege?135:170});}if(this.wave===1)this.notify('DROIDS DEPLOYED','Stay behind your wave to attack turrets.');}
  physics(e,dt,drop=false){const old=e.y;e.vy+=1800*dt;e.x=clamp(e.x+e.vx*dt,50,W-50);e.y+=e.vy*dt;e.grounded=false;
   for(const p of PLATFORMS){if(drop&&p.kind!=='floor')continue;if(e.vy>=0&&old<=p.y+6&&e.y>=p.y&&e.x+e.r*.5>p.x&&e.x-e.r*.5<p.x+p.w){e.y=p.y;e.vy=0;e.grounded=true;e.jumps=0;break;}}
   if(e.y>H+100){e.y=920;e.vy=0;}
  }
  heroStep(e,dt,i){const s=this.stats(e),d=HEROES[e.def];e.maxHp=s.hp;e.hp=Math.min(e.hp,s.hp);e.buff=Math.max(0,e.buff-dt);e.padCD-=dt;e.drop=Math.max(0,e.drop-dt);e.safe=Math.max(0,e.safe-dt);e.cd=e.cd.map(n=>Math.max(0,n-dt));e.solar+=s.income*dt;e.hp=Math.min(s.hp,e.hp+s.regen*dt);
   if(i.aim)e.aim=i.aim;let move=i.move||0;if(e.stun>0)move=0;e.face=e.aim.x>=e.x?1:-1;
-  e.vx+=(move*s.speed-e.vx)*Math.min(1,dt*(e.grounded?18:10));
+  const previousVx=e.vx,wasGrounded=e.grounded;e.vx+=(move*s.speed-e.vx)*Math.min(1,dt*(e.grounded?18:10));
+  e.lean=(e.lean||0)+((move*.07+(e.vx-previousVx)*.002)*e.face-(e.lean||0))*Math.min(1,dt*12);if(e.grounded)e.runPhase=(e.runPhase||0)+Math.abs(e.vx)*dt/30;
   if(e.dash>0){e.dash-=dt;e.vx=e.dashDir*1050;e.vy=0;if(this.tick%3===0)this.fx('afterimage',e.x,e.y,e.team,.23,0,{def:e.def,face:e.face});for(const target of this.enemies(e,100))if(!e.dashHits.has(target.id)){this.damage(target,165*(1+e.upgrades[0][0]*.22),e);target.stun=.45;e.dashHits.add(target.id);}}
-  if(i.jump&&e.stun<=0&&(e.grounded||e.jumps<d.jumps)){e.vy=-s.jump;e.jumps++;e.grounded=false;this.fx('jump',e.x,e.y,e.team,.3,30);this.emit('jump',{player:e.player});}
+  if(i.jump&&e.stun<=0&&(e.grounded||e.jumps<d.jumps)){e.vy=-s.jump;e.jumpTime=.22;e.jumps++;e.grounded=false;this.fx('jump',e.x,e.y,e.team,.3,30);this.emit('jump',{player:e.player});}
   if(i.drop&&e.y<910){e.drop=.26;if(e.grounded)e.y+=8;}
-  this.physics(e,dt,e.drop>0);
-  if(e.padCD<=0&&e.y>880&&PADS.some(x=>Math.abs(x-e.x)<30)&&i.move&&!i.drop){e.vy=-1320;e.padCD=1.8;e.jumps=1;this.fx('jump',e.x,920,e.team,.55,65);this.emit('pad');}
+  const fallSpeed=e.vy;this.physics(e,dt,e.drop>0);if(!wasGrounded&&e.grounded&&fallSpeed>120){e.landTime=.24;e.landPower=clamp(fallSpeed/1000,.2,1);this.fx('land',e.x,e.y,e.team,.32,18+e.landPower*20);}
+  if(e.padCD<=0&&e.y>880&&PADS.some(x=>Math.abs(x-e.x)<30)&&i.move&&!i.drop){e.vy=-1320;e.jumpTime=.25;e.grounded=false;e.padCD=1.8;e.jumps=1;this.fx('jump',e.x,920,e.team,.55,65);this.emit('pad');}
   if(e.stun<=0){if(i.attack)this.primary(e);if(i.skill0)this.ability(e,0);if(i.skill1)this.ability(e,1);}
   const atBase=Math.abs(e.x-MAP.shops[e.team])<130&&e.y>820;e.atBase=atBase;
   if(atBase){e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.25*dt);if(!e.human&&e.solar>110&&this.tick%25===e.id%25)this.botBuy(e);}
-  if(i.recall&&!move&&!i.attack&&e.stun<=0){e.recall+=dt;if(e.recall>=2.4){e.x=e.team?3790:410;e.y=920;e.vx=0;e.vy=0;e.recall=0;e.retreat=false;this.fx('arrival',e.x,e.y-30,e.team,.8,80);this.emit('recall');}}
+  if(i.recall&&!move&&!i.attack&&e.stun<=0){e.recall+=dt;if(e.recall>=2.4){e.x=MAP.shops[e.team];e.y=920;e.vx=0;e.vy=0;e.recall=0;e.retreat=false;this.fx('arrival',e.x,e.y-30,e.team,.8,80);this.emit('recall');}}
   else e.recall=0;
  }
- enemies(e,range=Infinity){return this.entities.filter(t=>t.alive&&t.team!==e.team&&t.id!==e.id&&Math.hypot(t.x-e.x,(t.y-t.h*.5)-(e.y-e.h*.5))<range);}
+ targetY(t,y){return t.type==='turret'||t.type==='core'?clamp(y,t.y-t.h+25,t.y-25):t.y-t.h*.5;}
+ enemies(e,range=Infinity){return this.entities.filter(t=>t.alive&&t.team!==e.team&&t.id!==e.id&&Math.hypot(t.x-e.x,this.targetY(t,e.y-e.h*.5)-(e.y-e.h*.5))<range);}
  targets(e,range){return this.enemies(e,range).filter(t=>t.type!=='core'||!this.coreLocked(t));}
  coreLocked(e){if(e.type!=='core')return false;const towers=this.entities.filter(t=>t.type==='turret'&&t.team===e.team);return towers.some(t=>t.y===510&&t.alive)&&towers.some(t=>t.y===920&&t.alive);}
- primary(e){if(e.attackCD>0||e.stun>0)return;const d=HEROES[e.def],s=this.stats(e);e.attackCD=s.rate;e.anim=.16;e.attackAnim=.16;const origin={x:e.x,y:e.y-e.h*.58};const a=Math.atan2(e.aim.y-origin.y,e.aim.x-origin.x);
+ primary(e){if(!e.alive||e.attackCD>0||e.stun>0)return;const d=HEROES[e.def],s=this.stats(e);e.attackCD=s.rate;e.anim=.16;e.attackAnim=.16;const origin={x:e.x,y:e.y-e.h*.58};const a=Math.atan2(e.aim.y-origin.y,e.aim.x-origin.x);
   if(d.shotSpeed===0){this.fx('slash',e.x+e.face*45,e.y-40,e.team,.2,s.range);for(const target of this.targets(e,s.range))if((target.x-e.x)*e.face>-20){this.damage(target,s.damage,e,'primary');target.vx+=e.face*50;}}
   else this.projectile(e,origin.x+Math.cos(a)*28,origin.y+Math.sin(a)*28,a,d.shotSpeed,s.damage,{life:s.range/d.shotSpeed,r:5+e.upgrades[2][3]*2,kind:d.id==='luma'?'star':d.id==='nova'?'rail':'bullet',primary:true});
   this.emit('shoot',{id:e.id,player:e.player,kind:d.id});
  }
  projectile(owner,x,y,a,speed,damage,opts={}){this.shots.push({x,y,px:x,py:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage,owner,team:owner.team,r:6,life:1,kind:'bullet',hit:new Set(),...opts});}
- ability(e,slot){if(e.cd[slot]>0||e.stun>0)return false;const d=HEROES[e.def],u=e.upgrades[slot],mult=1+u[0]*.22,area=1+u[2]*.18,origin={x:e.x,y:e.y-40},a=Math.atan2(e.aim.y-origin.y,e.aim.x-origin.x);e.cd[slot]=d.skills[slot].cd*(1-u[1]*.12);e.anim=.35;
+ ability(e,slot){if(!e.alive||e.cd[slot]>0||e.stun>0)return false;const d=HEROES[e.def],u=e.upgrades[slot],mult=1+u[0]*.22,area=1+u[2]*.18,origin={x:e.x,y:e.y-40},a=Math.atan2(e.aim.y-origin.y,e.aim.x-origin.x);e.cd[slot]=d.skills[slot].cd*(1-u[1]*.12);e.anim=.35;
   if(u[3]){e.shield+=90*u[3];e.shieldTime=6;}if(u[4])e.hp=Math.min(e.maxHp,e.hp+80*u[4]);if(u[5])e.buff=1.8*u[5];
   e.castSlot=slot;e.castTime=.56;e.castDuration=.56;
   const delay=d.id==='bront'?.18:d.id==='nova'?.16:.1;
@@ -83,12 +85,12 @@ export class Game {
  aimPoint(e,max){const dx=e.aim.x-e.x,dy=e.aim.y-(e.y-35),len=Math.hypot(dx,dy),scale=Math.min(1,max/(len||1));return{x:clamp(e.x+dx*scale,30,W-30),y:clamp(e.y-35+dy*scale,120,900)};}
  field(type,owner,x,y,r,life,power){this.effects.push({type,owner,team:owner.team,x,y,r,life,maxLife:life,power,pulse:0});}
  areaDamage(e,x,y,r,damage){for(const t of this.entities)if(t.alive&&t.team!==e.team&&Math.hypot(t.x-x,t.y-t.h*.5-y)<r+t.r)this.damage(t,damage,e);}
- damage(t,value,source,kind='ability'){if(!t.alive||this.coreLocked(t)||(t.safe>0&&t.type==='hero'))return;let amount=value;if(t.type==='turret'||t.type==='core')amount*=kind==='primary'?1:.7;if(t.shield>0){const blocked=Math.min(t.shield,amount);t.shield-=blocked;amount-=blocked;}t.hp-=amount;t.hurt=.12;t.recall=0;const hero=source.type==='hero'?source:source.owner;if(hero){hero.damageDealt+=amount;if(t.type==='turret'||t.type==='core')hero.structureDamage+=amount;if(kind==='primary'){hero.hp=Math.min(hero.maxHp,hero.hp+amount*.1*hero.upgrades[2][4]);if(hero.upgrades[2][5])t.slow=.7*hero.upgrades[2][5];}}
+ damage(t,value,source,kind='ability'){if(!t.alive||this.coreLocked(t)||(t.safe>0&&t.type==='hero'))return;let amount=value;if(t.type==='turret'||t.type==='core')amount*=kind==='primary'?1:.7;if(t.shield>0){const blocked=Math.min(t.shield,amount);t.shield-=blocked;amount-=blocked;}t.hpTrail=Math.max(t.hpTrail||0,t.hp);t.hp-=amount;t.hurt=.12;t.hitTime=.25;t.hitDir=Math.sign(t.x-(source.x??t.x-1))||1;t.hitPower=clamp(amount/150,.3,1);t.recall=0;const hero=source.type==='hero'?source:source.owner;if(hero){hero.damageDealt+=amount;if(t.type==='turret'||t.type==='core')hero.structureDamage+=amount;if(kind==='primary'){hero.hp=Math.min(hero.maxHp,hero.hp+amount*.1*hero.upgrades[2][4]);if(hero.upgrades[2][5])t.slow=.7*hero.upgrades[2][5];}}
   if(amount>12&&(hero?.player||t.player)){const number=this.effects.find(f=>f.type==='number'&&f.target===t.id&&!f.solar&&f.life>.38);if(number){number.text+=Math.round(amount);number.life=.65;}else this.fx('number',t.x,t.y-t.h-25,source.team,.65,0,{text:Math.round(amount),crit:kind!=='primary',target:t.id});}
   if(t.hp<=0)this.kill(t,source);
  }
  kill(t,source){t.alive=false;t.hp=0;const hero=source.type==='hero'?source:source.owner;this.fx('explosion',t.x,t.y-t.h*.4,t.team,.65,t.type==='hero'?85:t.type==='turret'?150:45);this.emit('kill',{kind:t.type,player:t.player});
-  if(t.type==='hero'){t.deaths++;t.respawn=6+Math.min(6,this.time/70);t.solar=Math.max(0,t.solar-25);this.teamKills[1-t.team]++;if(hero){hero.kills++;hero.solar+=80;}this.teamXP[1-t.team]+=85;this.feed.unshift({killer:hero?HEROES[hero.def].name:source.type.toUpperCase(),victim:HEROES[t.def].name,team:source.team,until:this.time+7});this.feed=this.feed.slice(0,4);if(hero?.player)this.notify(hero.kills>1?'NICE WORK!':'FIRST TAKEDOWN',HEROES[t.def].name+' is out of the fight.');}
+  if(t.type==='hero'){t.deaths++;t.respawn=6+Math.min(18,this.time/35);t.solar=Math.max(0,t.solar-25);this.teamKills[1-t.team]++;if(hero){hero.kills++;hero.solar+=80;}this.teamXP[1-t.team]+=85;this.feed.unshift({killer:hero?HEROES[hero.def].name:source.type.toUpperCase(),victim:HEROES[t.def].name,team:source.team,until:this.time+7});this.feed=this.feed.slice(0,4);if(hero?.player)this.notify(hero.kills>1?'NICE WORK!':'FIRST TAKEDOWN',HEROES[t.def].name+' is out of the fight.');}
   else if(t.type==='turret'){this.turretsDown[t.team]++;this.teamXP[1-t.team]+=150;for(const h of this.entities.filter(a=>a.type==='hero'&&a.team!==t.team))h.solar+=95;const core=this.entities.find(a=>a.type==='core'&&a.team===t.team);this.notify('TURRET DESTROYED',this.coreLocked(core)?'The lower route has one more gate. Keep pushing!':t.team===0?'Our core is exposed. Defend the base!':'Their core is exposed. Push the advantage!');}
   else if(t.type==='core'){this.winner=1-t.team;this.notify('CORE DESTROYED','The hollow belongs to you.');this.emit('victory',{team:this.winner});}
   else if(t.type!=='sentry'){const reward=t.type==='creep'?18:t.siege?22:12;this.pickups.push({x:t.x,y:t.y-30,vy:-120,life:14,value:reward,team:source.team});if(source.team<2)this.teamXP[source.team]+=t.type==='creep'?10:8;if(t.type==='creep'&&hero)hero.hp=Math.min(hero.maxHp,hero.hp+140);}
@@ -96,7 +98,7 @@ export class Game {
  notify(text,sub){this.announcement={text,sub,until:this.time+3.7};}
  fx(type,x,y,team,life,r=20,extra={}){this.effects.push({type,x,y,team,life,maxLife:life,r,...extra});if(this.effects.length>360)this.effects.splice(0,30);}
  updateShots(dt){for(const s of this.shots){s.px=s.x;s.py=s.y;s.life-=dt;s.vy+=(s.gravity||0)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
-   for(const t of this.entities){if(!t.alive||t.team===s.team||s.hit.has(t.id))continue;const cx=t.x,cy=t.y-t.h*.5;const dx=s.x-s.px,dy=s.y-s.py,l=dx*dx+dy*dy,q=l?clamp(((cx-s.px)*dx+(cy-s.py)*dy)/l,0,1):0;
+   for(const t of this.entities){if(!t.alive||t.team===s.team||s.hit.has(t.id))continue;const cx=t.x,cy=this.targetY(t,s.y);const dx=s.x-s.px,dy=s.y-s.py,l=dx*dx+dy*dy,q=l?clamp(((cx-s.px)*dx+(cy-s.py)*dy)/l,0,1):0;
     if(Math.hypot(s.px+dx*q-cx,s.py+dy*q-cy)<t.r+s.r){s.hit.add(t.id);if(s.explode){s.life=0;break;}this.damage(t,s.damage,s.owner,s.primary?'primary':'ability');if(s.knock){t.vx=Math.sign(s.vx)*s.knock;t.vy=-240;t.stun=.35;}if(!s.pierce){s.life=0;break;}}
    }
    if(s.y>920||s.x<0||s.x>W)s.life=0;
@@ -107,17 +109,17 @@ export class Game {
    if(f.type==='heal'||f.type==='stasis'){f.pulse-=dt;if(f.pulse<=0){f.pulse=.25;for(const e of this.entities)if(e.alive&&e.type==='hero'&&Math.hypot(e.x-f.x,e.y-e.h*.5-f.y)<f.r){if(f.type==='heal'&&e.team===f.team)e.hp=Math.min(e.maxHp,e.hp+f.power*.25);if(f.type==='stasis'&&e.team!==f.team){e.slow=.5;this.damage(e,f.power*.25,f.owner);}}}}
   }this.effects=this.effects.filter(f=>f.life>0);}
  updatePickups(dt){for(const p of this.pickups){p.life-=dt;p.vy+=400*dt;p.y+=p.vy*dt;if(p.y>895){p.y=895;p.vy=0;}const h=this.entities.filter(e=>e.alive&&e.type==='hero'&&distance({x:e.x,y:e.y-30},p)<150*(1+e.upgrades[3][4]*.4)).sort((a,b)=>distance(a,p)-distance(b,p))[0];if(h){const dx=h.x-p.x,dy=h.y-30-p.y;p.x+=dx*dt*9;p.y+=dy*dt*9;if(Math.abs(dx)+Math.abs(dy)<40){h.solar+=p.value;p.life=0;this.fx('number',h.x,h.y-90,h.team,.8,0,{text:'+'+p.value,solar:true});if(h.player)this.emit('coin');}}}this.pickups=this.pickups.filter(p=>p.life>0);}
- droidStep(e,dt){const targets=this.targets(e,e.siege?430:145).filter(t=>Math.abs((t.y-t.h*.5)-(e.y-e.h*.5))<125).sort((a,b)=>distance(e,a)-distance(e,b));const target=targets[0];e.vx=target?0:e.face*e.speed;
-  if(e.lane===1&&((e.team===0&&e.x>3550)||(e.team===1&&e.x<650))){e.y+=8;e.drop=.3;e.lane=0;}e.drop=Math.max(0,(e.drop||0)-dt);this.physics(e,dt,e.drop>0);
-  if(target&&e.attackCD<=0){e.attackCD=e.siege?1.4:.8;e.anim=.2;if(e.siege)this.projectile(e,e.x,e.y-30,Math.atan2(target.y-target.h*.5-(e.y-30),target.x-e.x),550,100*(e.power||1),{r:9,life:1.2,kind:'orb'});else this.damage(target,36*(e.power||1),e,'primary');}
+ droidStep(e,dt){const targets=this.targets(e,e.siege?430:145).filter(t=>Math.abs(this.targetY(t,e.y-e.h*.5)-(e.y-e.h*.5))<125).sort((a,b)=>distance(e,a)-distance(e,b));const target=targets[0];e.vx=target?0:e.face*e.speed;
+  if(e.lane===1&&((e.team===0&&e.x>MAP.upperExits[1])||(e.team===1&&e.x<MAP.upperExits[0]))){e.y+=8;e.drop=.3;e.lane=0;}e.drop=Math.max(0,(e.drop||0)-dt);this.physics(e,dt,e.drop>0||e.lane===0);
+  if(target&&e.attackCD<=0){e.attackCD=e.siege?1.4:.8;e.anim=.2;if(e.siege)this.projectile(e,e.x,e.y-30,Math.atan2(this.targetY(target,e.y-30)-(e.y-30),target.x-e.x),550,100*(e.power||1),{r:9,life:1.2,kind:'orb'});else this.damage(target,36*(e.power||1),e,'primary');}
  }
  turretStep(e,dt){if(e.type==='sentry'){e.life-=dt;if(e.life<=0){e.alive=false;return;}this.physics(e,dt);}
-  if(e.type==='core'&&this.coreLocked(e))return;const range=e.reach||(e.type==='core'?430:550),targets=this.targets(e,range).filter(t=>Math.abs((t.y-t.h*.5)-(e.y-e.h*.5))<(e.type==='sentry'?220:160)&&t.type!=='turret'&&t.type!=='core'&&t.type!=='creep');
-  targets.sort((a,b)=>(a.type==='droid'?0:1)-(b.type==='droid'?0:1)||distance(e,a)-distance(e,b));const target=targets[0];e.target=target;if(!target||e.attackCD>0)return;e.attackCD=e.type==='sentry'?.55:.33;const y=e.y-(e.type==='core'?115:e.type==='sentry'?33:116);this.projectile(e,e.x,y,Math.atan2(target.y-target.h*.55-y,target.x-e.x),940,e.type==='sentry'?40*e.power:55,{r:7,life:.7,kind:'turret'});e.anim=.2;}
+  if(e.type==='core'&&this.coreLocked(e))return;const range=e.reach||(e.type==='core'?430:550),targets=this.targets(e,range).filter(t=>Math.abs(this.targetY(t,e.y-e.h*.5)-(e.y-e.h*.5))<(e.type==='sentry'?220:160)&&t.type!=='turret'&&t.type!=='core'&&t.type!=='creep');
+  targets.sort((a,b)=>(a.type==='droid'?0:1)-(b.type==='droid'?0:1)||distance(e,a)-distance(e,b));const target=targets[0];e.target=target;if(!target||e.attackCD>0)return;e.attackCD=e.type==='sentry'?.55:.33;const y=e.y-(e.type==='core'?155:e.type==='sentry'?33:178);this.projectile(e,e.x,y,Math.atan2(target.y-target.h*.55-y,target.x-e.x),940,e.type==='sentry'?40*e.power:55,{r:7,life:.7,kind:'turret'});e.anim=.2;}
  creepStep(e,dt){const target=this.entities.find(t=>t.alive&&t.type==='hero'&&distance(e,t)<120);e.vx=Math.sin(this.time*1.2+e.id)*14;this.physics(e,dt);if(target&&e.attackCD<=0){e.attackCD=1.3;this.damage(target,25,e);}}
- botInput(e,dt){const s=this.stats(e),ratio=e.hp/e.maxHp;const atHome=e.team===0?e.x<580:e.x>3620;if(ratio<.25)e.retreat=true;if(atHome&&ratio>.9)e.retreat=false;
+ botInput(e,dt){const s=this.stats(e),ratio=e.hp/e.maxHp;const atHome=Math.abs(e.x-MAP.shops[e.team])<180;if(ratio<.25)e.retreat=true;if(atHome&&ratio>.9)e.retreat=false;
   const origin={x:e.x,y:e.y-e.h*.5};let targets=this.targets(e,950).filter(t=>t.type!=='creep'||ratio<.6).sort((a,b)=>{const score=t=>Math.hypot(t.x-e.x,(t.y-e.y)*1.6)+(t.type==='hero'?-180:0)+(t.type==='turret'?80:0);return score(a)-score(b);});let target=targets[0];
-  const rivalCore=this.entities.find(t=>t.type==='core'&&t.team!==e.team);let dest=e.team===0?3950:250,goalY=e.lane?510:920;
+  const rivalCore=this.entities.find(t=>t.type==='core'&&t.team!==e.team);let dest=MAP.cores[1-e.team],goalY=e.lane?510:920;
   const coreOpen=!this.coreLocked(rivalCore);
   if(!e.retreat&&coreOpen&&Math.abs(rivalCore.x-e.x)<1000)target=rivalCore;
   // One hero on each crew maintains lane pressure instead of joining every chase.
@@ -125,22 +127,23 @@ export class Game {
    const objective=coreOpen?rivalCore:this.entities.filter(t=>t.alive&&t.team!==e.team&&t.type==='turret'&&t.y===510).sort((a,b)=>distance(e,a)-distance(e,b))[0];
    if(objective){dest=objective.x;goalY=objective.y;target=Math.abs(objective.x-e.x)<1000?objective:null;}
   }
-  if(!this.coreLocked(rivalCore)){goalY=920;dest=rivalCore.x;}
-  if(e.retreat){dest=e.team===0?410:3790;goalY=920;}
+  // Keep the upper-lane flanker on its route after opening a core; do not collapse both lanes into a permanent mid-lane fight.
+  if(coreOpen){const exit=MAP.upperExits[1-e.team],upperRoute=e.lane===1&&(e.team===0?e.x<exit:e.x>exit);goalY=upperRoute?MAP.upper:MAP.floor;dest=upperRoute?exit+(e.team===0?90:-90):rivalCore.x;if(upperRoute)target=targets.find(t=>Math.abs(t.y-MAP.upper)<120)||null;}
+  if(e.retreat){dest=MAP.shops[e.team];goalY=920;}
   else if(target&&Math.abs(target.y-e.y)<250){dest=target.x;goalY=target.y;}
-  let move=Math.sign(dest-e.x),jump=false,drop=false,attack=false;const vertical=target?Math.abs((target.y-target.h*.5)-(e.y-e.h*.5)):0,desiredRange=s.range<150?Math.sqrt(Math.max(400,s.range*s.range-vertical*vertical))*.65:s.range*.6;
+  let move=Math.sign(dest-e.x),jump=false,drop=false,attack=false;const vertical=target?Math.abs(this.targetY(target,e.y-e.h*.5)-(e.y-e.h*.5)):0,desiredRange=s.range<150?Math.sqrt(Math.max(400,s.range*s.range-vertical*vertical))*.65:s.range*.6;
   if(target&&!e.retreat&&Math.abs(target.y-e.y)<150){const dx=target.x-e.x;if(Math.abs(dx)<desiredRange)move=Math.abs(dx)<desiredRange*.55?-Math.sign(dx):0;
    if(target.type==='turret'||target.type==='core'){const cover=this.entities.some(t=>t.alive&&t.team===e.team&&t.type==='droid'&&Math.abs(t.x-target.x)<490&&Math.abs(t.y-target.y)<100);if(!cover&&Math.abs(dx)<600&&ratio<.7)move=-Math.sign(dx);}
-   attack=distance(origin,{x:target.x,y:target.y-target.h*.5})<s.range+40;
+   attack=distance(origin,{x:target.x,y:this.targetY(target,origin.y)})<s.range+40;
   }
   if(goalY<e.y-120&&!e.retreat){const pad=PADS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);move=Math.sign(pad-e.x)||e.face;if(e.y<goalY-25&&e.vy<0)move=Math.sign(dest-e.x);}
   if(goalY>e.y+100&&e.grounded){drop=true;move=Math.sign(dest-e.x);}
   if(goalY>=e.y-80&&e.y>880&&PADS.some(x=>Math.abs(x-e.x)<50))drop=true;
   if(target&&target.type==='hero'&&e.grounded&&!e.retreat&&this.random()<dt*.45)jump=true;
   if(e.vy<0&&e.y<550&&Math.abs(dest-e.x)<180)move=Math.sign(dest-e.x);
-  e.aiTimer-=dt;if(e.aiTimer<=0){e.aiTimer=.18+this.random()*.12;e.botAim=target?{x:target.x+target.vx*.1+(this.random()-.5)*80,y:target.y-target.h*.5+(this.random()-.5)*50}:{x:e.x+move*300,y:e.y-35};}
+  e.aiTimer-=dt;if(e.aiTimer<=0){e.aiTimer=.18+this.random()*.12;e.botAim=target?{x:target.x+target.vx*.1+(this.random()-.5)*80,y:this.targetY(target,origin.y)+(this.random()-.5)*50}:{x:e.x+move*300,y:e.y-35};}
   const aim=e.botAim||e.aim;
-  const close=target&&distance(origin,{x:target.x,y:target.y-target.h*.5})<480;const id=HEROES[e.def].id;
+  const close=target&&distance(origin,{x:target.x,y:this.targetY(target,origin.y)})<480;const id=HEROES[e.def].id;
   let skill0=close&&!e.retreat,skill1=close&&!e.retreat;if(id==='vex'){skill0=close&&Math.abs(target.x-e.x)>90;skill1=close&&distance(e,target)<165;}if(id==='bront'){skill0=close&&distance(e,target)<210;skill1=ratio<.65;}if(id==='luma')skill0=ratio<.7||this.entities.some(t=>t.type==='hero'&&t.team===e.team&&t.alive&&t.hp<t.maxHp*.7&&distance(t,e)<200);
   const recall=e.retreat&&!this.enemies(e,450).some(t=>t.type==='hero');if(recall)move=0;
   return{move,jump,drop,attack:attack&&!e.retreat,aim,skill0,skill1,recall};

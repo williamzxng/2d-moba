@@ -2,15 +2,17 @@
 
 An original desktop browser platform MOBA demo, inspired by the movement, lane pressure, and HUD arrangement of Awesomenauts. Six playable heroes, the two-lane Mossbite Hollow swamp, one human plus five local bots, or an all-bot spectator match.
 
-## Cartoon Cut — visual overhaul
+## Wild Frontier — movement and clarity pass
 
-The original generated panorama has been removed. All scene artwork is now original Canvas/SVG geometry: muted parallax tree silhouettes, dark chunky terrain, and continuous cream-colored walking edges. The camera is approximately 34% closer at 1280×720. Heroes have stronger proportions, gates and cores are larger, and the base shop is a full cartoon garage with a shopkeeper.
+The battlefield is now 8,400 world units wide, twice the previous width. Rook takes about 24 seconds to travel between shops without obstacles, up from about 12 seconds. Two long lanes, central jungle pockets and launchers preserve vertical traversal. The upper gate or both lower gates must fall before the enemy core becomes vulnerable. Droids descend through exit ledges, and upper-lane bots keep flanking after a core opens. Late waves strengthen and late respawns lengthen to allow decisive pushes across the expanded map.
 
-Mossbite Hollow takes its route relationships from Ribbit IV: a shorter upper lane, a longer lower lane, two central jungle pockets and a central bottom-to-top launcher. Each team has one upper gate and two lower gates. Destroy the upper gate **or both lower gates** to expose the enemy core. Hold S while crossing a launcher to stay in the lower lane. Droid waves gradually strengthen and begin deploying regular siege units after three minutes.
+The camera lets the hero move across a generous 38% horizontal and vertical dead zone. Normal jumps stay within the frame; launcher trips pan smoothly. Recall and spectator changes reset the camera immediately. Turrets are over three hero body heights, with updated collision volumes so low shots and melee still connect.
 
-Every ability has a brief cast wind-up and a distinct animated effect: grenade toss and jagged blast, rocket exhaust and recoil, dash afterimages, spinning blades, a ground spike wave, armor plates, a rail flash, a stasis lattice, an unfolding sentry, lightning arcs, healing motes, and telegraphed falling stars. Damage numbers are limited to your combat and combined when hits arrive together; healthy minions have no overhead bar.
+All scene artwork is original Canvas/SVG geometry: mint, coral and violet parallax trees, regional color palettes, reinforced terrain, bright walking edges, brass jungle machinery and detailed mechanical turrets. There is no generated background bitmap. Heroes use two-joint running legs, free-arm counter-swing, rising and falling poses, takeoff stretch, landing compression and dust, firing recoil, melee swings, and directional hit reactions. Existing distinct effects remain for all twelve abilities.
 
-The shop uses larger icon tiles, clear prices and two tier bars. Hover or focus an item for its explanation in the detail panel, then click to buy. The shop pauses the match.
+The compact HUD uses illustrated circular abilities at bottom center, segmented health, a small score/timer at top center, and the minimap and wallet at bottom right. The live shop is a left-side drawer with 24 separate illustrated item icons. Hover or focus an item to inspect it, then click to buy. The match continues while shopping; movement and combat inputs are suppressed until the drawer closes. Prices, two upgrade tiers, and three choices per row remain intact.
+
+Mouse buttons are tracked independently with MouseEvent button masks. You can hold left mouse to fire and press right or middle mouse to cast, in any release order. E remains the keyboard alternative to middle mouse. Brief clicks survive between simulation ticks, and focus loss clears held inputs.
 
 ## Run locally
 
@@ -58,7 +60,7 @@ Use a landscape desktop window, ideally 1920×1080. Choose **Watch a match** for
 
 Dependency-free JavaScript modules, Canvas 2D rendering, fixed-step 60 Hz local simulation, DOM menus and HUD, and original synthesized Web Audio music and effects. Bots use combat/retreat/shop rules, lane goals, jump-pad routes, and imperfect aiming. This is a local single-player demo; there is no network multiplayer, server simulation, account system, or match persistence. Only the mute preference is stored locally.
 
-`engine.js` is independent of the browser and covered by complete-match simulation tests. `art.js` contains original hero animation and icon artwork. `scene.js` draws the environment, structures, characters, projectiles, and ability effects. `audio.js` synthesizes the original soundtrack and effects. `tests/visual.html` is a developer contact sheet for inspecting all twelve abilities at wind-up, release and impact; temporarily serve it in `dist/` to use it locally.
+`engine.js` is independent of the browser and covered by complete-match simulation tests. `art.js` contains the hero rigs; `icons.js` contains the original illustrated SVG icons. `world-art.js` draws the environment and structures; `scene.js` composes the scene, health bars, projectiles and effects. `controls.js` and `camera.js` isolate input and camera behavior for regression checks. `audio.js` synthesizes the original soundtrack and effects. `tests/visual.html` is a developer contact sheet for inspecting all twelve abilities at wind-up, release and impact; `tests/motion.html` reviews every hero across six motion states. Temporarily serve these pages in `dist/` to use them locally.
 
 ## Visual references
 
@@ -68,3 +70,5 @@ References informed visual hierarchy and map topology. No Awesomenauts art, map 
 - [Map descriptions](https://awesomenauts.fandom.com/wiki/Maps): shorter upper lane, central jungle, compact vertical traversal.
 - [Jump pads](https://awesomenauts.fandom.com/wiki/Jump_Pads): central vertical route between the lanes.
 - [Shop mechanics](https://awesomenauts.fandom.com/wiki/Zork%27s_Mega_Shop): upgrades purchased at the healing base.
+
+Validation: all six fixed-seed bot matches reach a destroyed-core victory on the expanded map (approximately 6–21 minutes). The regression limit is 25 minutes to accommodate the doubled travel distance.

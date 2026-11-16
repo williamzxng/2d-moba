@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Motion pose verification</title>
+<style>body{background:#233a50;margin:0;color:#f0e8c7;font:12px Trebuchet MS,sans-serif}header{padding:10px 18px;display:flex;gap:15px;align-items:center}h1{font-size:16px;margin:0 auto 0 0}button{padding:7px 14px;background:#e9cf91;color:#233a50;border:0;border-radius:4px}main{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}figure{margin:0;background:#8aa9aa;position:relative}figcaption{position:absolute;left:6px;top:4px;font-size:10px;color:#263c51;font-weight:bold}canvas{display:block;width:100%;height:auto}</style>
+<header><h1>Six heroes · joint animation / pose review</h1><button id="toggle">Animate</button></header><main id="sheet"></main>
+<script type="module">
+import {HEROES} from '/data.js';import {drawHero} from '/art.js';
+const cells=[];let time=1.1,animate=false,last=0;
+const poses=['Idle','Run','Rising','Falling','Land','Hit'];
+for(const pose of poses)for(let def=0;def<6;def++){
+ const f=document.createElement('figure');f.innerHTML=`<figcaption>${HEROES[def].name} · ${pose}</figcaption><canvas width="210" height="110"></canvas>`;document.getElementById('sheet').append(f);cells.push({pose,def,c:f.querySelector('canvas').getContext('2d')});
+}
+function draw(){for(const {c,pose,def}of cells){c.clearRect(0,0,210,110);const e={def,id:def+1,x:98,y:105,face:1,vx:pose==='Run'?HEROES[def].speed:0,vy:pose==='Rising'?-500:pose==='Falling'?500:0,grounded:!['Rising','Falling'].includes(pose),aim:{x:250,y:65},runPhase:time*10,lean:pose==='Run'?.09:0,landTime:pose==='Land'?.12:0,landPower:1,hitTime:pose==='Hit'?.12:0,hitDir:-1,hitPower:1,hurt:pose==='Hit'?.1:0};drawHero(c,e,time,.81);}}
+document.getElementById('toggle').onclick=()=>animate=!animate;
+function tick(t){if(animate)time+=Math.min(.04,(t-last)/1000);last=t;draw();requestAnimationFrame(tick);}requestAnimationFrame(tick);
+</script></html>

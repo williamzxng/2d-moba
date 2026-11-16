@@ -6,9 +6,9 @@ export const HEROES = [
   {id:'mox',name:'MOX',role:'ENGINEER',tag:'Some assembly required.',color:'#ffd86c',dark:'#9d702d',hp:1180,speed:275,jump:700,jumps:2,damage:44,rate:.24,range:650,shotSpeed:950,body:'mox',desc:'A three-eyed tinkerer with an army in his backpack. Build a sentry, lob a shock orb, claim your turf.',skills:[{name:'Pocket sentry',icon:'turret',cd:13,desc:'Deploy an autonomous sentry for 14 seconds.'},{name:'Shock orb',icon:'bolt',cd:8,desc:'Launch an explosive orb that stuns enemies on impact.'}],stats:[4,2,3]},
   {id:'luma',name:'LUMA',role:'SUPPORT',tag:'A little light. A lot of bite.',color:'#c2a1ff',dark:'#6c4b9b',hp:1150,speed:290,jump:680,jumps:2,damage:52,rate:.32,range:710,shotSpeed:900,body:'luma',desc:'A luminous wanderer who keeps the crew in the fight. Restore allies, then make the stars fall on your enemies.',skills:[{name:'Healing grove',icon:'heart',cd:10,desc:'Grow a healing field that restores nearby teammates.'},{name:'Starfall',icon:'comet',cd:9,desc:'Call down three bursts of starlight at your aim point.'}],stats:[2,3,4]}
 ];
-export const W = 4200, H = 1150;
+export const W = 8400, H = 1150;
 export const TEAM = ['#55d9ff','#ff725c'];
-export const MAP = {name:'MOSSBITE HOLLOW',floor:920,upper:510,jungle:735,shops:[410,3790],creeps:[1630,2570]};
+export const MAP = {name:'MOSSBITE HOLLOW',floor:920,upper:510,jungle:735,shops:[820,7580],creeps:[3260,5140],cores:[380,8020],topGates:[2500,5900],outerGates:[2980,5420],innerGates:[1520,6880],upperExits:[1300,7100]};
 export const PLATFORMS = [
  {x:0,y:920,w:4200,h:230,kind:'floor'},
  {x:600,y:510,w:1320,h:100,kind:'island'}, {x:2280,y:510,w:1320,h:100,kind:'island'},
@@ -16,8 +16,8 @@ export const PLATFORMS = [
  {x:420,y:710,w:210,h:22,kind:'float'}, {x:3570,y:710,w:210,h:22,kind:'float'},
  {x:1590,y:735,w:360,h:48,kind:'garden'}, {x:2250,y:735,w:360,h:48,kind:'garden'},
  {x:1680,y:315,w:300,h:24,kind:'float'}, {x:2220,y:315,w:300,h:24,kind:'float'}
-];
-export const PADS = [660,1300,2100,2900,3540];
+].map(p=>({...p,x:p.x*2,w:p.w*2}));
+export const PADS = [1320,2600,4200,5800,7080];
 export const SHOP_ROWS = ['SKILL I','SKILL II','PRIMARY','UTILITY'];
 const abilityItems = [
  ['Overcharge','+22% ability power','burst'], ['Quick cycle','12% shorter cooldown','clock'], ['Wide lens','+18% reach / shield strength','field'],
