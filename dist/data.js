@@ -7,18 +7,17 @@ export const HEROES = [
   {id:'luma',name:'LUMA',role:'SUPPORT',tag:'A little light. A lot of bite.',color:'#c2a1ff',dark:'#6c4b9b',hp:1150,speed:290,jump:680,jumps:2,damage:52,rate:.32,range:710,shotSpeed:900,body:'luma',desc:'A luminous wanderer who keeps the crew in the fight. Restore allies, then make the stars fall on your enemies.',skills:[{name:'Healing grove',icon:'heart',cd:10,desc:'Grow a healing field that restores nearby teammates.'},{name:'Starfall',icon:'comet',cd:9,desc:'Call down three bursts of starlight at your aim point.'}],stats:[2,3,4]}
 ];
 export const W = 4200, H = 1150;
-export const TEAM = ['#61e6ef','#ff776d'];
+export const TEAM = ['#55d9ff','#ff725c'];
+export const MAP = {name:'MOSSBITE HOLLOW',floor:920,upper:510,jungle:735,shops:[410,3790],creeps:[1630,2570]};
 export const PLATFORMS = [
  {x:0,y:920,w:4200,h:230,kind:'floor'},
- {x:340,y:510,w:1400,h:85,kind:'island'}, {x:2460,y:510,w:1400,h:85,kind:'island'},
- {x:1740,y:510,w:720,h:20,kind:'bridge'},
- {x:270,y:740,w:220,h:20,kind:'float'}, {x:3710,y:740,w:220,h:20,kind:'float'},
- {x:1380,y:725,w:270,h:20,kind:'float'}, {x:2550,y:725,w:270,h:20,kind:'float'},
- {x:1850,y:705,w:500,h:30,kind:'garden'},
- {x:1190,y:340,w:260,h:20,kind:'float'}, {x:2750,y:340,w:260,h:20,kind:'float'},
- {x:1920,y:310,w:360,h:20,kind:'float'}
+ {x:600,y:510,w:1320,h:100,kind:'island'}, {x:2280,y:510,w:1320,h:100,kind:'island'},
+ {x:1920,y:510,w:360,h:18,kind:'bridge'},
+ {x:420,y:710,w:210,h:22,kind:'float'}, {x:3570,y:710,w:210,h:22,kind:'float'},
+ {x:1590,y:735,w:360,h:48,kind:'garden'}, {x:2250,y:735,w:360,h:48,kind:'garden'},
+ {x:1680,y:315,w:300,h:24,kind:'float'}, {x:2220,y:315,w:300,h:24,kind:'float'}
 ];
-export const PADS = [590,1160,1720,2480,3040,3610];
+export const PADS = [660,1300,2100,2900,3540];
 export const SHOP_ROWS = ['SKILL I','SKILL II','PRIMARY','UTILITY'];
 const abilityItems = [
  ['Overcharge','+22% ability power','burst'], ['Quick cycle','12% shorter cooldown','clock'], ['Wide lens','+18% reach / shield strength','field'],

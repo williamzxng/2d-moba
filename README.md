@@ -1,6 +1,16 @@
 # Rift Rascals
 
-An original desktop browser platform MOBA demo, inspired by the movement, lane pressure, and HUD arrangement of Awesomenauts. Six playable heroes, a two-lane alien foundry, one human plus five local bots, or an all-bot spectator match.
+An original desktop browser platform MOBA demo, inspired by the movement, lane pressure, and HUD arrangement of Awesomenauts. Six playable heroes, the two-lane Mossbite Hollow swamp, one human plus five local bots, or an all-bot spectator match.
+
+## Cartoon Cut — visual overhaul
+
+The original generated panorama has been removed. All scene artwork is now original Canvas/SVG geometry: muted parallax tree silhouettes, dark chunky terrain, and continuous cream-colored walking edges. The camera is approximately 34% closer at 1280×720. Heroes have stronger proportions, gates and cores are larger, and the base shop is a full cartoon garage with a shopkeeper.
+
+Mossbite Hollow takes its route relationships from Ribbit IV: a shorter upper lane, a longer lower lane, two central jungle pockets and a central bottom-to-top launcher. Each team has one upper gate and two lower gates. Destroy the upper gate **or both lower gates** to expose the enemy core. Hold S while crossing a launcher to stay in the lower lane. Droid waves gradually strengthen and begin deploying regular siege units after three minutes.
+
+Every ability has a brief cast wind-up and a distinct animated effect: grenade toss and jagged blast, rocket exhaust and recoil, dash afterimages, spinning blades, a ground spike wave, armor plates, a rail flash, a stasis lattice, an unfolding sentry, lightning arcs, healing motes, and telegraphed falling stars. Damage numbers are limited to your combat and combined when hits arrive together; healthy minions have no overhead bar.
+
+The shop uses larger icon tiles, clear prices and two tier bars. Hover or focus an item for its explanation in the detail panel, then click to buy. The shop pauses the match.
 
 ## Run locally
 
@@ -18,7 +28,7 @@ Open http://127.0.0.1:4173. Run `npm test` for simulation and regression checks.
 |---|---|
 | A / D | Move |
 | W / Space | Jump; press again for double jump (Bront has one powerful jump) |
-| S | Drop through elevated platforms |
+| S | Drop through elevated platforms / bypass a jump pad |
 | Mouse | Aim |
 | Left mouse | Hold to fire |
 | Right mouse | Skill I |
@@ -29,7 +39,7 @@ Open http://127.0.0.1:4173. Run `npm test` for simulation and regression checks.
 | Escape | Pause / resume |
 | H | Toggle clean recording view |
 
-Destroy either enemy turret to expose their core, then destroy the core. Droids absorb turret fire. Neutral jungle critters restore health when defeated. Crystals buy upgrades at your base. Choose three upgrades per row, each with two tiers. Shopping pauses this local demo.
+Destroy the upper gate or both lower gates, then destroy the exposed core. Droids absorb turret fire. Neutral jungle critters restore health when defeated. Crystals buy upgrades at your base. Choose three upgrades per row, each with two tiers. Healing and purchases are available at the Pit Stop building.
 
 ## The roster
 
@@ -48,10 +58,13 @@ Use a landscape desktop window, ideally 1920×1080. Choose **Watch a match** for
 
 Dependency-free JavaScript modules, Canvas 2D rendering, fixed-step 60 Hz local simulation, DOM menus and HUD, and original synthesized Web Audio music and effects. Bots use combat/retreat/shop rules, lane goals, jump-pad routes, and imperfect aiming. This is a local single-player demo; there is no network multiplayer, server simulation, account system, or match persistence. Only the mute preference is stored locally.
 
-`engine.js` is independent of the browser and covered by complete-match simulation tests. `art.js` contains original procedural animated hero, structure, map, effect, and icon artwork. `audio.js` synthesizes the original soundtrack and effects. The background is a generated original illustration; details below.
+`engine.js` is independent of the browser and covered by complete-match simulation tests. `art.js` contains original hero animation and icon artwork. `scene.js` draws the environment, structures, characters, projectiles, and ability effects. `audio.js` synthesizes the original soundtrack and effects. `tests/visual.html` is a developer contact sheet for inspecting all twelve abilities at wind-up, release and impact; temporarily serve it in `dist/` to use it locally.
 
-## Background art provenance
+## Visual references
 
-Asset: `dist/assets/verdant-foundry.png` (1672×941). Generated with the built-in Image Generation tool; no game assets were copied from Awesomenauts. Final prompt:
+References informed visual hierarchy and map topology. No Awesomenauts art, map textures, sprites, or audio are shipped in this demo.
 
-> Use case: stylized-concept. Asset type: finished panoramic background painting for an original 2D side-scrolling platform battle game, Rift Rascals. Primary request: a lush alien jungle canyon around an ancient industrial foundry, featuring a monumental distant amber reactor ring, floating rocky islands, turquoise vegetation, purple mist, thin distant waterfalls, a warm peach and amber sunset sky and a distant planet. Style: polished original Saturday-morning cartoon, premium hand-painted 2D game environment with bold appealing shapes, atmospheric painterly depth and soft distant contrast. Composition: very wide 16:9 panoramic side-view, layered scenic backdrop with open space across middle for gameplay, detailed environment pushed into distance, no strong foreground objects. Backdrop only behind separate playable foreground. Lighting: warm luminous sunset against cool teal jungle, subtle amber reactor glow, adventurous inviting mood. Constraints: NO characters, NO people, NO creatures, NO UI, NO text or lettering, NO logos, NO watermark, NO foreground playable platforms. Not a screenshot, just the background art.
+- [Ribbit gameplay screenshot](https://upload.wikimedia.org/wikipedia/commons/5/59/Awesomenauts_-_Screenshot_09.jpg): quiet swamp silhouettes, cream walking edges, bright characters and effects.
+- [Map descriptions](https://awesomenauts.fandom.com/wiki/Maps): shorter upper lane, central jungle, compact vertical traversal.
+- [Jump pads](https://awesomenauts.fandom.com/wiki/Jump_Pads): central vertical route between the lanes.
+- [Shop mechanics](https://awesomenauts.fandom.com/wiki/Zork%27s_Mega_Shop): upgrades purchased at the healing base.
