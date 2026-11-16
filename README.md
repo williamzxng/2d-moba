@@ -1,12 +1,18 @@
 # Rift Rascals
 
-An original browser platform MOBA demo: six playable characters, an 8,400-unit two-lane jungle arena, one human plus five bots, or an all-bot spectator match. Inspired by Awesomenauts' launch-era roles and readable side-view combat; all artwork, characters, icons and audio are original.
+An original browser platform MOBA demo: six playable characters, a 13,200-unit two-lane jungle arena, one human plus five bots, or an all-bot spectator match. Inspired by Awesomenauts' launch-era roles and readable side-view combat; all artwork, characters, icons and audio are original.
 
-## Wild Frontier 04
+## Wild Frontier 05 — concept-driven action cartoon
 
-Six newly drawn curved character rigs have expressive faces, asymmetric costumes, articulated running legs, jump/landing poses, recoil, cast gestures and directional hit reactions. Cel-shaded Canvas artwork replaces basic geometric bodies. The world uses sculpted rock banks, tangled roots, flowering circular ruins, a central waterfall, honey/sage western scenery and orchid/coral eastern scenery. Dark character outlines and restrained scenery keep attacks readable.
+A generated [production concept sheet](art-direction/frontier-v5-concept.png) established this pass. The [exact prompt](art-direction/frontier-v5-prompt.txt) was used with the built-in image generation tool. The sheet is a design reference; the game recreates its characters and environment with native, animated Canvas paths rather than displaying the sheet as a background or sprites.
 
-The expanded topology includes two lanes, cover steps, two jungle grottos, five launch shafts, two crown stepping platforms and an upper health sanctuary. Solid rock blocks movement and shots on every side. Only thin teal walkways with downward chevrons allow upward passage and S-drop. Six health caches heal wounded heroes and respawn in 16–20 seconds; two crown caches restore 420 health. Four neutral critters also reward health when defeated. Every character can reach the crown using their own movement kit.
+The six characters now have deliberately different proportions: a long-coated hyena outlaw, a low reptilian duelist, a broad boiler-armored boar, a long-legged amphibian runner, a slender twin-engine pilot, and a tall winged medic. Small angular faces, hard cel-shadow planes, warm highlights, metal wear, straps, articulated limbs, recoil and hit reactions replace rounded mascot proportions. Weapon origins match each character's firing pose.
+
+The world is much brighter: turquoise skies, cyan waterfalls, emerald/lime foliage, coral plants, amber walking edges and blue-violet rock shadows. Mechanical towers, the shop and droids have stronger shaded material details. Crisp blue or red contours follow the actual character silhouette, leaving interior shading intact. A large cream-and-gold reticle has a dark outer stroke to stay legible over both sky and rock.
+
+The arena is 13,200 × 1,600 units. Rook travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 790 units above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
+
+Six health caches heal wounded heroes and respawn in 16–20 seconds. Two crown caches restore 420 health. Four neutral critters also reward health when defeated. Bots jump and advance when cover blocks their shots, and follow the expanded lane/launcher/drop routes. The fixed-step simulation catches up through ordinary rendering hitches so travel time remains consistent.
 
 The camera biases the controlled blue-team hero left of center, leaving room ahead into the lane, with a horizontal dead zone, generous vertical slack and eased follow. The red spectator view mirrors this. Recall and spectator changes reframe immediately; world edges clamp the camera.
 
@@ -69,9 +75,9 @@ Use a landscape desktop window, ideally 1920×1080. Watch a match gives hands-fr
 Dependency-free ES modules, Canvas 2D, fixed-step 60 Hz simulation, DOM HUD and synthesized Web Audio. Bots navigate solid cover, launch shafts, drop exits, combat, retreat, shopping and core routes. This is a local single-player demo without network multiplayer or match persistence. Only the mute preference is stored locally.
 
 - engine.js: match state and AI; kits.js: six launch-style kits; collision.js: swept solid terrain and one-way surfaces.
-- art.js: original articulated characters; world-art.js: environment and towers; kit-art.js: gadgets and ability effects; icons.js: illustrated SVG icons.
+- art.js: original articulated characters; world-art.js: environment and towers; kit-art.js: gadgets and ability effects; icons.js: illustrated SVG icons; team-art.js: silhouette outlines; base-art.js: shop and droids.
 - scene.js: composition and health bars; map-guide.js: route overview; controls.js and camera.js: input/framing.
-- Tests cover complete six-seed bot victories, all kits, simultaneous inputs, collision, camera, healing caches, shopping and every character reaching the crown.
+- 45 checks cover complete six-seed bot victories, all kits, simultaneous inputs, collision, camera, healing caches, shopping, the twenty-second lower-lane route, cover-aware AI and every character reaching the crown.
 - tests/visual.html and tests/motion.html are developer visual sheets. Temporarily copy them into dist/ to inspect locally; they are excluded from the published game.
 
 ## References

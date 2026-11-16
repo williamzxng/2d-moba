@@ -1,14 +1,14 @@
-import {HEROES,clamp} from './data.js';
+import {HEROES,WEAPON_POSES,clamp} from './data.js';
 import {terrainHit,obstacleAhead} from './collision.js';
 const middle=e=>({x:e.x,y:e.y-e.h*.55});
-export function ray(g,e,aim,range,width=22,friendly=false){const o=middle(e),angle=Math.atan2(aim.y-o.y,aim.x-o.x);let end={x:o.x+Math.cos(angle)*range,y:o.y+Math.sin(angle)*range};const wall=terrainHit(o.x,o.y,end.x,end.y);if(wall)end=wall;const length=Math.hypot(end.x-o.x,end.y-o.y),dx=Math.cos(angle),dy=Math.sin(angle);let hit=null,best=length;
+export function ray(g,e,aim,range,width=22,friendly=false,origin=null){const o=origin||middle(e),angle=Math.atan2(aim.y-o.y,aim.x-o.x);let end={x:o.x+Math.cos(angle)*range,y:o.y+Math.sin(angle)*range};const wall=terrainHit(o.x,o.y,end.x,end.y);if(wall)end=wall;const length=Math.hypot(end.x-o.x,end.y-o.y),dx=Math.cos(angle),dy=Math.sin(angle);let hit=null,best=length;
  for(const t of g.entities){if(!t.alive||t===e)continue;if(friendly?(t.team!==e.team||!['hero','droid'].includes(t.type)):(t.team===e.team||g.coreLocked(t)))continue;const cy=g.targetY(t,o.y),along=(t.x-o.x)*dx+(cy-o.y)*dy,across=Math.abs((t.x-o.x)*dy-(cy-o.y)*dx);if(along>=0&&along<=best&&across<width+t.r){hit=t;best=along;}}
  if(hit)end={x:o.x+dx*best,y:o.y+dy*best};return{origin:o,end,hit,angle};
 }
-export function primaryAttack(g,e){const d=HEROES[e.def],s=g.stats(e),o=middle(e),a=Math.atan2(e.aim.y-o.y,e.aim.x-o.x);e.cloak=0;
+export function primaryAttack(g,e){const d=HEROES[e.def],s=g.stats(e),pose=WEAPON_POSES[e.def],o={x:e.x+e.face*pose.x,y:e.y-pose.y},a=Math.atan2(e.aim.y-o.y,e.aim.x-o.x);e.cloak=0;
  if(d.id==='vex'){g.fx('slash',e.x+e.face*26,e.y-40,e.team,.2,s.range,{face:e.face});for(const target of g.targets(e,s.range))if((target.x-e.x)*e.face>-20&&!terrainHit(o.x,o.y,target.x,g.targetY(target,o.y)))g.damage(target,s.damage,e,'primary');}
- else if(d.id==='mox'||d.id==='luma'){const friendly=d.id==='luma',r=ray(g,e,e.aim,s.range,friendly?30:14,friendly);if(r.hit){if(friendly){r.hit.hp=Math.min(r.hit.maxHp,r.hit.hp+s.damage);r.hit.healed=.16;}else g.damage(r.hit,s.damage,e,'primary');}g.fx(friendly?'healRay':'laser',o.x,o.y,e.team,.14,0,{end:r.end,hit:!!r.hit});if(!friendly)e.laserTime=.15;}
- else g.projectile(e,o.x+Math.cos(a)*28,o.y+Math.sin(a)*28,a,d.shotSpeed,s.damage,{life:s.range/d.shotSpeed,r:d.id==='bront'?9:5+e.upgrades[2][3]*2,kind:d.id==='bront'?'rocket':d.id==='nova'?'water':'bullet',primary:true});
+ else if(d.id==='mox'||d.id==='luma'){const friendly=d.id==='luma',r=ray(g,e,e.aim,s.range,friendly?30:14,friendly,o);if(r.hit){if(friendly){r.hit.hp=Math.min(r.hit.maxHp,r.hit.hp+s.damage);r.hit.healed=.16;}else g.damage(r.hit,s.damage,e,'primary');}g.fx(friendly?'healRay':'laser',o.x+Math.cos(a)*Math.min(pose.length,Math.hypot(r.end.x-o.x,r.end.y-o.y)),o.y+Math.sin(a)*Math.min(pose.length,Math.hypot(r.end.x-o.x,r.end.y-o.y)),e.team,.14,0,{end:r.end,hit:!!r.hit});if(!friendly)e.laserTime=.15;}
+ else{const mx=o.x+Math.cos(a)*pose.length,my=o.y+Math.sin(a)*pose.length,wall=terrainHit(o.x,o.y,mx,my);if(wall)return;g.projectile(e,mx,my,a,d.shotSpeed,s.damage,{life:s.range/d.shotSpeed,r:d.id==='bront'?9:5+e.upgrades[2][3]*2,kind:d.id==='bront'?'rocket':d.id==='nova'?'water':'bullet',primary:true});}
 }
 export function releaseSkill(g,e,slot,aim){const id=HEROES[e.def].id,u=e.upgrades[slot],power=1+u[0]*.22,area=1+u[2]*.18,o=middle(e),a=Math.atan2(aim.y-o.y,aim.x-o.x);e.cloak=0;
  if(id==='rook'&&slot===0)for(let n=-1;n<=1;n++)g.projectile(e,o.x,o.y,a-.18+n*.14,580+n*65,100*power,{kind:'dynamite',life:.9+n*.06,r:7,gravity:660,explode:105*area,timed:true});

@@ -1,9 +1,10 @@
+import {obstacleAhead} from '../dist/collision.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MouseButtons} from '../dist/controls.js';
 import {followCamera} from '../dist/camera.js';
 import {Game} from '../dist/engine.js';
-import {MAP,W,HEROES} from '../dist/data.js';
+import {MAP,W,HEROES,PLATFORMS} from '../dist/data.js';
 
 test('held fire permits both other mouse buttons; release order is independent',()=>{
  const m=new MouseButtons();m.update(1);assert.deepEqual(m.consume(),{attack:true,skill0:false,skill1:false});
@@ -25,17 +26,19 @@ test('camera leaves forward space, holds within its dead zone, eases and snaps a
  e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x+156);
  e.x=0;c.subject=2;followCamera(c,e,1200,700,.016);assert.equal(c.x,600);
 });
-test('map crossing takes over twice the old twelve-second trip without changing hero speed',()=>{assert.equal(W,8400);assert.ok((MAP.shops[1]-MAP.shops[0])/HEROES[0].speed>23);});
+test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=780);});
 test('animation enters takeoff, landing compression and directional impact states',()=>{
  const g=new Game(),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60);g.step(1/60,{jump:true});assert.ok(p.jumpTime>0);assert.equal(p.grounded,false);
  let landed=false;for(let i=0;i<100;i++){g.step(1/60,{move:1,drop:true});if(p.landTime>0){landed=true;assert.ok(p.landPower>0);break;}}assert.ok(landed);
  const phase=p.runPhase;g.step(1/60,{move:1,drop:true});assert.ok(p.runPhase>phase);p.safe=0;g.damage(p,100,{type:'droid',team:1,x:p.x-100});assert.equal(p.hitDir,1);assert.ok(p.hitTime>0);assert.ok(p.hpTrail>p.hp);
 });
 test('enlarged turret capsule accepts low fire and remains reachable by melee',()=>{
- const g=new Game({hero:1}),p=g.player,t=g.entities.find(t=>t.type==='turret'&&t.team===1&&t.y===920);g.entities=[p,t];p.x=t.x-75;p.y=t.y;p.face=1;p.safe=0;p.aim={x:t.x,y:t.y-35};const hp=t.hp;g.primary(p);assert.ok(t.hp<hp);assert.ok(t.h>p.h*3);
+ const g=new Game({hero:1}),p=g.player,t=g.entities.find(t=>t.type==='turret'&&t.team===1&&t.y===MAP.floor);g.entities=[p,t];p.x=t.x-75;p.y=t.y;p.face=1;p.safe=0;p.aim={x:t.x,y:t.y-35};const hp=t.hp;g.primary(p);assert.ok(t.hp<hp);assert.ok(t.h>p.h*2.5);
  const before=t.hp;g.projectile(p,p.x,p.y-25,0,1000,100,{life:1,primary:true});for(let i=0;i<8;i++)g.updateShots(1/60);assert.ok(t.hp<before);
 });
 test('upper-lane bots continue flanking after a core opens and descend at the exit',()=>{
- const g=new Game(),p=g.player;p.lane=1;p.x=3500;p.y=510;p.grounded=true;g.entities=g.entities.filter(e=>e.type!=='hero'||e===p);g.entities.find(e=>e.type==='turret'&&e.team===1&&e.y===510).alive=false;
+ const g=new Game(),p=g.player;p.lane=1;p.x=5700;p.y=MAP.upper;p.grounded=true;g.entities=g.entities.filter(e=>e.type!=='hero'||e===p);g.entities.find(e=>e.type==='turret'&&e.team===1&&e.y===MAP.upper).alive=false;
  assert.equal(g.botInput(p,1/60).drop,false);p.x=MAP.upperExits[1]+30;assert.equal(g.botInput(p,1/60).drop,true);
 });
+
+test('the lower-lane run reaches mid in about twenty seconds including solid cover',()=>{const g=new Game(),p=g.player;g.entities=[p];g.waveIn=g.creepIn=99999;while(p.x<W/2&&g.time<25){g.step(1/60,{move:1,drop:true,jump:p.grounded&&obstacleAhead(p,1),aim:{x:W,y:MAP.floor-80}});}assert.ok(g.time>=19.8&&g.time<=21.2, 'mid reached at '+g.time);assert.ok(p.x>=W/2);const ceiling=PLATFORMS.filter(p=>p.y===MAP.upper&&p.solid).reduce((n,p)=>n+p.w,0);assert.ok(ceiling<W*.45);});

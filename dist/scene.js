@@ -1,4 +1,6 @@
+import {drawShop,drawDroid} from './base-art.js';
 import {HEROES,TEAM,W,H,MAP,PLATFORMS,PADS,clamp} from './data.js';
+import {TeamPainter} from './team-art.js';
 import {followCamera} from './camera.js';
 import {backdrop,terrain,landmarks,tower} from './world-art.js';
 import {drawHero} from './art.js';
@@ -12,7 +14,7 @@ function star(c,x,y,r,points,col,phase=0,inner=.48,stroke=INK,lw=2){const pts=[]
 function cross(c,x,y,size,col){line(c,x-size,y,x+size,y,col,4);line(c,x,y-size,x,y+size,col,4);}
 
 export class Renderer {
- constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.width=0;this.height=0;this.scale=1;this.offsetX=0;this.offsetY=0;this.dpr=1;}
+ constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.width=0;this.height=0;this.scale=1;this.offsetX=0;this.offsetY=0;this.dpr=1;this.teamPainter=new TeamPainter();}
  resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(w===this.width&&h===this.height&&dpr===this.dpr)return;this.width=w;this.height=h;this.dpr=dpr;this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.scale=w>=h?Math.max(w/1360,h/760):w/820;}
  screenToWorld(x,y){return{x:(x-this.offsetX)/this.scale,y:(y-this.offsetY)/this.scale};}
  background(g){backdrop(this.c,this.width,this.height,g.camera);}
@@ -30,11 +32,11 @@ export class Renderer {
   for(const a of live){if(a.type==='hero'){
     const col=TEAM[a.team];ell(c,a.x,a.y+2,27,5,col+'90');
     if(a.recall>0){const p=a.recall/2.4;c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.ellipse(a.x,a.y-5,45,14,0,-Math.PI/2,-Math.PI/2+TAU*p);c.stroke();for(let k=0;k<3;k++)line(c,a.x-22+k*22,a.y-10,a.x-22+k*22,a.y-10-p*95,col+'80',2);}
-    drawHero(c,a,t);aura(c,a,t);if(a.shield>0){c.save();c.translate(a.x,a.y-43);for(let k=0;k<3;k++){const ang=t*.8+k*TAU/3,xx=Math.cos(ang)*43,yy=Math.sin(ang)*51;poly(c,[[xx-10,yy-17],[xx+10,yy-17],[xx+15,yy],[xx,yy+20],[xx-15,yy]],'#c3f49a30',a.def===2?'#c3f49a':col,3);}c.restore();}
+    this.teamPainter.paint(c,a,t,g.follow.team);aura(c,a,t);if(a.shield>0){c.save();c.translate(a.x,a.y-43);for(let k=0;k<3;k++){const ang=t*.8+k*TAU/3,xx=Math.cos(ang)*43,yy=Math.sin(ang)*51;poly(c,[[xx-10,yy-17],[xx+10,yy-17],[xx+15,yy],[xx,yy+20],[xx-15,yy]],'#c3f49a30',a.def===2?'#c3f49a':col,3);}c.restore();}
     if(a.safe>0)ell(c,a.x,a.y-43,42,58,null,'#fff3d078',2);
     if(a.stun>0)for(let k=0;k<3;k++)star(c,a.x-18+k*18,a.y-112+Math.sin(t*10+k)*3,5,4,'#ffed8c',t);
-    if(!(a.cloak>0&&a.team!==g.follow.team))this.health(a,a.y-110,g);
-   }else if(a.type==='droid')this.droid(a,t);else if(a.type==='sentry')this.sentry(a,t);else if(a.type==='creep')this.creep(a,t);else gadget(c,a,t);
+    if(!(a.cloak>0&&a.team!==g.follow.team))this.health(a,a.y-[142,119,146,143,153,160][a.def],g);
+   }else if(a.type==='droid')this.droid(a,t);else if(a.type==='sentry')this.sentry(a,t);else if(a.type==='creep')this.creep(a,t);else if(a.type==='decoy')this.teamPainter.paint(c,a,t,g.follow.team);else gadget(c,a,t);
   }
   for(const p of g.pickups){const bob=Math.sin(t*5+p.x)*3;poly(c,[[p.x,p.y-8+bob],[p.x+6,p.y+bob],[p.x,p.y+8+bob],[p.x-6,p.y+bob]],'#ffe098',INK,2);}
   for(const shot of g.shots)if(shot.x>left&&shot.x<right)this.shot(shot,t);
@@ -44,24 +46,15 @@ export class Renderer {
  label(text,x,y,color='#fff1ce',size=12){const c=this.c;c.font=`900 ${size}px "Trebuchet MS",sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle=INK;c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);}
  landmarks(g,left,right){landmarks(this.c,g,left,right);for(const z of MAP.zones)if(z.x>left&&z.x<right){const c=this.c;c.save();c.globalAlpha=.75;this.label(z.title,z.x,z.y,'#e6e3c4',10);c.restore();}}
  platform(p){terrain(this.c,p);}
- pad(x,t,central){const c=this.c,y=920;rect(c,x-37,y-8,74,14,5,'#2d3e4c',INK,3);poly(c,[[x-25,y-10],[x,y-27],[x+25,y-10]],central?'#ffe386':'#bdcda1',INK,3);const phase=(t*1.4)%1;c.globalAlpha=(1-phase)*.75;poly(c,[[x-13,y-37-phase*40],[x,y-47-phase*40],[x+13,y-37-phase*40]],null,central?'#fff0b2':'#d5e3bc',3);c.globalAlpha=1;}
- shop(x,team,t){const c=this.c,y=920,col=TEAM[team];c.save();c.translate(x,y);
-  rect(c,-119,-164,238,161,14,'#c4b68c',INK,5);rect(c,-103,-144,206,133,7,'#5a6663',INK,4);rect(c,-52,-120,104,115,13,'#243b45',INK,5);
-  rect(c,-40,-108,80,98,8,'#efdba3',null);rect(c,-33,-99,66,88,5,'#d5bf87',null);rect(c,-101,-115,43,57,5,'#273b49',INK,3);cross(c,-80,-86,11,'#b1e494');
-  // Shopkeeper with a clear face and waving antenna.
-  ell(c,76,-85,28,30,'#ebbd6c',INK,4);ell(c,68,-91,7,9,'#fff1c4',INK,2);ell(c,86,-91,7,9,'#fff1c4',INK,2);ell(c,70,-90,2,4,INK);ell(c,88,-90,2,4,INK);line(c,67,-72,85,-72,INK,3);line(c,75,-114,82,-132+Math.sin(t*3)*3,INK,3);ell(c,82,-134+Math.sin(t*3)*3,4,4,col);
-  rect(c,47,-59,57,45,6,'#af7451',INK,3);rect(c,-126,-166,252,21,3,'#f5dfad',INK,4);
-  for(let k=0;k<7;k++)poly(c,[[-123+k*35,-163],[-88+k*35,-163],[-83+k*35,-132],[-128+k*35,-132]],k%2?'#f5dfad':team?'#bd6b53':'#4b8292',INK,2);
-  rect(c,-90,-213,180,42,8,'#f5e2b3',INK,5);this.label('THE PIT STOP',0,-186,'#fff1bc',19);
-  rect(c,-128,-12,256,15,4,'#778273',INK,4);line(c,-43,-2,43,-2,'#b0e6ad',6);this.label('SHOP  [Q]  +  HEAL',0,-232,'#fff1ce',12);c.restore();
- }
+ pad(x,t,central){const c=this.c,y=MAP.floor;rect(c,x-37,y-8,74,14,5,'#2d3e4c',INK,3);poly(c,[[x-25,y-10],[x,y-27],[x+25,y-10]],central?'#ffe386':'#bdcda1',INK,3);const phase=(t*1.4)%1;c.globalAlpha=(1-phase)*.75;poly(c,[[x-13,y-37-phase*40],[x,y-47-phase*40],[x+13,y-37-phase*40]],null,central?'#fff0b2':'#d5e3bc',3);c.globalAlpha=1;}
+ shop(x,team,t){drawShop(this.c,x,team,t,(...args)=>this.label(...args));}
  structure(e,g){tower(this.c,e,g);if(e.alive)this.health(e,e.y-e.h-24,g);}
  health(e,y,g){const c=this.c,hero=e.type==='hero',w=hero?69:144,h=hero?7:10,ratio=clamp(e.hp/e.maxHp,0,1),segments=hero?Math.ceil(e.maxHp/150):20;
   rect(c,e.x-w/2-3,y-3,w+6,h+6,1,INK,'#f6e4be',1.5);
   const gap=2,unit=w/segments;for(let k=0;k<segments;k++){const fill=clamp(ratio*segments-k,0,1),trail=clamp((e.hpTrail??e.hp)/e.maxHp*segments-k,0,1),xx=e.x-w/2+k*unit;rect(c,xx,y,unit-gap,h,0,'#4b333b',null);if(trail>0)rect(c,xx,y,(unit-gap)*trail,h,0,'#d96564',null);if(fill>0){rect(c,xx,y,(unit-gap)*fill,h,0,ratio<.25?'#f5c65b':'#a6e83c',null);line(c,xx,y+1,xx+(unit-gap)*fill,y+1,'#e0fa82',1);}}
   if(hero){this.label(HEROES[e.def].name,e.x,y-8,e===g.follow?'#fff0b8':'#e9ded0',11);poly(c,[[e.x-w/2-12,y-1],[e.x-w/2-6,y+3],[e.x-w/2-12,y+7]],TEAM[e.team],INK,1);if(e===g.follow)poly(c,[[e.x-4,y-29],[e.x+4,y-29],[e.x,y-24]],'#fff0b8',INK,1);}
  }
- droid(e,t){const c=this.c;c.save();c.translate(e.x,e.y);c.scale(e.face*(e.siege?1.17:1),e.siege?1.17:1);for(const k of[-1,1]){ell(c,k*14,-5,10,10,'#343d48',INK,3);line(c,k*14-4,-5,k*14+4,-5,'#8a9c9d',2);}rect(c,-22,-32,44,25,8,e.team?'#9c6b60':'#5a8191',INK,3);rect(c,-16,-29,31,9,3,TEAM[e.team],null);rect(c,12,-22,20,10,3,'#aeb5a6',INK,2);if(e.siege)rect(c,-14,-48,43,16,4,'#82918e',INK,3);c.restore();if(e.hp<e.maxHp*.95){line(c,e.x-16,e.y-44,e.x+16,e.y-44,INK,5);line(c,e.x-16,e.y-44,e.x-16+32*e.hp/e.maxHp,e.y-44,TEAM[e.team],3);}}
+ droid(e,t){drawDroid(this.c,e,t);}
  creep(e,t){const c=this.c;c.save();c.translate(e.x,e.y);const bob=Math.sin(t*4+e.id)*2;ell(c,0,-18+bob,23,21,'#b1b66f',INK,3);for(const k of[-1,1]){ell(c,k*14,-33+bob,9,9,'#d4d890',INK,3);ell(c,k*14+2,-33+bob,3,5,INK);ell(c,k*20,-3,11,5,'#7d985f',INK,2);}line(c,-8,-12+bob,10,-12+bob,INK,3);c.restore();}
  sentry(e,t){const c=this.c,p=clamp((14-e.life)*4,0,1);c.save();c.translate(e.x,e.y);c.scale(1,.25+.75*p);for(const k of[-1,1])line(c,k*8,-13,k*29,-1,INK,6);rect(c,-23,-43,46,32,6,'#e9b856',INK,4);rect(c,-18,-37,35,13,4,'#35414e',INK,3);ell(c,0,-30,6,6,TEAM[e.team]);line(c,0,-45,7,-60,INK,3);ell(c,7,-62,4,4,'#fff1a7');const a=e.target?Math.atan2(e.target.y-35-(e.y-29),e.target.x-e.x):Math.sin(t)*.3;c.save();c.translate(9,-26);c.rotate(a);rect(c,0,-7,28,14,3,'#7c888b',INK,3);c.restore();c.restore();}
  shot(s,t){const c=this.c,enemy=s.team===1,team=TEAM[s.team]||'#ffdc8f';c.save();c.translate(s.x,s.y);c.rotate(Math.atan2(s.vy,s.vx));
@@ -96,5 +89,5 @@ export class Renderer {
   else if(f.type==='jump'||f.type==='arrival'){ell(c,f.x,f.y,f.r*(.4+p*.7),f.r*.18,null,f.type==='jump'?'#eee4c3':team,3*(1-p)+1);}
   c.restore();
  }
- minimap(canvas,g){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sx=w/W,sy=h/1100;c.clearRect(0,0,w,h);const gradient=c.createLinearGradient(0,0,w,0);gradient.addColorStop(0,'#386b72');gradient.addColorStop(.5,'#7b5c71');gradient.addColorStop(1,'#4c5c89');c.fillStyle=gradient;c.fillRect(0,0,w,h);for(const p of PLATFORMS){c.fillStyle=p.drop?'#8dd9cd':'#b6aa89';c.fillRect(p.x*sx,p.y*sy,p.w*sx,3);}for(const x of PADS){c.fillStyle='#e8d49a';c.fillRect(x*sx-1,920*sy-5,2,4);}for(const p of g.healthPacks)if(!p.cooldown){c.fillStyle='#d6ff9e';c.fillRect(p.x*sx-2,p.y*sy-1,4,2);c.fillRect(p.x*sx-1,p.y*sy-2,2,4);}for(const a of g.entities){if(!a.alive||!['hero','turret','core','droid'].includes(a.type)||(a.cloak>0&&a.team!==g.follow.team))continue;const x=a.x*sx,y=(a.y-a.h*.5)*sy;c.fillStyle=TEAM[a.team];if(a.type==='core')c.fillRect(x-4,y-5,8,10);else if(a.type==='turret')c.fillRect(x-3,y-3,6,6);else{c.beginPath();c.arc(x,y,a.type==='hero'?3.5:1,0,TAU);c.fill();if(a===g.follow){c.strokeStyle='#fff4cd';c.lineWidth=2;c.beginPath();c.arc(x,y,6,0,TAU);c.stroke();}}}c.strokeStyle='#ffffff50';c.lineWidth=1;c.strokeRect((g.camera.x-this.width/this.scale/2)*sx,(g.camera.y-this.height/this.scale/2)*sy,this.width/this.scale*sx,this.height/this.scale*sy);}
+ minimap(canvas,g){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sx=w/W,sy=h/H;c.clearRect(0,0,w,h);const gradient=c.createLinearGradient(0,0,w,0);gradient.addColorStop(0,'#386b72');gradient.addColorStop(.5,'#7b5c71');gradient.addColorStop(1,'#4c5c89');c.fillStyle=gradient;c.fillRect(0,0,w,h);for(const p of PLATFORMS){c.fillStyle=p.drop?'#8dd9cd':'#b6aa89';c.fillRect(p.x*sx,p.y*sy,p.w*sx,3);}for(const x of PADS){c.fillStyle='#e8d49a';c.fillRect(x*sx-1,MAP.floor*sy-5,2,4);}for(const p of g.healthPacks)if(!p.cooldown){c.fillStyle='#d6ff9e';c.fillRect(p.x*sx-2,p.y*sy-1,4,2);c.fillRect(p.x*sx-1,p.y*sy-2,2,4);}for(const a of g.entities){if(!a.alive||!['hero','turret','core','droid'].includes(a.type)||(a.cloak>0&&a.team!==g.follow.team))continue;const x=a.x*sx,y=(a.y-a.h*.5)*sy;c.fillStyle=TEAM[a.team];if(a.type==='core')c.fillRect(x-4,y-5,8,10);else if(a.type==='turret')c.fillRect(x-3,y-3,6,6);else{c.beginPath();c.arc(x,y,a.type==='hero'?3.5:1,0,TAU);c.fill();if(a===g.follow){c.strokeStyle='#fff4cd';c.lineWidth=2;c.beginPath();c.arc(x,y,6,0,TAU);c.stroke();}}}c.strokeStyle='#ffffff50';c.lineWidth=1;c.strokeRect((g.camera.x-this.width/this.scale/2)*sx,(g.camera.y-this.height/this.scale/2)*sy,this.width/this.scale*sx,this.height/this.scale*sy);}
 }
