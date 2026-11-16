@@ -1,0 +1,8 @@
+import {W,H,MAP,PLATFORMS,PADS,TEAM} from './data.js';
+export function drawMapGuide(canvas,g){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sx=(w-80)/W,sy=(h-70)/H;c.clearRect(0,0,w,h);c.fillStyle='#233d4b';c.fillRect(0,0,w,h);c.save();c.translate(40,35);
+ for(const p of PLATFORMS){c.fillStyle=p.drop?'#75d6c5':'#788780';c.fillRect(p.x*sx,p.y*sy,p.w*sx,p.drop?3:Math.max(6,p.h*sy));if(p.solid){c.fillStyle='#e5d9a9';c.fillRect(p.x*sx,p.y*sy,p.w*sx,3);}}
+ c.font='700 11px Trebuchet MS';c.textAlign='center';for(const x of PADS){const xx=x*sx,y=MAP.floor*sy;c.strokeStyle='#edd390';c.lineWidth=2;c.setLineDash([3,5]);c.beginPath();c.moveTo(xx,y-7);c.lineTo(xx,MAP.upper*sy+7);c.stroke();c.setLineDash([]);c.fillStyle='#edd390';c.fillText('↑',xx,y-12);}
+ for(const p of g.healthPacks){c.fillStyle=p.cooldown?'#738979':'#d4ff9c';c.fillRect(p.x*sx-5,p.y*sy-2,10,4);c.fillRect(p.x*sx-2,p.y*sy-5,4,10);}
+ for(const e of g.entities){if(!e.alive||!['core','turret','hero'].includes(e.type)||(e.cloak>0&&e.team!==g.follow.team))continue;const x=e.x*sx,y=e.y*sy;c.fillStyle=TEAM[e.team];if(e.type==='hero'){c.beginPath();c.arc(x,y-6,e===g.follow?6:3,0,Math.PI*2);c.fill();if(e===g.follow){c.strokeStyle='#fff4ca';c.lineWidth=2;c.stroke();}}else{c.fillRect(x-5,y-17,10,17);}}
+ const labels=[['AURORA BASE',380,1080],['PIT STOP',820,1035],['CANOPY LANE',2550,320],['CROWN • HEALTH',4200,50],['FERN GROTTO',3450,850],['ORCHID GROTTO',4950,850],['LOWER LANE',2080,1080],['LOWER LANE',6250,1080],['CANOPY LANE',5850,320],['PIT STOP',7580,1035],['EMBER BASE',8020,1080]];
+ for(const[text,x,y]of labels){c.font='800 10px Trebuchet MS';c.lineWidth=4;c.strokeStyle='#233d4b';c.strokeText(text,x*sx,y*sy);c.fillStyle='#e5e0bc';c.fillText(text,x*sx,y*sy);}c.restore();}

@@ -18,11 +18,11 @@ test('a click between simulation frames survives release for one step',()=>{
 test('all six heroes fire and start both skills in the same simulation step',()=>{
  for(let hero=0;hero<6;hero++){const g=new Game({hero}),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60,{attack:true,skill0:true,skill1:true,aim:{x:p.x+200,y:p.y-30}});assert.ok(p.attackCD>0);assert.ok(p.cd.every(n=>n>0));assert.equal(g.effects.filter(f=>f.type==='cast').length,2);}
 });
-test('camera stays still inside generous dead zone, eases at boundary, clamps, and snaps after recall',()=>{
- const e={id:1,x:2500,y:800,h:65},c={x:2500,y:650,subject:1};followCamera(c,e,1200,700,.016);assert.equal(c.x,2500);assert.equal(c.y,650);
- e.x+=180;e.y-=100;followCamera(c,e,1200,700,.016);assert.equal(c.x,2500);assert.equal(c.y,650);
- e.x=2900;followCamera(c,e,1200,700,.016);assert.ok(c.x>2500&&c.x<2672);
- e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x);
+test('camera leaves forward space, holds within its dead zone, eases and snaps after recall',()=>{
+ const e={id:1,team:0,x:2500,y:800,h:65},c={x:2656,y:650,subject:1};followCamera(c,e,1200,700,.016);assert.equal(c.x,2656);assert.equal(c.y,650);
+ e.x+=50;e.y-=60;followCamera(c,e,1200,700,.016);assert.equal(c.x,2656);assert.equal(c.y,650);
+ e.x=2900;for(let i=0;i<100;i++)followCamera(c,e,1200,700,.016);const screenFraction=.5+(e.x-c.x)/1200;assert.ok(screenFraction<.44&&screenFraction>.3);
+ e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x+156);
  e.x=0;c.subject=2;followCamera(c,e,1200,700,.016);assert.equal(c.x,600);
 });
 test('map crossing takes over twice the old twelve-second trip without changing hero speed',()=>{assert.equal(W,8400);assert.ok((MAP.shops[1]-MAP.shops[0])/HEROES[0].speed>23);});
@@ -37,5 +37,5 @@ test('enlarged turret capsule accepts low fire and remains reachable by melee',(
 });
 test('upper-lane bots continue flanking after a core opens and descend at the exit',()=>{
  const g=new Game(),p=g.player;p.lane=1;p.x=3500;p.y=510;p.grounded=true;g.entities=g.entities.filter(e=>e.type!=='hero'||e===p);g.entities.find(e=>e.type==='turret'&&e.team===1&&e.y===510).alive=false;
- assert.equal(g.botInput(p,1/60).drop,false);p.x=MAP.upperExits[1]+160;assert.equal(g.botInput(p,1/60).drop,true);
+ assert.equal(g.botInput(p,1/60).drop,false);p.x=MAP.upperExits[1]+30;assert.equal(g.botInput(p,1/60).drop,true);
 });

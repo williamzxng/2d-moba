@@ -1,74 +1,84 @@
 # Rift Rascals
 
-An original desktop browser platform MOBA demo, inspired by the movement, lane pressure, and HUD arrangement of Awesomenauts. Six playable heroes, the two-lane Mossbite Hollow swamp, one human plus five local bots, or an all-bot spectator match.
+An original browser platform MOBA demo: six playable characters, an 8,400-unit two-lane jungle arena, one human plus five bots, or an all-bot spectator match. Inspired by Awesomenauts' launch-era roles and readable side-view combat; all artwork, characters, icons and audio are original.
 
-## Wild Frontier — movement and clarity pass
+## Wild Frontier 04
 
-The battlefield is now 8,400 world units wide, twice the previous width. Rook takes about 24 seconds to travel between shops without obstacles, up from about 12 seconds. Two long lanes, central jungle pockets and launchers preserve vertical traversal. The upper gate or both lower gates must fall before the enemy core becomes vulnerable. Droids descend through exit ledges, and upper-lane bots keep flanking after a core opens. Late waves strengthen and late respawns lengthen to allow decisive pushes across the expanded map.
+Six newly drawn curved character rigs have expressive faces, asymmetric costumes, articulated running legs, jump/landing poses, recoil, cast gestures and directional hit reactions. Cel-shaded Canvas artwork replaces basic geometric bodies. The world uses sculpted rock banks, tangled roots, flowering circular ruins, a central waterfall, honey/sage western scenery and orchid/coral eastern scenery. Dark character outlines and restrained scenery keep attacks readable.
 
-The camera lets the hero move across a generous 38% horizontal and vertical dead zone. Normal jumps stay within the frame; launcher trips pan smoothly. Recall and spectator changes reset the camera immediately. Turrets are over three hero body heights, with updated collision volumes so low shots and melee still connect.
+The expanded topology includes two lanes, cover steps, two jungle grottos, five launch shafts, two crown stepping platforms and an upper health sanctuary. Solid rock blocks movement and shots on every side. Only thin teal walkways with downward chevrons allow upward passage and S-drop. Six health caches heal wounded heroes and respawn in 16–20 seconds; two crown caches restore 420 health. Four neutral critters also reward health when defeated. Every character can reach the crown using their own movement kit.
 
-All scene artwork is original Canvas/SVG geometry: mint, coral and violet parallax trees, regional color palettes, reinforced terrain, bright walking edges, brass jungle machinery and detailed mechanical turrets. There is no generated background bitmap. Heroes use two-joint running legs, free-arm counter-swing, rising and falling poses, takeoff stretch, landing compression and dust, firing recoil, melee swings, and directional hit reactions. Existing distinct effects remain for all twelve abilities.
+The camera biases the controlled blue-team hero left of center, leaving room ahead into the lane, with a horizontal dead zone, generous vertical slack and eased follow. The red spectator view mirrors this. Recall and spectator changes reframe immediately; world edges clamp the camera.
 
-The compact HUD uses illustrated circular abilities at bottom center, segmented health, a small score/timer at top center, and the minimap and wallet at bottom right. The live shop is a left-side drawer with 24 separate illustrated item icons. Hover or focus an item to inspect it, then click to buy. The match continues while shopping; movement and combat inputs are suppressed until the drawer closes. Prices, two upgrade tiers, and three choices per row remain intact.
+Press M for a paused route map showing terrain rules, launchers, caches, shops and objectives. The compact HUD retains circular illustrated abilities, segmented health, top-center timer and bottom-right minimap. Q opens the left-side shop at base: 24 individual illustrated upgrades, two tiers and three choices per row. The battle continues while shopping.
 
-Mouse buttons are tracked independently with MouseEvent button masks. You can hold left mouse to fire and press right or middle mouse to cast, in any release order. E remains the keyboard alternative to middle mouse. Brief clicks survive between simulation ticks, and focus loss clears held inputs.
+## The launch-style kits
+
+The original cast now implements the launch roster's core mechanics, with demo-specific tuning and original visuals:
+
+| Demo hero | Reference role | Primary | Skill I | Skill II | Movement |
+|---|---|---|---|---|---|
+| Rook | Sheriff Lonestar | Blaster | Three timed arcing dynamite sticks | Charging bull that pushes and absorbs shots | Double jump |
+| Vex | Leon Chameleon | Sword | Aimed tongue pull | Seven-second cloak and stationary decoy | High single jump |
+| Bront | Clunk | Heavy missiles | Healing bite | 1.5-second charged radial explosion, 180 self damage | Heavy single jump |
+| Nova | Froggy G | Short water blaster | Aimed stun dash with brief invulnerability | Moving damaging tornado | High single jump |
+| Mox | Yuri | Continuous laser that roots movement | Armed proximity mines | Following slow bubble | Toggle jetpack flight |
+| Luma | Voltar | Healing-only ray | Three orbiting attack drones | Destructible six-second healing robot | Hold jump to slow falling |
+
+Balance values, upgrade interactions and artwork are adapted for this demo. Baseline cloak decoys stay stationary, Voltar-style primary only heals, the healing robot heals continuously, and the time bubble slows enemies. The demo does not claim exact historical balance or pixel-identical map geometry.
 
 ## Run locally
 
-Requires Node.js 18+. No package installation or build is needed.
+Requires Node.js 18+. No dependency installation or build step is needed.
 
-```sh
+~~~sh
 npm run dev
-```
+npm test
+~~~
 
-Open http://127.0.0.1:4173. Run `npm test` for simulation and regression checks. The complete static game lives in `dist/`; it can be hosted by any static web server.
+Open http://127.0.0.1:4173. The static game is entirely in dist/ and works on a static host.
 
-## Play
+## Controls
 
 | Control | Action |
 |---|---|
 | A / D | Move |
-| W / Space | Jump; press again for double jump (Bront has one powerful jump) |
-| S | Drop through elevated platforms / bypass a jump pad |
+| W / Space | Jump; Rook can jump twice. Mox toggles flight, then hold to rise; Luma holds to float. |
+| S | Drop through teal walkways; bypass a launcher; descend while flying |
 | Mouse | Aim |
-| Left mouse | Hold to fire |
+| Left mouse | Hold primary; Luma aims at allies to heal |
 | Right mouse | Skill I |
 | E / middle mouse | Skill II |
-| F | Hold still for 2.4 seconds to recall; damage interrupts it |
-| Q | Open shop at your base; closes the shop too |
-| Tab | Hold for scoreboard |
-| Escape | Pause / resume |
-| H | Toggle clean recording view |
+| F | Hold still 2.4 seconds to recall; damage interrupts |
+| Q | Shop at the healing base |
+| M | Paused route map |
+| Tab | Hold scoreboard |
+| Escape | Pause or close the current panel |
+| H | Clean recording view |
 
-Destroy the upper gate or both lower gates, then destroy the exposed core. Droids absorb turret fire. Neutral jungle critters restore health when defeated. Crystals buy upgrades at your base. Choose three upgrades per row, each with two tiers. Healing and purchases are available at the Pit Stop building.
+Mouse buttons remain independent: holding left fire does not block right/middle skills. Brief clicks survive between simulation frames and focus loss clears held inputs.
 
-## The roster
-
-- **Rook:** gunner; cluster grenade and knockback rocket. Double jump.
-- **Vex:** assassin; stunning dash and area blade burst. Fast double jump.
-- **Bront:** bruiser; launching ground smash and healing armor shield. High health and single jump.
-- **Nova:** marksman; piercing rail shot and slowing stasis field. Long-range primary.
-- **Mox:** engineer; deployable sentry and stunning shock orb.
-- **Luma:** support; healing field and three timed starfall blasts.
+Destroy the upper gate or both lower gates, then destroy the exposed core. Droids draw turret fire. Collect crystals and buy upgrades at the Pit Stop.
 
 ## Recording
 
-Use a landscape desktop window, ideally 1920×1080. Choose **Watch a match** for hands-free footage, switch the followed hero with the arrows or portrait buttons, then press **H** to hide control hints. Fullscreen is available in the upper-right controls. Press H again to restore controls. Use your normal screen recorder; this demo does not record or upload video. **Take control** switches from spectator mode to playing your chosen character.
+Use a landscape desktop window, ideally 1920×1080. Watch a match gives hands-free footage. Change followed hero with the spectator arrows, or take control of your chosen character. H hides optional hints; fullscreen is available at top right. Use your normal screen recorder; the demo does not record or upload video.
 
-## Implementation
+## Implementation and validation
 
-Dependency-free JavaScript modules, Canvas 2D rendering, fixed-step 60 Hz local simulation, DOM menus and HUD, and original synthesized Web Audio music and effects. Bots use combat/retreat/shop rules, lane goals, jump-pad routes, and imperfect aiming. This is a local single-player demo; there is no network multiplayer, server simulation, account system, or match persistence. Only the mute preference is stored locally.
+Dependency-free ES modules, Canvas 2D, fixed-step 60 Hz simulation, DOM HUD and synthesized Web Audio. Bots navigate solid cover, launch shafts, drop exits, combat, retreat, shopping and core routes. This is a local single-player demo without network multiplayer or match persistence. Only the mute preference is stored locally.
 
-`engine.js` is independent of the browser and covered by complete-match simulation tests. `art.js` contains the hero rigs; `icons.js` contains the original illustrated SVG icons. `world-art.js` draws the environment and structures; `scene.js` composes the scene, health bars, projectiles and effects. `controls.js` and `camera.js` isolate input and camera behavior for regression checks. `audio.js` synthesizes the original soundtrack and effects. `tests/visual.html` is a developer contact sheet for inspecting all twelve abilities at wind-up, release and impact; `tests/motion.html` reviews every hero across six motion states. Temporarily serve these pages in `dist/` to use them locally.
+- engine.js: match state and AI; kits.js: six launch-style kits; collision.js: swept solid terrain and one-way surfaces.
+- art.js: original articulated characters; world-art.js: environment and towers; kit-art.js: gadgets and ability effects; icons.js: illustrated SVG icons.
+- scene.js: composition and health bars; map-guide.js: route overview; controls.js and camera.js: input/framing.
+- Tests cover complete six-seed bot victories, all kits, simultaneous inputs, collision, camera, healing caches, shopping and every character reaching the crown.
+- tests/visual.html and tests/motion.html are developer visual sheets. Temporarily copy them into dist/ to inspect locally; they are excluded from the published game.
 
-## Visual references
+## References
 
-References informed visual hierarchy and map topology. No Awesomenauts art, map textures, sprites, or audio are shipped in this demo.
+No Awesomenauts sprites, textures or audio are shipped.
 
-- [Ribbit gameplay screenshot](https://upload.wikimedia.org/wikipedia/commons/5/59/Awesomenauts_-_Screenshot_09.jpg): quiet swamp silhouettes, cream walking edges, bright characters and effects.
-- [Map descriptions](https://awesomenauts.fandom.com/wiki/Maps): shorter upper lane, central jungle, compact vertical traversal.
-- [Jump pads](https://awesomenauts.fandom.com/wiki/Jump_Pads): central vertical route between the lanes.
-- [Shop mechanics](https://awesomenauts.fandom.com/wiki/Zork%27s_Mega_Shop): upgrades purchased at the healing base.
-
-Validation: all six fixed-seed bot matches reach a destroyed-core victory on the expanded map (approximately 6–21 minutes). The regression limit is 25 minutes to accommodate the doubled travel distance.
+- [Ribbit IV topology](https://awesomenauts.fandom.com/wiki/Ribbit_IV) and [jump pads](https://awesomenauts.fandom.com/wiki/Jump_Pads).
+- [Ronimo's early art direction](https://joostdevblog.blogspot.com/2012/05/awesomenauts-early-concept-art.html): rich scenery toned down to protect gameplay visibility.
+- [Ronimo's animation workflow](https://joostdevblog.blogspot.com/2013/03/the-character-animation-workflow-for.html): articulated drawn parts, transforms and strong character outlines.
+- Launch-era skills: [Lonestar](https://awesomenauts.fandom.com/wiki/Sheriff_Lonestar), [Leon](https://awesomenauts.fandom.com/wiki/Console/Leon_Chameleon), [Clunk](https://awesomenauts.fandom.com/wiki/Console/Clunk), [Froggy G](https://awesomenauts.fandom.com/wiki/Console/Froggy_G), [Yuri](https://awesomenauts.fandom.com/wiki/Console/Yuri/Skills), [Voltar](https://awesomenauts.fandom.com/wiki/Console/Voltar_the_Omniscient).
