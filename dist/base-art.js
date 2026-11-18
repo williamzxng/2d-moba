@@ -1,102 +1,92 @@
 import {MAP, TEAM} from './data.js';
 
-const paths = new Map();
-export const ink = '#38293b';
-export const brass = '#dca866';
-export const glint = '#ffefba';
+export const ink = '#302739';
+const shapes = new Map();
 
-export function paint(c, outline, fill, edge = ink, width = 2.5) {
-  if (!paths.has(outline)) paths.set(outline, new Path2D(outline));
-  const path = paths.get(outline);
-  if (fill) {
-    c.fillStyle = fill;
-    c.fill(path);
-  }
-  if (edge) {
-    c.lineWidth = width;
-    c.strokeStyle = edge;
-    c.stroke(path);
-  }
-}
-
-// Enamel sits slightly below a narrow band of plated metal.
-export function pin(c, outline, fill, width = 5) {
-  paint(c, outline, fill, ink, width);
-  paint(c, outline, null, brass, width * 0.38);
+// Scenic paths are static. Transforms animate the inked artwork without rebuilding it.
+export function paint(c, outline, color, edge = ink, width = 3) {
+  if (!shapes.has(outline)) shapes.set(outline, new Path2D(outline));
+  const path = shapes.get(outline);
+  if (color) { c.fillStyle = color; c.fill(path); }
+  if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(path); }
 }
 
 export function oval(c, x, y, rx, ry, fill, edge = null, width = 2) {
   c.beginPath();
   c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   if (fill) { c.fillStyle = fill; c.fill(); }
-  if (edge) { c.lineWidth = width; c.strokeStyle = edge; c.stroke(); }
-}
-
-export function panel(c, x, y, w, h, r, fill, edge = ink, width = 3) {
-  c.beginPath();
-  c.roundRect(x, y, w, h, r);
-  c.fillStyle = fill;
-  c.fill();
   if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(); }
 }
 
+export function panel(c, x, y, w, h, r, fill, edge = ink, width = 3) {
+  c.beginPath(); c.roundRect(x,y,w,h,r);
+  c.fillStyle = fill; c.fill();
+  if (edge) { c.strokeStyle=edge; c.lineWidth=width; c.stroke(); }
+}
+
 export function drawShop(c, x, team, t, label) {
-  c.save();
-  c.translate(x, MAP.floor);
-  c.lineJoin = c.lineCap = 'round';
-  const roof = team ? '#ee665e' : '#3d9fce';
-  const shade = team ? '#a34656' : '#376686';
-  // A traveling haberdashery with a shuttered counter and scalloped canvas.
-  oval(c, 6, -3, 148, 9, '#51355044');
-  pin(c, 'M-120 -11 L-116 -129 Q-113 -160 -89 -168 L82 -168 Q115 -161 119 -131 L125 -11 Q95 0 -116 -5Z', '#edb75f');
-  panel(c, -102,-135,202,99,12,'#4a4058');
-  panel(c, -85,-115,56,63,8,'#628e87');
-  paint(c,'M-73 -86 H-63 V-96 H-54 V-86 H-44 V-77 H-54 V-67 H-63 V-77 H-73Z','#fcf4c8',null);
-  // The little shopkeeper blinks between purchases.
-  pin(c,'M3 -55 Q-6 -75 5 -90 Q-6 -105 3 -112 Q12 -115 23 -101 Q37 -108 47 -98 Q59 -115 70 -105 Q79 -96 68 -85 Q78 -64 61 -52Z','#dc865b',3);
-  paint(c,'M13 -70 Q28 -82 35 -69 Q50 -80 62 -70 Q59 -53 39 -50 Q19 -50 13 -70Z','#ffe6b2',null);
-  const blink = Math.sin(t * 2.6) > .985 ? 1 : 3;
-  oval(c,23,-80,3,blink,ink); oval(c,52,-81,3,blink,ink);
-  oval(c,38,-71,4,3,ink);
-  panel(c,-116,-51,231,14,6,brass);
-  pin(c,'M-119 -151 Q-114 -183 -83 -192 Q0 -213 83 -193 Q113 -187 121 -154 L130 -125 Q118 -110 103 -125 Q88 -109 73 -125 Q56 -111 40 -125 Q22 -110 7 -125 Q-10 -110 -27 -125 Q-42 -111 -59 -125 Q-76 -109 -91 -125 Q-109 -111 -128 -125Z',roof,6);
-  for(const xx of [-90,-33,27,86]){
-    c.save(); c.translate(xx,0);
-    paint(c,'M-9 -174 Q1 -180 9 -180 L4 -139 Q-3 -132 -16 -137Z','#fff0c9',null);
-    c.restore();
-  }
-  paint(c,'M-114 -150 Q-58 -166 33 -156',null,glint,3);
-  panel(c,-88,-204,176,35,14,'#ffdf9e',ink,4);
-  label('THE PIT STOP',0,-181,'#fff3dc',16);
-  panel(c,-119,-17,243,13,5,shade);
+  const roof = team ? '#ec5a51' : '#278bbd';
+  c.save(); c.translate(x,MAP.floor);
+  c.lineJoin=c.lineCap='round';
+  // An old riverside diner converted to a repair booth.
+  oval(c,6,-3,147,9,'#61436944');
+  paint(c,'M-120 -4 L-116 -139 Q-115 -155 -96 -157 L81 -169 Q101 -170 106 -152 L126 -4Z','#f9bf67',ink,5);
+  paint(c,'M73 -156 L98 -158 121 -9 92 -8Z','#de7954',null);
+  paint(c,'M-105 -126 L73 -134 80 -52 -107 -45Z','#354759',ink,4);
+  paint(c,'M-97 -122 L-51 -124 -78 -53 -101 -51Z','#47707b',null);
+  // Proprietor leans on the sill with a headset and a chipped front tooth.
+  c.save(); c.translate(20,-62+Math.sin(t*2)*1.3);
+  paint(c,'M-29 15 Q-38 -2 -30 -22 Q-50 -41 -37 -51 Q-29 -58 -15 -37 Q-2 -46 10 -39 Q23 -58 33 -46 Q40 -38 27 -24 Q46 -7 31 13Z','#cb7757');
+  paint(c,'M-24 -7 Q-9 -21 3 -10 Q23 -20 31 -4 Q31 14 8 15 Q-14 20 -24 -7Z','#ffe2a4',null);
+  oval(c,-13,-21,7,9,'#fff7d7',ink); oval(c,3,-22,7,9,'#fff7d7',ink);
+  oval(c,-9,-20,2.8,4,ink); oval(c,6,-21,2.8,4,ink);
+  oval(c,9,-8,6,4,ink); paint(c,'M-5 1 Q5 12 19 1',null,ink,2.5);
+  paint(c,'M3 6 L9 6 8 11 4 11Z','#fff3ca',ink,1);
+  paint(c,'M-31 -23 Q-29 -57 1 -46',null,ink,5); oval(c,-29,-19,6,12,'#619d97',ink);
+  c.restore();
+  paint(c,'M-123 -48 L94 -55 113 -40 -125 -31Z','#fff2bd',ink,4);
+  paint(c,'M-115 -29 L110 -37 119 -8 -117 -4Z',roof,ink,3);
+  paint(c,'M-137 -140 L-109 -176 85 -188 125 -163 128 -149 -126 -126Z',roof,ink,5);
+  paint(c,'M-126 -143 L125 -165 121 -155 -127 -133Z','#fff4c5',null);
+  paint(c,'M-72 -167 L-67 -194 62 -201 80 -182 68 -163Z','#fff0b7',ink,4);
+  label('PIT STOP',1,-175,'#fff4c9',16);
+  panel(c,-96,-110,36,41,5,'#57bc94',ink,3);
+  paint(c,'M-83 -103 H-75 V-96 H-69 V-88 H-75 V-80 H-83 V-88 H-90 V-96 H-83Z','#fff6d0',null);
   c.restore();
 }
 
 export function drawDroid(c, e, t) {
-  const shell = e.team ? '#f15d68' : '#329fda';
+  const color = e.team ? '#f85b61' : '#32a0e3';
+  const step = Math.sin(t*11+e.id);
   c.save(); c.translate(e.x,e.y);
-  c.scale(e.face * (e.siege ? 1.22 : 1), e.siege ? 1.22 : 1);
-  c.lineJoin = c.lineCap = 'round';
-  for(const x of [-17,0,16]){
-    const step = Math.sin(t * 13 + x) * 3;
-    c.save(); c.translate(x + step,0);
-    paint(c,'M0 -16 Q-5 -13 -5 -4 L-10 -2',null,ink,4);
+  const size=e.siege?1.22:1;
+  c.scale((e.face||1)*size,size);
+  c.lineJoin=c.lineCap='round';
+  // Wind-up news runners carry compact cameras on spring legs.
+  for(const side of [-1,1]) {
+    c.save(); c.translate(side*13+step*side*5,Math.min(0,step*side*4));
+    paint(c,'M-3 -18 L3 -13 -4 -8 1 -5',null,ink,3);
+    paint(c,'M-5 -7 Q0 -11 5 -6 L14 -4 Q18 1 9 2 L-7 1Z','#c37b54',ink,2.5);
     c.restore();
   }
-  pin(c,'M-28 -15 C-32 -35 -17 -49 1 -48 C22 -49 32 -36 31 -19 Q15 -10 -25 -12Z',shell,4);
-  paint(c,'M-25 -24 Q-15 -45 3 -43',null,'#ffebce',3);
-  paint(c,'M-3 -44 Q-1 -28 12 -16',null,ink,2);
-  oval(c,-14,-26,4,5,ink);
-  panel(c,12,-31,28,15,6,'#4b4358',ink,2);
-  panel(c,16,-28,15,5,2,'#fff0ac',null);
-  if(e.siege){
-    pin(c,'M-15 -45 L-14 -57 Q0 -65 23 -60 L25 -49 Q8 -42 -15 -45Z','#e8af66',3);
-    paint(c,'M0 -55 L18 -56',null,glint,2);
+  c.translate(0,-Math.abs(step)*1.5);
+  paint(c,'M-25 -17 L-28 -35 Q-29 -46 -15 -47 L16 -45 24 -36 23 -18 Q7 -13 -25 -17Z',color,ink,3.5);
+  paint(c,'M-20 -39 L6 -40 5 -34 -16 -32Z','#fff1bd',null);
+  paint(c,'M-18 -18 L-18 -28 2 -26 3 -18Z','#35415a',null);
+  oval(c,14,-33,9,10,'#fff7dc',ink,2.5);
+  oval(c,18,-33,4,5,ink);
+  paint(c,'M23 -31 L38 -35 40 -23 24 -24Z','#5d6681',ink,2.5);
+  paint(c,'M-16 -44 L-23 -57',null,ink,2.5);
+  oval(c,-23,-57,3.5,3.5,'#ffe16d',ink,1.7);
+  if(e.siege) {
+    paint(c,'M-15 -44 L-17 -57 -8 -65 29 -59 31 -48 12 -44Z','#d58b52',ink,3);
+    paint(c,'M18 -58 L27 -57 28 -50 19 -50Z','#394052');
   }
   c.restore();
-  if(e.hp<e.maxHp*.95){
-    const y=e.y-(e.siege?87:59);
+  if(e.hp<e.maxHp*.95) {
+    const y=e.y-(e.siege?87:63);
     panel(c,e.x-19,y,38,6,2,ink,null);
-    c.fillStyle=TEAM[e.team]; c.fillRect(e.x-17,y+1,34*Math.max(0,e.hp/e.maxHp),3);
+    c.fillStyle=TEAM[e.team];
+    c.fillRect(e.x-17,y+1,34*Math.max(0,e.hp/e.maxHp),3);
   }
 }

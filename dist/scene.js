@@ -35,7 +35,7 @@ export class Renderer {
     this.teamPainter.paint(c,a,t,g.follow.team);aura(c,a,t);if(a.shield>0){c.save();c.translate(a.x,a.y-43);for(let k=0;k<3;k++){const ang=t*.8+k*TAU/3,xx=Math.cos(ang)*43,yy=Math.sin(ang)*51;poly(c,[[xx-10,yy-17],[xx+10,yy-17],[xx+15,yy],[xx,yy+20],[xx-15,yy]],'#c3f49a30',a.def===2?'#c3f49a':col,3);}c.restore();}
     if(a.safe>0)ell(c,a.x,a.y-43,42,58,null,'#fff3d078',2);
     if(a.stun>0)for(let k=0;k<3;k++)star(c,a.x-18+k*18,a.y-112+Math.sin(t*10+k)*3,5,4,'#ffed8c',t);
-    if(!(a.cloak>0&&a.team!==g.follow.team))this.health(a,a.y-[142,119,146,143,153,160][a.def],g);
+    if(!(a.cloak>0&&a.team!==g.follow.team))this.health(a,a.y-[146,139,128,177,145,160][a.def],g);
    }else if(a.type==='droid')this.droid(a,t);else if(a.type==='sentry')this.sentry(a,t);else if(a.type==='creep')this.creep(a,t);else if(a.type==='decoy')this.teamPainter.paint(c,a,t,g.follow.team);else gadget(c,a,t);
   }
   for(const p of g.pickups){const bob=Math.sin(t*5+p.x)*3;poly(c,[[p.x,p.y-8+bob],[p.x+6,p.y+bob],[p.x,p.y+8+bob],[p.x-6,p.y+bob]],'#ffe098',INK,2);}
@@ -61,7 +61,7 @@ export class Renderer {
   c.save();
   c.translate(entity.x, entity.y);
   c.scale(entity.face || 1, 1);
-  const ink = '#493541', gilt = '#f4cf87';
+  const ink = '#353044';
   for (const side of [-1, 1]) {
     ell(c, side * 16, -3, 12, 5, '#96c780', ink, 2.5);
   }
@@ -78,7 +78,8 @@ export class Renderer {
   c.fillStyle = '#aed668';
   c.fill();
   c.strokeStyle = ink; c.lineWidth = 4; c.stroke();
-  c.strokeStyle = gilt; c.lineWidth = 1.2; c.stroke();
+  c.fillStyle = '#e3f79c';
+  c.beginPath(); c.ellipse(-16,-25,4,2,-.5,0,TAU); c.fill();
   ell(c, 2, -10, 14, 6, '#f8e9ae');
   for (const [x,y] of [[-9,-32],[15,-30]]) {
     ell(c, x, y, 6, 5, '#fff4d6', ink, 1.5);

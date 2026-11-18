@@ -15,6 +15,8 @@ let shopSelection=[0,0];
 let storedMute=false;try{storedMute=localStorage.getItem('rift-muted')==='true';}catch{}sound.setMuted(storedMute);
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
 function fmtTime(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
+// Fit the full silhouette, including Skip’s ears and Piper’s raised wand.
+const portraitHeight = [137, 128, 118, 167, 135, 149];
 function heroCanvas(canvas,index,scale=1,x=0,y=0,time=0){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);drawHero(c,{def:index,x:x||canvas.width*.47,y:y||canvas.height*.91,face:1,id:index,vx:0,grounded:true,anim:0},time,scale,true);}
 function selectHero(index) {
   selected = index;
@@ -24,22 +26,23 @@ function selectHero(index) {
   $('heroRole').textContent = hero.role;
   $('heroTag').textContent = hero.desc;
   $('heroArt').setAttribute('aria-label', hero.name + ' character art');
-  $('heroSkills').innerHTML = hero.skills.map(skill => `<div class="pin-skill" title="${skill.desc}">${abilityIcon(skill.icon, hero.color)}<span>${skill.name}</span><small>${skill.cd}s</small></div>`).join('');
-  document.querySelectorAll('.pin-choice').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  $('heroSkills').innerHTML = hero.skills.map(skill => `<div class="cast-skill" title="${skill.desc}">${abilityIcon(skill.icon, hero.color)}<span>${skill.name}</span><small>${skill.cd}s</small></div>`).join('');
+  document.querySelectorAll('.cast-choice').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
 }
 function buildRoster() {
   HEROES.forEach((hero, i) => {
     const button = document.createElement('button');
-    button.className = 'pin-choice';
+    button.className = 'cast-choice';
+    button.style.setProperty('--swatch', hero.color);
     button.setAttribute('aria-label', hero.name + ', ' + hero.role);
     button.innerHTML = `<canvas width="260" height="220" aria-hidden="true"></canvas><strong>${hero.name}</strong>`;
     button.onclick = () => selectHero(i);
     $('roster').append(button);
-    heroCanvas(button.querySelector('canvas'), i, i === 5 ? 1.18 : 1.32, 126, 202);
+    heroCanvas(button.querySelector('canvas'), i, 181 / portraitHeight[i], 126, 202);
   });
 }
 function bindAbility(el,iconName,key,label){$(el).innerHTML=`${abilityIcon(iconName,HEROES[game.follow.def].color)}<kbd>${key}</kbd><span class="cooldown"></span><span class="ability-label">${label}</span>`;$(el).setAttribute('aria-label',label+' ('+key+')');}
-function setupHud(){const d=HEROES[game.follow.def];$('dockName').textContent=d.name;$('dockRole').textContent=d.role;bindAbility('abilityPrimary',d.primaryIcon,'LMB',d.primary);bindAbility('ability0',d.skills[0].icon,'RMB',d.skills[0].name);bindAbility('ability1',d.skills[1].icon,'MMB / E',d.skills[1].name);bindAbility('jumpButton','jump','␣',d.id==='mox'?'Toggle flight · hold to rise':d.id==='luma'?'Jump · hold to float':'Jump');bindAbility('recallButton','home','F','Hold F to recall');for(let team=0;team<2;team++){const holder=$(team===0?'blueRoster':'redRoster');holder.replaceChildren();for(const e of game.entities.filter(e=>e.type==='hero'&&e.team===team)){const b=document.createElement('button');b.className='team-chip';b.id='chip'+e.id;b.setAttribute('aria-label',HEROES[e.def].name+' status');b.title=HEROES[e.def].name;b.innerHTML='<canvas width="88" height="90" aria-hidden="true"></canvas><span class="dead-time hidden"></span>';b.onclick=()=>{if(game.spectate){game.follow=e;setupHud();}};holder.append(b);heroCanvas(b.querySelector('canvas'),e.def,.7,44,94);}}}
+function setupHud(){const d=HEROES[game.follow.def];$('dockName').textContent=d.name;$('dockRole').textContent=d.role;bindAbility('abilityPrimary',d.primaryIcon,'LMB',d.primary);bindAbility('ability0',d.skills[0].icon,'RMB',d.skills[0].name);bindAbility('ability1',d.skills[1].icon,'MMB / E',d.skills[1].name);bindAbility('jumpButton','jump','␣',d.id==='mox'?'Toggle flight · hold to rise':d.id==='luma'?'Jump · hold to float':'Jump');bindAbility('recallButton','home','F','Hold F to recall');for(let team=0;team<2;team++){const holder=$(team===0?'blueRoster':'redRoster');holder.replaceChildren();for(const e of game.entities.filter(e=>e.type==='hero'&&e.team===team)){const b=document.createElement('button');b.className='team-chip';b.id='chip'+e.id;b.setAttribute('aria-label',HEROES[e.def].name+' status');b.title=HEROES[e.def].name;b.innerHTML='<canvas width="88" height="90" aria-hidden="true"></canvas><span class="dead-time hidden"></span>';b.onclick=()=>{if(game.spectate){game.follow=e;setupHud();}};holder.append(b);heroCanvas(b.querySelector('canvas'),e.def,83/portraitHeight[e.def],44,88);}}}
 function start(spectate=false){selected=clamp(selected,0,5);game=new Game({hero:selected,spectate,seed:Math.floor(Math.random()*1e8)});game.camera.x=MAP.shops[0];game.camera.y=MAP.floor-200;mode='playing';paused=false;shopOpen=false;resultsShown=false;accumulator=0;keys.clear();pressed.clear();buttons.reset();mouse.down=false;mouse.right=false;sound.start();$('menu').classList.add('hidden');for(const id of['results','pauseMenu','shop','scoreboard','mapGuide'])$(id).classList.add('hidden');$('hud').classList.remove('hidden');document.body.classList.add('playing');document.body.classList.toggle('spectating',spectate);$('spectator').classList.toggle('hidden',!spectate);setupHud();updateHud();$('arena').focus();}
 function showMenu(){mode='menu';paused=false;shopOpen=false;keys.clear();buttons.reset();mouse.down=false;document.body.classList.remove('playing');for(const id of['hud','shop','pauseMenu','results','scoreboard','mapGuide'])$(id).classList.add('hidden');$('menu').classList.remove('hidden');game=new Game({hero:selected,spectate:true,seed:115});game.camera.x=1800;game.camera.y=630;}
 function togglePause(value){if(mode!=='playing'||game.winner!==null)return;if(shopOpen){closeShop();return;}paused=value??!paused;keys.clear();pressed.clear();buttons.reset();mouse.down=false;mouse.right=false;$('pauseMenu').classList.toggle('hidden',!paused);document.body.classList.toggle('playing',!paused);if(!paused)$('arena').focus();}
@@ -83,7 +86,7 @@ $('arena').addEventListener('auxclick',event=>event.preventDefault());
 addEventListener('contextmenu',event=>{if(mode==='playing')event.preventDefault();});
 function input(){const mouseInput=buttons.consume();if(shopOpen)return {};return{move:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),jumpHeld:keys.has('Space')||keys.has('KeyW')||keys.has('ArrowUp'),jump:pressed.has('Space')||pressed.has('KeyW')||pressed.has('ArrowUp'),drop:keys.has('KeyS')||keys.has('ArrowDown'),attack:mouseInput.attack,skill0:mouseInput.skill0,skill1:keys.has('KeyE')||pressed.has('KeyE')||mouseInput.skill1,recall:keys.has('KeyF'),aim:renderer.screenToWorld(mouse.x,mouse.y)};}
 // Preserve real-time travel through ordinary rendering hitches; simulation stays at 60 Hz.
-function frame(timestamp){const dt=last?Math.min(.2,(timestamp-last)/1000):1/60;last=timestamp;menuTime+=dt;if(mode==='menu'){heroCanvas($('heroArt'),selected,selected===5?2.6:3,244,416,menuTime);}else{
+function frame(timestamp){const dt=last?Math.min(.2,(timestamp-last)/1000):1/60;last=timestamp;menuTime+=dt;if(mode==='menu'){heroCanvas($('heroArt'),selected,382 / portraitHeight[selected],244,416,menuTime);}else{
   if(!paused&&game.winner===null){accumulator+=dt;while(accumulator>=1/60){game.step(1/60,input());pressed.clear();mouse.firePressed=false;mouse.rightPressed=false;mouse.middlePressed=false;accumulator-=1/60;}}
   renderer.render(game,dt);uiClock+=dt;if(uiClock>.08){updateHud();uiClock=0;}for(const event of game.events.splice(0))sound.event(event);
  }sound.update(mode==='playing'&&!paused&&game.winner===null);requestAnimationFrame(frame);}

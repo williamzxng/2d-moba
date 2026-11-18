@@ -2,19 +2,13 @@
 
 An original browser platform MOBA demo: six playable characters, a 13,200-unit two-lane jungle arena, one human plus five bots, or an all-bot spectator match. Inspired by Awesomenauts' launch-era roles and readable side-view combat; all artwork, characters, icons and audio are original.
 
-## Enamel pin edition
+## Sunday cartoon cast
 
-The current game uses six animated enamel mascots displayed on a lilac felt character tray. The same drawings appear in live matches. The garden arena uses bird turrets, seed cores, beetle droids, and brass-edged platforms. Hero art lives in `dist/pin-heroes.js`, scenery in `dist/world-art.js` and `dist/base-art.js`, inventory and ability illustrations in `dist/icons.js` and `dist/kit-art.js`, and the picker layout in `dist/enamel.css`.
+Zip the woodpecker, Inky the squid, Chomp the snapping turtle, Skip the river hare, Wick the comet pilot, and Piper the bat each have an original drawing and animated performance. The title screen and arena share these characters. The new setting is a riverside radio outpost.
 
-## Previous edition: Wild Frontier 05 — concept-driven action cartoon
+The pose and color references include [a Pinterest character study](https://www.pinterest.com/pin/wander-over-yonder--506866133044367413/) and [the gesture sketches exhibited by Gallery Nucleus](https://www.gallerynucleus.com/detail/36569/).
 
-A generated [production concept sheet](art-direction/frontier-v5-concept.png) established this pass. The [exact prompt](art-direction/frontier-v5-prompt.txt) was used with the built-in image generation tool. The sheet is a design reference; the game recreates its characters and environment with native, animated Canvas paths rather than displaying the sheet as a background or sprites.
-
-The six characters now have deliberately different proportions: a long-coated hyena outlaw, a low reptilian duelist, a broad boiler-armored boar, a long-legged amphibian runner, a slender twin-engine pilot, and a tall winged medic. Small angular faces, hard cel-shadow planes, warm highlights, metal wear, straps, articulated limbs, recoil and hit reactions replace rounded mascot proportions. Weapon origins match each character's firing pose.
-
-The world is much brighter: turquoise skies, cyan waterfalls, emerald/lime foliage, coral plants, amber walking edges and blue-violet rock shadows. Mechanical towers, the shop and droids have stronger shaded material details. Crisp blue or red contours follow the actual character silhouette, leaving interior shading intact. A large cream-and-gold reticle has a dark outer stroke to stay legible over both sky and rock.
-
-The arena is 13,200 × 1,600 units. Rook travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 790 units above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
+The arena is 13,200 × 1,600 units. Zip travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 790 units above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
 
 Six health caches heal wounded heroes and respawn in 16–20 seconds. Two crown caches restore 420 health. Four neutral critters also reward health when defeated. Bots jump and advance when cover blocks their shots, and follow the expanded lane/launcher/drop routes. The fixed-step simulation catches up through ordinary rendering hitches so travel time remains consistent.
 
@@ -28,12 +22,12 @@ The original cast now implements the launch roster's core mechanics, with demo-s
 
 | Demo hero | Reference role | Primary | Skill I | Skill II | Movement |
 |---|---|---|---|---|---|
-| Rook | Sheriff Lonestar | Blaster | Three timed arcing dynamite sticks | Charging bull that pushes and absorbs shots | Double jump |
-| Vex | Leon Chameleon | Sword | Aimed tongue pull | Seven-second cloak and stationary decoy | High single jump |
-| Bront | Clunk | Heavy missiles | Healing bite | 1.5-second charged radial explosion, 180 self damage | Heavy single jump |
-| Nova | Froggy G | Short water blaster | Aimed stun dash with brief invulnerability | Moving damaging tornado | High single jump |
-| Mox | Yuri | Continuous laser that roots movement | Armed proximity mines | Following slow bubble | Toggle jetpack flight |
-| Luma | Voltar | Healing-only ray | Three orbiting attack drones | Destructible six-second healing robot | Hold jump to slow falling |
+| Zip | Sheriff Lonestar | Blaster | Three timed arcing dynamite sticks | Charging bull that pushes and absorbs shots | Double jump |
+| Inky | Leon Chameleon | Sword | Aimed tentacle pull | Seven-second cloak and stationary decoy | High single jump |
+| Chomp | Clunk | Heavy missiles | Healing bite | 1.5-second charged radial explosion, 180 self damage | Heavy single jump |
+| Skip | Froggy G | Short water blaster | Aimed stun dash with brief invulnerability | Moving damaging tornado | High single jump |
+| Wick | Yuri | Continuous laser that roots movement | Armed proximity mines | Following slow bubble | Toggle jetpack flight |
+| Piper | Voltar | Healing-only ray | Three orbiting attack drones | Destructible six-second healing robot | Hold jump to slow falling |
 
 Balance values, upgrade interactions and artwork are adapted for this demo. Baseline cloak decoys stay stationary, Voltar-style primary only heals, the healing robot heals continuously, and the time bubble slows enemies. The demo does not claim exact historical balance or pixel-identical map geometry.
 
@@ -53,10 +47,10 @@ Open http://127.0.0.1:4173. The static game is entirely in dist/ and works on a 
 | Control | Action |
 |---|---|
 | A / D | Move |
-| W / Space | Jump; Rook can jump twice. Mox toggles flight, then hold to rise; Luma holds to float. |
+| W / Space | Jump; Zip can jump twice. Wick toggles flight, then hold to rise; Piper holds to float. |
 | S | Drop through teal walkways; bypass a launcher; descend while flying |
 | Mouse | Aim |
-| Left mouse | Hold primary; Luma aims at allies to heal |
+| Left mouse | Hold primary; Piper aims at allies to heal |
 | Right mouse | Skill I |
 | E / middle mouse | Skill II |
 | F | Hold still 2.4 seconds to recall; damage interrupts |
@@ -72,7 +66,7 @@ Destroy the upper gate or both lower gates, then destroy the exposed core. Droid
 
 ## Recording
 
-Use a landscape desktop window, ideally 1920×1080. Watch a match gives hands-free footage. Change followed hero with the spectator arrows, or take control of your chosen character. H hides optional hints; fullscreen is available at top right. Use your normal screen recorder; the demo does not record or upload video.
+Use a landscape desktop window, ideally 1920×1080. Watch bots gives hands-free footage. Change followed hero with the spectator arrows, or take control of your chosen character. H hides optional hints; fullscreen is available at top right. Use your normal screen recorder; the demo does not record or upload video.
 
 ## Implementation and validation
 

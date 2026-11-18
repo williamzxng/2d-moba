@@ -4,19 +4,25 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="theme-color" content="#fff8e9"><meta name="description" content="Six tiny troublemakers. One enormous turf war. An original 3v3 platform arena with tactical bots, abilities and upgrades.">
  <title>Rift Rascals — Mossbite Hollow</title>
- <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cartoon.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="enamel.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cartoon.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="sunday.css">
 </head>
 <body>
  <canvas id="arena" aria-label="Rift Rascals game arena. Use A and D to move, Space to jump, mouse to aim and fire." tabindex="0"></canvas>
- <main id="menu" class="pin-menu">
-  <header class="pin-mast"><h1>Rift Rascals<span aria-hidden="true">✦</span></h1><p>3v3 platform arena <b> / </b> One player + five bots</p></header>
-  <div class="pin-layout">
-   <section class="pin-tray" aria-labelledby="rosterTitle"><h2 id="rosterTitle">Choose your rascal</h2><div id="roster" class="pin-roster"></div></section>
-   <section class="pin-profile" aria-label="Selected hero"><div class="pin-display"><canvas id="heroArt" width="560" height="480" aria-label="Selected hero artwork"></canvas></div>
-    <div class="pin-details"><span id="heroRole"></span><h2 id="heroName"></h2><p id="heroTag"></p><div id="heroSkills"></div></div>
+ <main id="menu" class="show-menu">
+  <div class="show-sheet">
+   <section class="casting" aria-labelledby="rosterTitle">
+    <header class="show-title"><h1>Rift <span>Rascals!</span></h1></header>
+    <h2 id="rosterTitle">Choose your rascal</h2>
+    <div id="roster" class="cast-grid"></div>
    </section>
+   <section class="toon-card" aria-label="Selected hero">
+    <div class="cel"><canvas id="heroArt" width="560" height="480" aria-label="Selected hero artwork"></canvas></div>
+    <div class="cast-notes"><span id="heroRole"></span><h2 id="heroName"></h2><p id="heroTag"></p><div id="heroSkills"></div></div>
+   </section>
+   <footer class="show-foot"><div><strong>Mossbite Hollow</strong><small>3v3 platform arena · One player + five bots</small></div>
+    <div class="show-actions"><button id="watch">Watch bots</button><button id="play">Play match <span aria-hidden="true">▶</span></button></div>
+   </footer>
   </div>
-  <footer class="pin-foot"><p><strong>Mossbite Hollow</strong><span>Push with your droids to break the enemy core.</span></p><div><button id="watch">Watch bots ↗</button><button id="play">Play 3v3 <span aria-hidden="true">→</span></button></div></footer>
  </main>
  <div id="hud" class="hidden">
   <div class="top-hud"><div id="blueRoster" class="team-roster blue"></div><div class="match-status"><span id="blueLevel" class="level blue">1</span><div class="match-clock"><span>MOSSBITE HOLLOW</span><strong id="clock">00:00</strong><small id="killCount">0 <i>⚔</i> 0</small></div><span id="redLevel" class="level red">1</span><div class="xp-track blue"><i id="blueXP"></i></div><div class="xp-track red"><i id="redXP"></i></div></div><div id="redRoster" class="team-roster red"></div></div>
@@ -25,11 +31,11 @@
   <div id="objective" class="objective"><span class="objective-dot"></span><div><small>YOUR OBJECTIVE</small><strong>Escort droids. Break their core.</strong></div></div>
   <div id="context" class="context"></div>
   <div class="bottom-hud"><div class="controls-hint"><div><kbd>A</kbd><kbd>D</kbd><span>MOVE</span><kbd>SPACE</kbd><span>JUMP</span></div><div><kbd>S</kbd><span>DROP</span><kbd>TAB</kbd><span>SCORE</span><kbd>ESC</kbd><span>PAUSE</span></div><small>Hold left mouse to fire · Aim with your cursor</small></div>
-   <div class="ability-dock"><div class="dock-top"><span id="dockName">ROOK</span><span id="dockRole">GUNNER</span></div><div class="ability-row"><button id="abilityPrimary" class="ability" aria-label="Primary attack"></button><button id="ability0" class="ability special" aria-label="First ability"></button><button id="ability1" class="ability special" aria-label="Second ability"></button><button id="jumpButton" class="ability small" aria-label="Jump"></button><button id="recallButton" class="ability small recall" aria-label="Recall to base"></button></div><div class="health-track"><i id="healthFill"></i><b id="shieldFill"></b><span id="healthText">1320 / 1320</span></div></div>
+   <div class="ability-dock"><div class="dock-top"><span id="dockName">ZIP</span><span id="dockRole">COURIER</span></div><div class="ability-row"><button id="abilityPrimary" class="ability" aria-label="Primary attack"></button><button id="ability0" class="ability special" aria-label="First ability"></button><button id="ability1" class="ability special" aria-label="Second ability"></button><button id="jumpButton" class="ability small" aria-label="Jump"></button><button id="recallButton" class="ability small recall" aria-label="Recall to base"></button></div><div class="health-track"><i id="healthFill"></i><b id="shieldFill"></b><span id="healthText">1320 / 1320</span></div></div>
    <div class="map-dock"><div class="wallet"><span id="currencyIcon"></span><strong id="currency">230</strong><span class="personal-stat" id="personalStat">0 / 0</span><button id="shopButton">SHOP <kbd>Q</kbd></button></div><canvas id="minimap" width="252" height="110" aria-label="Minimap showing both lanes, heroes, droids and objectives"></canvas><div class="map-footer"><button id="openMap" aria-label="Open route map">MAP · M</button><span id="waveTimer">WAVE IN 03s</span></div></div>
   </div>
   <div id="respawn" class="respawn hidden"><small>BACK IN THE FIGHT IN</small><strong>6</strong><span>Your drop pod is on its way.</span></div>
-  <div id="spectator" class="spectator hidden"><span>● SPECTATING</span><button id="prevHero" aria-label="Spectate previous hero">‹</button><strong id="followName">ROOK</strong><button id="nextHero" aria-label="Spectate next hero">›</button><button id="takeControl">Take control</button></div>
+  <div id="spectator" class="spectator hidden"><span>● SPECTATING</span><button id="prevHero" aria-label="Spectate previous hero">‹</button><strong id="followName">ZIP</strong><button id="nextHero" aria-label="Spectate next hero">›</button><button id="takeControl">Take control</button></div>
   <div id="crosshair" class="crosshair" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="none" stroke="#132032" stroke-width="7" stroke-linecap="round"><path d="M24 4V13M24 35V44M4 24H13M35 24H44"/><circle cx="24" cy="24" r="11"/></g><g fill="none" stroke="#fff6cf" stroke-width="3" stroke-linecap="round"><path d="M24 4V13M24 35V44M4 24H13M35 24H44"/><circle cx="24" cy="24" r="11"/></g><circle cx="24" cy="24" r="3.5" fill="#ffe547" stroke="#152235" stroke-width="2"/></svg></div>
  </div>
  <div id="shop" class="modal hidden"><section class="shop-panel"><header><div><div class="eyebrow">THE PIT STOP</div><h2>GEAR UP. <em>GO BIG.</em></h2><p>Choose up to 3 upgrades per row. Each upgrade has 2 tiers.</p></div><div class="shop-balance"><span id="shopCurrency">230</span> ◈<button id="closeShop" class="close" aria-label="Close shop">×</button></div></header><div class="shop-workbench"><div><div id="shopHero" class="shop-hero"></div><div id="shopRows"></div></div><aside id="itemDetail" class="item-detail" aria-live="polite"></aside></div><footer><span>✦ Base restores health. The battle continues.</span><span>BACK TO THE ACTION <kbd>Q</kbd> / <kbd>ESC</kbd></span></footer></section></div>

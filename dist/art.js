@@ -1,5 +1,5 @@
 import {HEROES,WEAPON_POSES,clamp} from './data.js';
-import {paintPinHero} from './pin-heroes.js';
+import {drawToonHero} from './toon-heroes.js';
 export const ICONS={
  bomb:'M13 8a9 9 0 1 0 11 11M20 6l4-4m-3 6 5-1M18 9l4 4M12 15l-2 4',
  rocket:'M11 20 5 22l2-7L20 3l7-1-1 7-12 13-3-2Zm5-8 4 4M7 24l-4 4m7-2-2 3',
@@ -48,6 +48,6 @@ export function drawHero(c,e,time=0,scale=1,portrait=false){
  if(!portrait){c.translate(hit*(e.hitDir||1)*f*5,0);c.rotate((e.lean||0)*.48+hit*(e.hitDir||1)*f*.1);c.scale(1+land*.09-takeoff*.025,1-land*.1+takeoff*.04);}
  const floating=(d.id==='mox'&&e.flying)||d.id==='luma',bob=floating?Math.sin(time*4.4)*1.8-2:air?-1:moving?-Math.abs(Math.cos(phase))*2*pace:Math.sin(time*2.4+(e.id||0))*.45;c.translate(0,bob);
  if(!portrait&&e.dash>0){c.rotate(.12);c.scale(1.12,.93);}else if(!portrait&&casting)c.rotate((d.id==='bront'?-.04:d.id==='vex'?.06:.025)*cast);
- paintPinHero(c,e.def,m,pose);
+ drawToonHero(c,e.def,m,pose);
  if(e.hurt>0){const side=-(e.hitDir||1)*f;c.strokeStyle='#fff1bd';c.lineWidth=2;c.beginPath();for(let k=0;k<3;k++){c.moveTo(side*32,-83+k*13);c.lineTo(side*(40+k%2*4),-87+k*14);}c.stroke();}c.restore();
 }
