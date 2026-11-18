@@ -8,7 +8,7 @@ Zip the woodpecker, Inky the squid, Chomp the snapping turtle, Skip the river ha
 
 The pose and color references include [a Pinterest character study](https://www.pinterest.com/pin/wander-over-yonder--506866133044367413/) and [the gesture sketches exhibited by Gallery Nucleus](https://www.gallerynucleus.com/detail/36569/).
 
-The arena is 13,200 × 2,440 units. Zip travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 1,520 units (two standard camera heights) above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
+The arena is 13,200 × 1,935 units. Zip travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 1,015 units above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
 
 Six health caches heal wounded heroes and respawn in 16–20 seconds. Two crown caches restore 420 health. Four neutral critters also reward health when defeated. Bots jump and advance when cover blocks their shots, and follow the expanded lane/launcher/drop routes. The fixed-step simulation catches up through ordinary rendering hitches so travel time remains consistent.
 
@@ -22,7 +22,7 @@ The original cast now implements the launch roster's core mechanics, with demo-s
 
 | Demo hero | Reference role | Primary | Skill I | Skill II | Movement |
 |---|---|---|---|---|---|
-| Zip | Sheriff Lonestar | Blaster | Three timed arcing dynamite sticks | Charging bull that pushes and absorbs shots | Double jump |
+| Zip | Sheriff Lonestar | Blaster | Three contact-detonated arcing dynamite sticks | Charging ram robot that pushes and absorbs shots | Double jump |
 | Inky | Leon Chameleon | Sword | Aimed tentacle pull | Seven-second cloak and stationary decoy | High single jump |
 | Chomp | Clunk | Heavy missiles | Healing bite | 1.5-second charged radial explosion, 180 self damage | Heavy single jump |
 | Skip | Froggy G | Short water blaster | Aimed stun dash with brief invulnerability | Moving damaging tornado | High single jump |
@@ -66,7 +66,7 @@ Destroy the upper gate or both lower gates, then destroy the exposed core. Droid
 
 ## Recording
 
-Use a landscape desktop window, ideally 1920×1080. Watch bots gives hands-free footage. Change followed hero with the spectator arrows, or take control of your chosen character. H hides optional hints; fullscreen is available at top right. Use your normal screen recorder; the demo does not record or upload video.
+Use a landscape desktop window, ideally 1920×1080. Watch bots follows live farming, quarry contests and escorted pushes. A hero portrait or spectator arrow pins a view. Auto resumes automatic cuts. Teams keep their colors across cuts. H hides optional hints; fullscreen is available at top right. Use your normal screen recorder; the demo does not record or upload video.
 
 ## Implementation and validation
 
@@ -75,7 +75,7 @@ Dependency-free ES modules, Canvas 2D, fixed-step 60 Hz simulation, DOM HUD and 
 - engine.js: match state and AI; kits.js: six launch-style kits; collision.js: swept solid terrain and one-way surfaces.
 - art.js: original articulated characters; world-art.js: environment and towers; kit-art.js: gadgets and ability effects; icons.js: illustrated SVG icons; team-art.js: silhouette outlines; base-art.js: shop and droids.
 - scene.js: composition and health bars; map-guide.js: route overview; controls.js and camera.js: input/framing.
-- 45 checks cover complete six-seed bot victories, all kits, simultaneous inputs, collision, camera, healing caches, shopping, the twenty-second lower-lane route, cover-aware AI and every character reaching the crown.
+- Gameplay tests cover complete six-seed bot victories, all kits, simultaneous inputs, collision, camera, healing caches, shopping, the twenty-second lower-lane route, cover-aware AI and every character reaching the crown.
 - tests/visual.html and tests/motion.html are developer visual sheets. Temporarily copy them into dist/ to inspect locally; they are excluded from the published game.
 
 ## References

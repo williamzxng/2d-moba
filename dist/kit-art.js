@@ -1,3 +1,4 @@
+import {heroPose} from './weapon-motion.js';
 import {TEAM, clamp} from './data.js';
 import {drawHero} from './art.js';
 
@@ -78,7 +79,7 @@ export function gadget(c,e,t) {
   const color=TEAM[e.team];
   c.save(); c.translate(e.x,e.y); c.lineJoin='bevel'; c.lineCap='round';
   switch (e.type) {
-    case 'bull': c.scale(e.face||1,1); chargeUnit(c,color,t); break;
+    case 'bull': c.scale((e.face||1)*1.34,1.34); chargeUnit(c,color,t); break;
     case 'mine': proximityMine(c,color,e.arm<=0,t); break;
     case 'drone': wingDrone(c,color,t,e.index||0); break;
     case 'healbot': fieldMedic(c,color,t,e.area); break;
@@ -152,10 +153,11 @@ export function healthCache(c,p,t) {
   }
   c.restore();
 }
-function ray(c,f,progress) {
+function ray(c,f,progress,time) {
   if(!f.end) return;
-  const dx=f.end.x-f.x, dy=f.end.y-f.y, reach=Math.hypot(dx,dy);
-  c.translate(f.x,f.y); c.rotate(Math.atan2(dy,dx));
+  const origin=f.source?.alive?heroPose(f.source,time).weapon.muzzle:f;
+  const dx=f.end.x-origin.x, dy=f.end.y-origin.y, reach=Math.hypot(dx,dy);
+  c.translate(origin.x,origin.y); c.rotate(Math.atan2(dy,dx));
   const grab=f.type==='tongue', healing=f.type==='healRay';
   const width=grab?8:healing?4:5;
   const wave=grab?20*Math.sin(progress*Math.PI):0;
@@ -200,6 +202,6 @@ export function kitEffect(c,f,t) {
       paint(c,'M-16 -5Q-10 -16 1 -12',null,'#f2d4f2',3);
       c.restore();
     }
-  } else ray(c,f,progress);
+  } else ray(c,f,progress,t);
   c.restore(); return true;
 }

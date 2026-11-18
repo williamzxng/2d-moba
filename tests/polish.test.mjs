@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {MouseButtons} from '../dist/controls.js';
 import {followCamera} from '../dist/camera.js';
 import {Game} from '../dist/engine.js';
-import {MAP,W,HEROES,PLATFORMS} from '../dist/data.js';
+import {MAP,W,HEROES,PLATFORMS,MID_CAMPS,QUARRY} from '../dist/data.js';
 
 test('held fire permits both other mouse buttons; release order is independent',()=>{
  const m=new MouseButtons();m.update(1);assert.deepEqual(m.consume(),{attack:true,skill0:false,skill1:false});
@@ -26,7 +26,21 @@ test('camera leaves forward space, holds within its dead zone, eases and snaps a
  e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x+156);
  e.x=0;c.subject=2;followCamera(c,e,1200,700,.016);assert.equal(c.x,600);
 });
-test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=2*760);});
+test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=1000 && MAP.floor-MAP.upper<=1030);});
+test('both reed wells lead into the market and both field branches reconnect to the valley',()=>{
+ for(const side of [-1,1]){
+  const g=new Game(),p=g.player;g.entities=[p];g.waveIn=g.creepIn=1e6;
+  p.x=side===-1?MID_CAMPS[0].x:MID_CAMPS.at(-1).x;p.y=MAP.upper;p.grounded=true;
+  for(let i=0;i<90;i++)g.step(1/60,{drop:true});
+  assert.equal(p.y,MID_CAMPS[0].y,'drop well reaches camp');
+  const destination=side===-1?QUARRY.x:W-QUARRY.x;
+  for(let i=0;i<510&&(p.x-destination)*side<0;i++)g.step(1/60,{move:side});
+  assert.ok((p.x-destination)*side>=0);assert.equal(p.y,QUARRY.y);
+  p.x=side===-1?4800:W-4800;p.y=MID_CAMPS[0].y;p.vx=p.vy=0;
+  for(let i=0;i<100;i++)g.step(1/60,{drop:true});
+  assert.equal(p.y,MAP.floor,'marked grating reaches valley floor');
+ }
+});
 test('animation enters takeoff, landing compression and directional impact states',()=>{
  const g=new Game(),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60);g.step(1/60,{jump:true});assert.ok(p.jumpTime>0);assert.equal(p.grounded,false);
  let landed=false;for(let i=0;i<100;i++){g.step(1/60,{move:1,drop:true});if(p.landTime>0){landed=true;assert.ok(p.landPower>0);break;}}assert.ok(landed);

@@ -1,6 +1,7 @@
 import {HEROES,W,H,PLATFORMS,PADS,MAP,ITEMS,TURRET_RANGE,MID_CAMPS,QUARRY,clamp,distance} from './data.js';
 import {moveBody,standingPlatform,terrainHit,obstacleAhead} from './collision.js';
 import {primaryAttack,releaseSkill,tickKit,tickGadget} from './kits.js';
+import {assignRunners,rotationInput,leadingDroid} from './rotations.js';
 export class Game {
  constructor({hero=0,spectate=false,seed=42}={}) {this.seed=seed;this.time=0;this.tick=0;this.nextId=1;this.entities=[];this.shots=[];this.effects=[];this.pickups=[];this.healthPacks=MAP.health.map(p=>({...p,cooldown:0}));this.events=[];this.feed=[];this.teamXP=[0,0];this.teamKills=[0,0];this.turretsDown=[0,0];this.winner=null;this.spectate=spectate;this.camera={x:1000,y:640};this.waveIn=3;this.wave=0;this.creepIn=0;this.announcement={text:'WELCOME TO MOSSBITE HOLLOW',sub:'Escort your droids. Break their core.',until:5};
   this.impact={outgoing:0,incoming:0,power:0,side:1};
@@ -8,11 +9,18 @@ export class Game {
   this.camps=[...MAP.creeps.map(x=>({x,y:MAP.jungle})),...MID_CAMPS];
   const squads=[[0,2,5],[1,3,4]], own=squads.find(s=>s.includes(hero)),other=squads.find(s=>s!==own),order=[hero,...own.filter(n=>n!==hero),...other];
   for(let i=0;i<6;i++){const def=order[i];this.spawnHero(def,i<3?0:1,i===0,!spectate&&i===0);}
-  this.player=this.entities.find(e=>e.player);this.follow=this.player;
+  this.player=this.entities.find(e=>e.player);this.follow=this.player;assignRunners(this.entities);
   this.announcement={text:'WELCOME TO MOSSBITE HOLLOW',sub:'Push the upper gate or both lower gates. Break their core.',until:5};
   for(let t=0;t<2;t++){this.structure('core',t,MAP.cores[t],MAP.floor,4400);this.structure('turret',t,MAP.topGates[t],MAP.upper,6400);this.structure('turret',t,MAP.outerGates[t],MAP.floor,5600);this.structure('turret',t,MAP.innerGates[t],MAP.floor,5000);}
   for(const camp of this.camps)this.spawnCreep(camp.x,camp.y);
   this.spawnBoss();
+ }
+ takeControl(){
+  this.spectate=false;this.player.human=true;this.follow=this.player;
+  if(this.player.runner){
+   this.player.runner=false;this.player.rotation=null;this.player.tactic=null;
+   assignRunners(this.entities.filter(e=>e.type==='hero'&&e.team===this.player.team));
+  }
  }
  random(){this.seed=(1664525*this.seed+1013904223)>>>0;return this.seed/4294967296;}
  emit(type,data={}){this.events.push({type,...data});if(this.events.length>160)this.events.shift();}
@@ -22,7 +30,7 @@ export class Game {
  }
  spawnHero(def,team,player,human){const d=HEROES[def],index=this.entities.filter(e=>e.type==='hero'&&e.team===team).length,e=this.entity('hero',team,MAP.shops[team]+(team?-1:1)*index*65,MAP.floor,d.hp, d.id==='bront'?40:24);Object.assign(e,{def,player,human,h:[102,80,100,106,108,116][def],solar:230,cd:[0,0],upgrades:Array.from({length:4},()=>Array(6).fill(0)),jumps:0,drop:0,padCD:0,recall:0,respawn:0,aiTimer:0,lane:index%2,aim:{x:W/2,y:MAP.floor-60},runPhase:0,landTime:0,jumpTime:0,hitTime:0,lean:0,retreat:false,buff:0,history:[],safe:1,level:1});return e;}
  structure(type,team,x,y,hp){const e=this.entity(type,team,x,y,hp,type==='core'?92:78);e.h=type==='core'?310:285;e.grounded=true;return e;}
- spawnCreep(x,y=MAP.jungle){const e=this.entity('creep',2,x,y,300,22);e.home=x;e.homeY=y;e.h=35;e.attackCD=1;return e;}
+ spawnCreep(x,y=MAP.jungle){const elite=y===MID_CAMPS[0].y;const e=this.entity('creep',2,x,y,elite?900:300,elite?26:22);e.elite=elite;e.home=x;e.homeY=y;e.h=elite?43:35;e.attackCD=1;return e;}
  spawnBoss(){
   const e=this.entity('boss',2,QUARRY.x,QUARRY.y,QUARRY.hp,72);
   Object.assign(e,{h:104,grounded:true,windup:0,attackCD:1,face:1});
@@ -73,11 +81,11 @@ export class Game {
   this.updateShots(dt);this.updateEffects(dt);this.updatePickups(dt);this.updateHealthPacks(dt);
   if(this.entities.length>110)this.entities=this.entities.filter(e=>e.alive||e.type==='hero'||e.type==='turret'||e.type==='core');
  }
- revive(e){e.alive=true;e.hitTime=0;e.hurt=0;e.landTime=0;e.jumpTime=0;e.castTime=0;e.attackAnim=0;e.dash=0;e.cloak=0;e.explodeCharge=0;e.tornado=0;e.timewarp=0;e.flying=false;e.laserTime=0;e.pull=null;e.lean=0;e.runPhase=0;e.hp=this.stats(e).hp;e.maxHp=e.hp;e.hpTrail=e.hp;e.x=MAP.shops[e.team];e.y=MAP.floor;e.vx=0;e.vy=0;e.shield=0;e.cd=[0,0];e.retreat=false;e.recall=0;e.safe=1.4;e.solar+=30;this.fx('arrival',e.x,e.y-35,e.team,.9,70);this.emitFrom('respawn',e);}
+ revive(e){if(e.runner){e.rotation=null;e.tactic=null;e.nextRotation=this.time+10;e.tacticLabel='Rejoin the wave';}e.alive=true;e.hitTime=0;e.hurt=0;e.landTime=0;e.jumpTime=0;e.castTime=0;e.attackAnim=0;e.dash=0;e.cloak=0;e.explodeCharge=0;e.tornado=0;e.timewarp=0;e.flying=false;e.laserTime=0;e.pull=null;e.lean=0;e.runPhase=0;e.hp=this.stats(e).hp;e.maxHp=e.hp;e.hpTrail=e.hp;e.x=MAP.shops[e.team];e.y=MAP.floor;e.vx=0;e.vy=0;e.shield=0;e.cd=[0,0];e.retreat=false;e.recall=0;e.safe=1.4;e.solar+=30;this.fx('arrival',e.x,e.y-35,e.team,.9,70);this.emitFrom('respawn',e);}
  spawnWave(){this.wave++;const wavePower=1+Math.min(1.5,this.wave*.055)+Math.max(0,this.wave-24)*.055;for(let t=0;t<2;t++)for(let lane=0;lane<2;lane++)for(let i=0;i<2;i++){const siege=i===0&&(this.wave>=12||(this.turretsDown[1-t]>0&&this.wave%2===0));const start=lane?MAP.upperExits[0]+180:MAP.shops[0]+20;const e=this.entity('droid',t,t?W-start+i*50:start-i*50,lane?MAP.upper:MAP.floor,(siege?740:400)*(wavePower),siege?26:19);Object.assign(e,{lane,siege,power:wavePower,h:siege?52:36,speed:siege?135:170});}if(this.wave===1)this.notify('DROIDS DEPLOYED','Stay behind your wave to attack turrets.');}
  physics(e,dt,drop=false,gravity=1800){if(e.pull?.time>0){e.vx=(e.pull.x-e.x)/Math.max(.04,e.pull.time);e.vy=(e.pull.y-e.y)/Math.max(.04,e.pull.time);e.pull.time-=dt;gravity=0;}moveBody(e,dt,drop,gravity);}
  heroStep(e,dt,i){const s=this.stats(e),d=HEROES[e.def];e.maxHp=s.hp;e.hp=Math.min(e.hp,s.hp);e.buff=Math.max(0,e.buff-dt);e.padCD-=dt;e.drop=Math.max(0,e.drop-dt);e.safe=Math.max(0,e.safe-dt);e.cd=e.cd.map(n=>Math.max(0,n-dt));e.solar+=s.income*dt;e.hp=Math.min(s.hp,e.hp+s.regen*dt);
-  tickKit(this,e,dt,i);if(i.aim)e.aim=i.aim;let move=i.move||0;if(e.explodeCharge>0)move*=.7;if(e.def===4&&(i.attack||e.laserTime>0))move=0;if(e.stun>0)move=0;e.face=e.aim.x>=e.x?1:-1;
+  tickKit(this,e,dt,i);if(i.aim)e.aim=i.aim;let move=i.move||0;if(e.explodeCharge>0)move*=.7;if(e.def===4&&(i.attack||e.laserTime>0))move=0;if(e.stun>0)move=0;if(Math.abs(e.aim.x-e.x)>5)e.face=Math.sign(e.aim.x-e.x);
   const previousVx=e.vx,wasGrounded=e.grounded;e.vx+=(move*s.speed-e.vx)*Math.min(1,dt*(e.grounded?18:10));
   e.lean=(e.lean||0)+((move*.07+(e.vx-previousVx)*.002)*e.face-(e.lean||0))*Math.min(1,dt*12);if(e.grounded){
    const previousPhase=e.runPhase||0;
@@ -139,11 +147,42 @@ export class Game {
   }
   else if(t.type==='turret'){this.turretsDown[t.team]++;this.teamXP[1-t.team]+=150;for(const h of this.entities.filter(a=>a.type==='hero'&&a.team!==t.team))h.solar+=95;const core=this.entities.find(a=>a.type==='core'&&a.team===t.team);this.notify('TURRET DESTROYED',this.coreLocked(core)?'The lower route has one more gate. Keep pushing!':t.team===0?'Our core is exposed. Defend the base!':'Their core is exposed. Push the advantage!');}
   else if(t.type==='core'){this.winner=1-t.team;this.notify('CORE DESTROYED','The hollow belongs to you.');this.emit('victory',{team:this.winner});}
-  else if(t.type==='creep'||t.type==='droid'){const reward=t.type==='creep'?18:t.siege?22:12;this.pickups.push({x:t.x,y:t.y-30,vy:-120,life:14,value:reward,team:source.team});if(source.team<2)this.teamXP[source.team]+=t.type==='creep'?10:8;if(t.type==='creep'&&hero)hero.hp=Math.min(hero.maxHp,hero.hp+140);}
+  else if(t.type==='creep'||t.type==='droid'){const reward=t.type==='creep'?(t.elite?32:18):t.siege?22:12;this.pickups.push({x:t.x,y:t.y-30,vy:-120,life:14,value:reward,team:source.team});if(source.team<2)this.teamXP[source.team]+=t.type==='creep'?10:8;if(t.type==='creep'&&hero?.rotation)hero.rotation.farmed++;
+   if(t.type==='creep'&&hero)hero.hp=Math.min(hero.maxHp,hero.hp+140);}
  }
  notify(text,sub){this.announcement={text,sub,until:this.time+3.7};}
  fx(type,x,y,team,life,r=20,extra={}){this.effects.push({type,x,y,team,life,maxLife:life,r,...extra});if(this.effects.length>360)this.effects.splice(0,30);}
- updateShots(dt){for(const s of this.shots){s.px=s.x;s.py=s.y;const travel=s.remaining===undefined?dt:Math.min(dt,s.remaining/(Math.hypot(s.vx,s.vy)||1));if(s.remaining===undefined)s.life-=dt;else s.remaining=Math.max(0,s.remaining-Math.hypot(s.vx,s.vy)*travel);if(!s.resting){s.vy+=(s.gravity||0)*travel;s.x+=s.vx*travel;s.y+=s.vy*travel;const wall=terrainHit(s.px,s.py,s.x,s.y);if(wall){s.x=wall.x;s.y=wall.y-1;if(s.timed){s.resting=true;s.vx=0;s.vy=0;}else s.life=0;}}
+ stepDynamite(s,dt){
+  const travel=Math.min(dt,s.life);
+  s.px=s.x;s.py=s.y;
+  s.vy+=s.gravity*travel;
+  const dx=s.vx*travel,dy=s.vy*travel;
+  const wall=terrainHit(s.x,s.y,s.x+dx,s.y+dy,s.r,true);
+  let first=wall?.t??1, direct=null;
+  for(const t of this.entities){
+   if(!t.alive||t.team===s.team)continue;
+   let entry=0,exit=first;
+   for(const [origin,delta,min,max] of [[s.x,dx,t.x-t.r-s.r,t.x+t.r+s.r],[s.y,dy,t.y-t.h-s.r,t.y+s.r]]){
+    if(Math.abs(delta)<1e-8){if(origin<min||origin>max){entry=Infinity;break;}}
+    else{
+     const a=(min-origin)/delta,b=(max-origin)/delta;
+     entry=Math.max(entry,Math.min(a,b));exit=Math.min(exit,Math.max(a,b));
+    }
+   }
+   if(entry<=exit&&entry<first){first=entry;direct=t;}
+  }
+  s.x+=dx*first;s.y+=dy*first;s.life-=dt;
+  if(!direct&&!wall&&s.life>0)return;
+  s.life=0;
+  for(const t of this.entities){
+   if(!t.alive||t.team===s.team)continue;
+   const y=this.targetY(t,s.y);
+   if(t===direct||Math.hypot(t.x-s.x,y-s.y)<s.explode+t.r&&!terrainHit(s.x,s.y,t.x,y))this.damage(t,s.damage,s.owner);
+  }
+  this.fx('explosion',s.x,s.y,s.team,.5,s.explode);
+  this.emit('blast',{x:s.x,y:s.y});
+ }
+ updateShots(dt){for(const s of this.shots){if(s.impact){this.stepDynamite(s,dt);continue;}s.px=s.x;s.py=s.y;const travel=s.remaining===undefined?dt:Math.min(dt,s.remaining/(Math.hypot(s.vx,s.vy)||1));if(s.remaining===undefined)s.life-=dt;else s.remaining=Math.max(0,s.remaining-Math.hypot(s.vx,s.vy)*travel);if(!s.resting){s.vy+=(s.gravity||0)*travel;s.x+=s.vx*travel;s.y+=s.vy*travel;const wall=terrainHit(s.px,s.py,s.x,s.y);if(wall){s.x=wall.x;s.y=wall.y-1;if(s.timed){s.resting=true;s.vx=0;s.vy=0;}else s.life=0;}}
    for(const t of this.entities){if(s.timed||s.life<=0||!t.alive||t.team===s.team||s.hit.has(t.id))continue;const cx=t.x,cy=this.targetY(t,s.y);const dx=s.x-s.px,dy=s.y-s.py,l=dx*dx+dy*dy,q=l?clamp(((cx-s.px)*dx+(cy-s.py)*dy)/l,0,1):0;
     if(Math.hypot(s.px+dx*q-cx,s.py+dy*q-cy)<t.r+s.r){s.hit.add(t.id);if(s.explode){s.life=0;break;}this.damage(t,s.damage,s.owner,s.primary?'primary':'ability');if(s.knock){t.vx=Math.sign(s.vx)*s.knock;t.vy=-240;t.stun=.35;}if(!s.pierce){s.life=0;break;}}
    }
@@ -178,7 +217,10 @@ export class Game {
   const speed=gate?1160:940;
   this.projectile(e,e.x,y,Math.atan2(target.y-target.h*.55-y,target.x-e.x),speed,gate?67:e.type==='sentry'?40*e.power:55,{r:gate?9:7,life:(range+45)/speed,kind:'turret'});this.emitFrom('unitFire',e,{kind:e.type});e.anim=.2;}
  creepStep(e,dt){const target=this.entities.find(t=>t.alive&&t.type==='hero'&&distance(e,t)<120);e.vx=clamp((e.home+Math.sin(this.time*1.2+e.id)*23-e.x)*3,-60,60);this.physics(e,dt);if(target&&e.attackCD<=0){e.attackCD=1.3;this.damage(target,25,e);}}
- botInput(e,dt){const s=this.stats(e),ratio=e.hp/e.maxHp;const atHome=Math.abs(e.x-MAP.shops[e.team])<180;if(ratio<.25)e.retreat=true;if(atHome&&ratio>.9)e.retreat=false;
+ botInput(e,dt){
+  const tactic=rotationInput(this,e);
+  if(tactic)return tactic;
+  const s=this.stats(e),ratio=e.hp/e.maxHp;const atHome=Math.abs(e.x-MAP.shops[e.team])<180;if(ratio<.25)e.retreat=true;if(atHome&&ratio>.9)e.retreat=false;
   const origin={x:e.x,y:e.y-e.h*.5};let targets=this.targets(e,950).filter(t=>(t.type!=='creep'||ratio<.6)&&(t.type!=='boss'||Math.abs(e.y-t.y)<120&&Math.abs(e.x-t.x)<500)).sort((a,b)=>{const score=t=>Math.hypot(t.x-e.x,(t.y-e.y)*1.6)+(t.type==='hero'?-180:0)+(t.type==='turret'?80:0);return score(a)-score(b);});let target=targets[0];
   const rivalCore=this.entities.find(t=>t.type==='core'&&t.team!==e.team);let dest=MAP.cores[1-e.team],goalY=e.lane?MAP.upper:MAP.floor;
   const coreOpen=!this.coreLocked(rivalCore);
@@ -198,15 +240,38 @@ export class Game {
    attack=distance(origin,{x:target.x,y:this.targetY(target,origin.y)})<s.range+40&&!terrainHit(origin.x,origin.y,target.x,this.targetY(target,origin.y));
   }
   if(target&&!e.retreat&&vertical<170&&terrainHit(origin.x,origin.y,target.x,this.targetY(target,origin.y))){move=Math.sign(target.x-e.x);if(e.grounded)jump=true;attack=false;}
-  if(goalY<e.y-120&&!e.retreat){const pad=PADS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);move=Math.sign(pad-e.x)||e.face;if(e.y<goalY-25&&e.vy<0)move=Math.sign(dest-e.x);}
-  if(goalY>e.y+100&&e.grounded){const surface=standingPlatform(e);if(surface?.drop){drop=true;move=Math.sign(dest-e.x);}else if(surface){const edge=dest<e.x?surface.x-35:surface.x+surface.w+35;move=Math.sign(edge-e.x);}}
+  if(goalY<e.y-120&&!e.retreat){const pad=PADS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);move=e.vy<0&&e.padCD>0?Math.sign(dest-e.x):Math.sign(pad-e.x)||e.face;}
+  if(goalY>e.y+100&&e.grounded){const surface=standingPlatform(e);if(surface?.drop){drop=true;move=Math.sign(dest-e.x);}else if(surface){if(e.exitSurface!==surface.id){
+    e.exitSurface=surface.id;
+    e.exitEdge=Math.abs(e.x-surface.x)<Math.abs(e.x-surface.x-surface.w)?surface.x-48:surface.x+surface.w+48;
+   }
+   move=Math.sign(e.exitEdge-e.x);}}
   if(e.grounded&&obstacleAhead(e,move))jump=true;
-  if(e.def===4){if(goalY<e.y-120){jump=!e.flying;jumpHeld=true;move=Math.sign(dest-e.x);attack=false;}else if(e.flying&&e.y<goalY-30){jump=true;attack=false;}}
+  if(e.def===4){
+   const ahead=e.x+move*(e.r*.65+30);
+   const wall=move&&PLATFORMS.find(p=>p.solid&&p.kind==='cover'&&ahead>p.x&&ahead<p.x+p.w&&e.y>p.y+3&&e.y-e.h<p.y+p.h);
+   if(wall)e.flightRoute={direction:move,edge:move>0?wall.x+wall.w+35:wall.x-35,altitude:wall.y-25,until:this.time+4};
+   const route=e.flightRoute;
+   if(route&&this.time<route.until&&(route.edge-e.x)*route.direction>0&&!e.retreat){
+    jump=!e.flying;jumpHeld=e.y>route.altitude;move=route.direction;attack=false;
+   }else if(goalY<e.y-120){jump=!e.flying;jumpHeld=true;move=Math.sign(dest-e.x);attack=false;}else if(e.flying&&e.y<goalY-30){jump=true;attack=false;}}
   if(e.def===5&&!e.grounded&&e.vy>0&&goalY<e.y+100)jumpHeld=true;
   if(goalY>=e.y-80&&e.y>MAP.floor-40&&PADS.some(x=>Math.abs(x-e.x)<50))drop=true;
   if(target&&target.type==='hero'&&e.grounded&&!e.retreat&&this.random()<dt*.45)jump=true;
   if(e.vy<0&&e.y<MAP.upper+40&&Math.abs(dest-e.x)<180)move=Math.sign(dest-e.x);
   e.aiTimer-=dt;if(e.aiTimer<=0){e.aiTimer=.18+this.random()*.12;e.botAim=target?{x:target.x+target.vx*.1+(this.random()-.5)*80,y:this.targetY(target,origin.y)+(this.random()-.5)*50}:{x:e.x+move*300,y:e.y-35};}
+  if(target?.type==='turret'&&!e.retreat&&Math.abs(e.y-target.y)<120){
+   const dir=e.team?-1:1;
+   const wave=leadingDroid(this,e,target.y===MAP.upper?1:0);
+   const formation=wave?wave.x-dir*(s.range<160?28:100):target.x-dir*(TURRET_RANGE+80);
+   const hold=this.hasEscort(e.team,target)?formation:dir*(Math.min(dir*formation,dir*target.x-TURRET_RANGE-70));
+   if((e.x-hold)*dir>25)move=-dir;
+   if((e.x-hold)*dir>0&&Math.abs(e.x-hold)<25)move=0;
+   if(e.grounded&&move&&obstacleAhead(e,move))jump=true;
+   e.tactic='escort';e.tacticLabel='Push behind droids';
+  }else{
+   e.tactic=null;e.tacticLabel=e.retreat?'Return to base':e.lane?'Hold the canopy':'Push the lower lane';
+  }
   let aim=e.botAim||e.aim;
   const close=target&&distance(origin,{x:target.x,y:this.targetY(target,origin.y)})<480;const id=HEROES[e.def].id;
   let skill0=close&&!e.retreat,skill1=close&&!e.retreat;

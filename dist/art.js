@@ -1,4 +1,5 @@
-import {HEROES,WEAPON_POSES,clamp} from './data.js';
+import {HEROES} from './data.js';
+import {heroPose} from './weapon-motion.js';
 import {drawToonHero} from './toon-heroes.js';
 export const ICONS={
  bomb:'M13 8a9 9 0 1 0 11 11M20 6l4-4m-3 6 5-1M18 9l4 4M12 15l-2 4',
@@ -35,18 +36,17 @@ export const ICONS={
 };
 export function icon(name){return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]||ICONS.star}"/></svg>`;}
 export function drawHero(c,e,time=0,scale=1,portrait=false){
- const d=HEROES[e.def];if(!d)return;const f=e.face||1,speed=Math.abs(e.vx||0),air=e.grounded===false&&!portrait;
- const phase=e.runPhase??time*10,pace=clamp(speed/(d.speed||280),0,1),moving=speed>18&&!portrait;
- const land=Math.sin(Math.PI*clamp((e.landTime||0)/.24,0,1))*(e.landPower||0),takeoff=Math.sin(Math.PI*clamp((e.jumpTime||0)/.22,0,1));
- const hit=Math.sin(Math.PI*clamp((e.hitTime||0)/.25,0,1))*(e.hitPower||0),casting=(e.castTime||0)>0,progress=casting?1-e.castTime/(e.castDuration||.56):1,cast=casting?Math.sin(progress*Math.PI):0;
- const pose=WEAPON_POSES[e.def],aim=portrait?-.08:clamp(Math.atan2((e.aim?.y??e.y-pose.y)-(e.y-pose.y),((e.aim?.x??e.x+100)-e.x)*f-pose.x),-1.05,1.05),recoil=Math.sin(clamp((e.attackAnim||0)/.16,0,1)*Math.PI);
- const blink=e.hurt>0?.6:Math.sin(time*.85+(e.id||0)*1.7)>.997?.16:1;
- const m={time,portrait,face:f,backwards:(e.vx||0)*f<0,velocity:e.vx||0,phase,pace,moving,air,rising:(e.vy||0)<-80,flying:!!e.flying,land,hit,cast,casting,slot:e.castSlot,aim,recoil,firing:(e.attackAnim||0)>.045,blink,explode:e.explodeCharge||0,tornado:e.tornado||0};
- c.save();c.translate(e.x,e.y);c.scale(scale,scale);c.lineJoin='round';c.lineCap='round';
- // Ground shadows are supplied by the world renderer, outside the team silhouette.
- if(e.cloak>0&&!portrait)c.globalAlpha*=.42;c.scale(f,1);
- if(!portrait){c.translate(hit*(e.hitDir||1)*f*5,0);c.rotate((e.lean||0)*.48+hit*(e.hitDir||1)*f*.1);c.scale(1+land*.09-takeoff*.025,1-land*.1+takeoff*.04);}
- if(!portrait&&e.dash>0){c.rotate(.12);c.scale(1.1,.94);}
- drawToonHero(c,e.def,m,pose);
- if(e.hurt>0){const side=-(e.hitDir||1)*f;c.strokeStyle='#fff1bd';c.lineWidth=2;c.beginPath();for(let k=0;k<3;k++){c.moveTo(side*32,-83+k*13);c.lineTo(side*(40+k%2*4),-87+k*14);}c.stroke();}c.restore();
+  if(!HEROES[e.def])return;
+  const pose=heroPose(e,time,portrait);
+  c.save();c.translate(e.x,e.y);c.scale(scale,scale);
+  c.transform(...pose.root);c.lineJoin='round';c.lineCap='round';
+  if(e.cloak>0&&!portrait)c.globalAlpha*=.42;
+  drawToonHero(c,e.def,pose);
+  if(e.hurt>0){
+    const side=-(e.hitDir||1)*pose.m.face;
+    c.strokeStyle='#fff1bd';c.lineWidth=2;c.beginPath();
+    for(let i=0;i<3;i++){c.moveTo(side*32,-83+i*13);c.lineTo(side*(40+i%2*4),-87+i*14);}
+    c.stroke();
+  }
+  c.restore();
 }

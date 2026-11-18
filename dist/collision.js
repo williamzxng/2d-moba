@@ -18,9 +18,18 @@ export function moveBody(e,dt,drop=false,gravity=1800){
  if(e.y-e.h<8){e.y=e.h+8;e.vy=Math.max(0,e.vy);}
 }
 // Earliest intersection of a line with solid terrain; thin walkways do not block fire.
-export function terrainHit(x1,y1,x2,y2){let nearest=null;
- for(const p of PLATFORMS){if(!p.solid)continue;let lo=0,hi=1;const dx=x2-x1,dy=y2-y1;
-  for(const [start,delta,min,max] of [[x1,dx,p.x,p.x+p.w],[y1,dy,p.y,p.y+p.h]]){
+export function terrainHit(x1,y1,x2,y2,radius=0,catchGrates=false){let nearest=null;
+ for(const p of PLATFORMS){
+  const dx=x2-x1,dy=y2-y1;
+  if(!p.solid){
+   if(catchGrates&&dy>0&&y1+radius<=p.y+.01&&y2+radius>=p.y){
+    const t=Math.max(0,(p.y-radius-y1)/dy),x=x1+dx*t;
+    if(x>=p.x-radius&&x<=p.x+p.w+radius&&(!nearest||t<nearest.t))nearest={x,y:p.y-radius,t,p};
+   }
+   continue;
+  }
+  let lo=0,hi=1;
+  for(const [start,delta,min,max] of [[x1,dx,p.x-radius,p.x+p.w+radius],[y1,dy,p.y-radius,p.y+p.h+radius]]){
    if(Math.abs(delta)<.00001){if(start<min||start>max){lo=2;break;}}
    else{let a=(min-start)/delta,b=(max-start)/delta;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);}
   }
