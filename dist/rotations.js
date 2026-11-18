@@ -110,9 +110,21 @@ export function rotationInput(g,e){
   }
  }
  if(r.stage==='exit'){
-  if(e.grounded&&e.y>=MAP.floor-95){e.lane=0;stage(e,'escort',g.time);}
+  // Choose once, while leaving the pit. A wave already beyond midfield can
+  // offer a faster route to a gate even when it is on the canopy.
+  if(r.pushLane===undefined){
+   const upper=leadingDroid(g,e,1),lower=leadingDroid(g,e,0);
+   const upperGate=g.entities.find(t=>t.type==='turret'&&t.team!==e.team&&t.y===MAP.upper&&t.alive);
+   const upperGap=upper&&upperGate?Math.abs(upperGate.x-upper.x):Infinity;
+   const lowerGap=lower?Math.abs(MAP.outerGates[1-e.team]-lower.x):Infinity;
+   r.pushLane=upperGap<2400&&upperGap+450<lowerGap?1:0;
+  }
+  if(r.pushLane&&e.grounded&&Math.abs(e.y-MAP.upper)<5){e.lane=1;stage(e,'escort',g.time);}
+  else if(!r.pushLane&&e.grounded&&e.y>=MAP.floor-95){e.lane=0;stage(e,'escort',g.time);}
   else{
    const shaft=PADS[e.team?3:1],input=travel(e,shaft,Math.abs(e.x-shaft)<70);
+   if(r.pushLane&&e.y>=MAP.floor-40){input.drop=false;input.move=Math.sign(shaft-e.x)||dir;}
+   if(r.pushLane&&e.padCD>0&&e.vy<0)return travel(e,shaft+dir*430);
    // Step up from the quarry's recessed floor onto the escape grating.
    if(e.platformId==='quarry-pit'&&e.x>QUARRY.right-90)input.jump=true;
    return input;
@@ -122,12 +134,13 @@ export function rotationInput(g,e){
   if(g.time-r.since>55){
    e.rotation=null;e.nextRotation=Math.max(g.time+25,Number.isFinite(g.bossRespawn)?g.bossRespawn-16:0);return null;
   }
-  const wave=leadingDroid(g,e,0);
+  const wave=leadingDroid(g,e,e.lane);
   const target=g.entities.filter(t=>t.alive&&t.team!==e.team&&t.team<2&&!t.cloak&&Math.abs(t.y-e.y)<110&&Math.abs(t.x-e.x)<g.stats(e).range)
    .sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
   const input=target?fight(g,e,target,g.stats(e).range*.65):travel(e,home);
-  const enemyGate=g.entities.filter(t=>t.alive&&t.team!==e.team&&t.type==='turret'&&t.y===MAP.floor).sort((a,b)=>(a.x-b.x)*dir)[0];
-  let dest=wave?wave.x-dir*(e.def===1?30:95):MAP.outerGates[e.team];
+  const laneY=e.lane?MAP.upper:MAP.floor;
+  const enemyGate=g.entities.filter(t=>t.alive&&t.team!==e.team&&t.type==='turret'&&t.y===laneY).sort((a,b)=>(a.x-b.x)*dir)[0];
+  let dest=wave?wave.x-dir*(e.def===1?30:95):(e.lane?MAP.topGates:MAP.outerGates)[e.team];
   if(target)dest=dir>0?Math.min(dest,target.x-80):Math.max(dest,target.x+80);
   if(enemyGate&&!g.hasEscort(e.team,enemyGate)){
    const safe=enemyGate.x-dir*(TURRET_RANGE+65);
@@ -136,7 +149,7 @@ export function rotationInput(g,e){
   // Hold a formation pocket instead of reversing on each moving droid.
   input.move=Math.abs(dest-e.x)<26?0:moveTo(e,dest);
   input.jump=e.grounded&&input.move!==0&&obstacleAhead(e,input.move);
-  input.drop=true;
+  input.drop=!e.lane;
   if(e.def===4&&e.flying)input.jump=true;
   return input;
  }
