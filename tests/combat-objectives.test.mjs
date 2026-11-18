@@ -49,6 +49,23 @@ test('turret plating rewards a droid escort and only actual health damage trigge
  assert.ok(g.impact.incoming>0 && g.impact.side===1);
 });
 
+test('structure fire clears its muzzle at point blank and Inky reaches the outside armor',()=>{
+ for(const team of [0,1])for(const type of ['core','turret']){
+  const g=new Game({hero:1}),p=g.player;
+  const structure=g.entities.find(e=>e.team===team && e.type===type && e.y===MAP.floor);
+  const direction=team?-1:1;
+  g.entities=[p,structure];p.team=1-team;p.safe=0;
+  const mount=structure.y-structure.mountHeight;
+  p.x=structure.x+direction*16;p.y=mount+p.h*.55;
+  structure.attackCD=0;g.turretStep(structure,1/60);
+  const shot=g.shots[0];
+  assert.ok(Math.abs(Math.hypot(shot.x-structure.x,shot.y-mount)-structure.barrelReach)<1e-6);
+  const start=p.hp;g.updateShots(1/60);assert.ok(p.hp<start);
+  p.x=structure.x+direction*(structure.r+75);p.y=structure.y;p.aim={x:structure.x,y:p.y-45};
+  const hp=structure.hp;g.primary(p);assert.ok(structure.hp<hp);
+ }
+});
+
 test('boss marks a position before its slam, credits the killing team once, and respawns',()=>{
  const g=new Game({hero:0}),p=g.player,boss=g.entities.find(e=>e.type==='boss');
  p.x=QUARRY.x+185;p.y=QUARRY.y;p.safe=0;

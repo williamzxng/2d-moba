@@ -69,11 +69,7 @@ const utility = {
   collapse: [air(1600, 180, .7, 1.4), sine(105, 29, .65, 1)]
 };
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const crew = ['zip','inky','chomp','skip','wick','piper'];
 const mixLevel = .72;
-const scoreLevel = .31;
-const audioRoot = new URL('./assets/audio/', import.meta.url);
-
 function cueFor(event) {
   switch (event.type) {
     case 'shoot': return weapons[event.voice];
@@ -92,14 +88,6 @@ export class AudioDirector {
     this.ctx = null;
     this.muted = false;
     this.recent = new Map();
-    this.clips = new Map();
-    this.lineVersion = 0;
-    this.lineUntil = 0;
-    this.linePriority = 0;
-    this.voiceTimers = new Map();
-    this.musicPlaying = false;
-    this.musicOffset = 0;
-    this.musicVersion = 0;
   }
 
   start() {
@@ -114,9 +102,6 @@ export class AudioDirector {
       this.bus.threshold.value = -13;
       this.bus.ratio.value = 4;
       this.bus.connect(this.master);
-      this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = scoreLevel;
-      this.musicGain.connect(this.bus);
       const rate = this.ctx.sampleRate;
       this.noiseBuffer = this.ctx.createBuffer(1, rate * 2, rate);
       const samples = this.noiseBuffer.getChannelData(0);
@@ -128,102 +113,6 @@ export class AudioDirector {
   setMuted(value) {
     this.muted = value;
     if (this.master) this.master.gain.setTargetAtTime(value ? 0 : mixLevel, this.ctx.currentTime, .009);
-    if (value) this.stopLine();
-  }
-
-  clip(path) {
-    if (!this.clips.has(path)) {
-      const loading = fetch(new URL(path, audioRoot)).then(response => {
-        if (!response.ok) throw new Error('Audio file unavailable');
-        return response.arrayBuffer();
-      }).then(data => this.ctx.decodeAudioData(data)).catch(() => {
-        this.clips.delete(path);
-        return null;
-      });
-      this.clips.set(path, loading);
-    }
-    return this.clips.get(path);
-  }
-
-  previewHero(hero) {
-    this.start();
-    this.stopLine();
-    this.speak(hero, 'intro', 3);
-  }
-
-  beginMatch(hero) {
-    this.start();
-    this.endMatch();
-    this.recent.clear();
-    this.voiceTimers.clear();
-    this.musicOffset = 0;
-    this.speak(hero, 'intro', 3);
-    if (this.ctx && !this.muted && crew[hero]) {
-      for (const take of ['skill-a','skill-b','return']) this.clip('voices/'+crew[hero]+'-'+take+'.mp3');
-    }
-  }
-
-  endMatch() {
-    this.stopLine();
-    this.stopMusic();
-  }
-
-  stopLine() {
-    this.lineVersion++;
-    this.lineUntil = 0;
-    this.linePriority = 0;
-    if (this.lineSource) {
-      this.lineSource.stop();
-      this.lineSource = null;
-    }
-    if (this.musicGain) {
-      const now = this.ctx.currentTime;
-      this.musicGain.gain.cancelScheduledValues(now);
-      this.musicGain.gain.setTargetAtTime(scoreLevel, now, .14);
-    }
-  }
-
-  async speak(hero, take, priority, volume=1, pan=0) {
-    if (!this.ctx || this.muted || !crew[hero]) return;
-    const now = this.ctx.currentTime;
-    if (now < this.lineUntil && priority <= this.linePriority) return;
-    this.stopLine();
-    const version = this.lineVersion;
-    this.linePriority = priority;
-    this.lineUntil = now + 1.5;
-    const clip = await this.clip('voices/'+crew[hero]+'-'+take+'.mp3');
-    if (!clip || version !== this.lineVersion || this.muted) return;
-    const time = this.ctx.currentTime;
-    const source = this.ctx.createBufferSource();
-    source.buffer = clip;
-    const gain = this.ctx.createGain();
-    gain.gain.value = volume;
-    const stereo = pan && this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
-    source.connect(gain);
-    if (stereo) { stereo.pan.value = pan; gain.connect(stereo); stereo.connect(this.bus); }
-    else gain.connect(this.bus);
-    this.lineSource = source;
-    this.lineUntil = time + clip.duration + .18;
-    this.musicGain.gain.cancelScheduledValues(time);
-    this.musicGain.gain.setTargetAtTime(scoreLevel * .50, time, .03);
-    this.musicGain.gain.setTargetAtTime(scoreLevel, time + clip.duration, .27);
-    source.onended = () => {
-      source.disconnect(); gain.disconnect(); stereo?.disconnect();
-      if (this.lineSource === source) this.lineSource = null;
-    };
-    source.start();
-  }
-
-  combatLine(event, own, distance, dx, now) {
-    if (!crew[event.voice] || (event.type !== 'ability' && event.type !== 'respawn')) return;
-    if (!own && (event.type === 'respawn' || distance > 465)) return;
-    const priority = own ? 2 : 1;
-    if (now < this.lineUntil && priority <= this.linePriority) return;
-    const key = own ? 'follow' : 'field';
-    if (now < (this.voiceTimers.get(key) ?? 0)) return;
-    const take = event.type === 'respawn' ? 'return' : event.slot === 0 ? 'skill-a' : 'skill-b';
-    this.voiceTimers.set(key, now + (own ? 4.5 : 10));
-    this.speak(event.voice, take, priority, own ? 1 : .51 * (1 - distance / 750), own ? 0 : clamp(dx / 650, -.6, .6));
   }
 
   playLayer(sound, output, when, level, pitch = 1) {
@@ -270,7 +159,6 @@ export class AudioDirector {
     const distance = Math.hypot(dx, dy);
     if (!own && distance >= radius) return;
     const now = this.ctx.currentTime;
-    this.combatLine(event, own, distance, dx, now);
     // Separate the followed character's channels from the nearby crowd. Dense
     // minion waves can use one firing channel without stealing a hero's cast.
     const group = own ? 'follow' : 'field';
@@ -292,38 +180,5 @@ export class AudioDirector {
       // Web Audio releases the panner once its inputs are disconnected.
     }
     for (const sound of cue) this.playLayer(sound, output, now, volume, pitch);
-  }
-
-  async startMusic() {
-    this.musicPlaying = true;
-    const version = ++this.musicVersion;
-    const buffer = await this.clip('current-run.mp3');
-    if (!buffer || version !== this.musicVersion) return;
-    const source = this.ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.connect(this.musicGain);
-    source.onended = () => source.disconnect();
-    this.musicSource = source;
-    this.musicStartedAt = this.ctx.currentTime;
-    source.start(0, this.musicOffset % buffer.duration);
-  }
-
-  stopMusic() {
-    this.musicPlaying = false;
-    this.musicVersion++;
-    if (!this.musicSource) return;
-    this.musicOffset = (this.musicOffset + this.ctx.currentTime - this.musicStartedAt) % this.musicSource.buffer.duration;
-    this.musicSource.stop();
-    this.musicSource = null;
-  }
-
-  update(active) {
-    if (this.inPlay && !active) this.stopLine();
-    this.inPlay = active;
-    if (!this.ctx) return;
-    const shouldPlay = active && !this.muted && this.ctx.state === 'running';
-    if (shouldPlay && !this.musicPlaying) this.startMusic();
-    else if (!shouldPlay && this.musicPlaying) this.stopMusic();
   }
 }

@@ -421,47 +421,96 @@ export function landmarks(c,g,left,right) {
 }
 
 function core(c,e,g){
-  const color=TEAM[e.team];
-  paint(c,'M-92 -3 L-88 -32 -68 -51 -63 -216 -37 -258 -18 -268 26 -268 54 -247 70 -223 73 -48 94 -25 97 -3Z','#576d7b',ink,5);
-  paint(c,'M-60 -202 L-61 -217 -33 -251 39 -251 62 -223 60 -204Z',color,ink,3);
-  paint(c,'M-49 -191 L-33 -208 H36 L50 -189 52 -78 39 -59 H-34 L-49 -74Z','#203949',ink,4);
-  paint(c,'M-35 -183 L-25 -194 H28 L36 -181 V-88 L25 -73 H-23 L-35 -85Z','#417687');
-  c.save(); c.translate(0,-133); c.scale(1,1+.045*Math.sin(g.time*3));
-  paint(c,'M0 -52 L20 -23 13 20 0 45 -15 18 -19 -24Z','#77e7e3',ink,3);
-  paint(c,'M0 -45 L5 -17 0 32 -11 13 -12 -21Z','#d2fdeb',null);
+  const color=TEAM[e.team],light=e.team?'#ffb5a5':'#a5f1fb';
+  // Recessed power spine between two load-bearing heat exchangers.
+  paint(c,'M-102 -57 L-99 -255 -84 -297 -64 -315 -54 -342 -34 -357 H33 L54 -342 64 -315 86 -296 102 -247 104 -54 80 -31 H-76Z','#4e6572',ink,6);
+  paint(c,'M-50 -333 L-31 -351 H31 L48 -336 39 -321 H-40Z','#9eb2b2',ink,3);
+  paint(c,'M-39 -333 H40 L33 -325 H-33Z',color,null);
+  paint(c,'M-77 -288 L-57 -315 H59 L79 -286 60 -262 H-62Z','#283e4c',ink,4);
+  paint(c,'M-60 -293 L-49 -307 H49 L61 -293Z','#81999e',null);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    paint(c,'M45 -29 L55 -268 70 -307 95 -319 123 -299 132 -265 128 -157 148 -123 155 -38 137 -16Z','#677d86',ink,5);
+    paint(c,'M70 -277 L78 -298 95 -308 113 -294 119 -275 109 -261 68 -260Z',color,ink,3);
+    paint(c,'M77 -286 L83 -298 96 -302 111 -294 94 -293Z',light,null);
+    paint(c,'M81 -246 L118 -253 117 -164 104 -132 78 -139Z','#293f4d',ink,3);
+    for(let n=0;n<4;n++){
+      c.save();c.translate(0,n*18);paint(c,'M83 -239 L115 -245 113 -236 85 -230Z','#9db0af',null);c.restore();
+    }
+    paint(c,'M74 -122 L98 -111 115 -143 135 -112 140 -57 122 -47 76 -61Z','#83979c',ink,4);
+    paint(c,'M85 -109 L104 -99 115 -113 110 -77 87 -72Z','#526773',null);
+    c.restore();
+  }
+  paint(c,'M-72 -247 L-49 -271 H48 L73 -248 68 -108 42 -75 H-42 L-68 -101Z','#283d4c',ink,5);
+  paint(c,'M-56 -232 L-39 -252 H38 L53 -233 50 -116 32 -94 H-32 L-51 -114Z','#567c86',ink,3);
+  c.save();c.translate(0,-e.mountHeight);
+  oval(c,0,0,55,63,'#344f60',ink,4);
+  oval(c,0,0,44,50,color,'#809a9e',4);
+  c.save();c.rotate(Math.sin(g.time*.65)*.12);
+  paint(c,'M-4 -41 L24 -16 20 17 2 43 -24 20 -29 -8Z','#449aa7',ink,3);
+  paint(c,'M-4 -35 L11 -8 1 31 -18 13 -20 -6Z','#b9f9ee',null);
+  paint(c,'M11 -8 L20 -14 16 12 3 30Z',color,null);c.restore();
+  if(!g.coreLocked(e)){
+    c.rotate(e.aimAngle);c.translate(e.barrelReach,0);
+    oval(c,0,0,6,8,light,ink,2);
+    if(e.anim>.1)paint(c,'M1 -6 L18 -5 31 0 17 4 3 7Z','#fff1af',null);
+  }
   c.restore();
-  paint(c,'M-67 -51 L64 -51 87 -27 H-82Z',color,ink,3);
-  paint(c,'M-40 -31 H43 L51 -23 H-50Z','#283f50',null);
-  if(g.coreLocked(e)) oval(c,0,-143,114,163,null,color+'80',2.5);
+  paint(c,'M-146 -51 L-124 -59 -69 -54 -51 -70 H51 L70 -54 128 -58 149 -44 161 -17 155 -4 H-155 L-160 -17Z','#435b6a',ink,5);
+  paint(c,'M-148 -38 L-123 -51 -69 -46 -51 -58 H49 L65 -46 126 -51 144 -39 121 -28 H-121Z',color,ink,3);
+  paint(c,'M-53 -35 H53 L41 -17 H-42Z','#354958',ink,3);
+  paint(c,'M-18 -28 H20 L16 -23 H-21Z','#f3cd8a',null);
+  if(g.coreLocked(e)){
+    c.save();c.setLineDash([31,9,6,9]);
+    oval(c,0,-179,170,181,null,color+'85',3);c.restore();
+  }
 }
 
 function railTurret(c,e){
-  const color=TEAM[e.team],f=e.team?-1:1;
-  c.save(); c.scale(f,1);
-  paint(c,'M-80 -3 L-73 -28 -40 -40 -31 -145 -46 -175 -31 -198 27 -195 43 -165 24 -136 42 -39 74 -27 83 -3Z','#536a79',ink,5);
-  paint(c,'M-66 -25 L-38 -37 40 -37 63 -26 47 -18 -58 -17Z',color,ink,3);
-  paint(c,'M-26 -138 L-12 -140 -9 -54 -31 -46Z','#adc3bb',null);
-  paint(c,'M-18 -107 L17 -125 24 -80 -8 -67Z','#263f51',ink,2);
-  paint(c,'M-36 -146 L-44 -192 -26 -223 17 -220 46 -190 41 -158 19 -146Z',color,ink,4);
-  paint(c,'M-29 -190 L-16 -210 12 -209 22 -197Z','#c3ddd1',null);
-  paint(c,'M-27 -165 L27 -177 31 -162 17 -152 -24 -148Z','#385363',null);
+  const color=TEAM[e.team],light=e.team?'#ffa993':'#a5ecf5';
+  c.save();c.scale(e.team?-1:1,1);
+  // Splayed hydraulic feet support the magazine and thick armored turntable.
+  paint(c,'M-109 -4 L-105 -33 -84 -52 -74 -75 -53 -90 -47 -168 -67 -179 -64 -236 -38 -268 -12 -277 28 -272 53 -242 60 -203 46 -170 50 -87 73 -74 86 -49 103 -35 112 -6Z','#526978',ink,5);
+  paint(c,'M-102 -25 L-77 -48 -48 -56 H42 L73 -47 100 -28 91 -15 -90 -15Z','#879aa0',ink,3.5);
+  paint(c,'M-54 -61 L-38 -158 -18 -158 -25 -66Z','#a2b4b1',ink,3);
+  paint(c,'M-9 -64 L-3 -149 30 -158 36 -77 25 -66Z','#2c4352',ink,3);
+  paint(c,'M-51 -56 L-36 -73 36 -77 56 -59 46 -47 H-40Z',color,ink,3);
+  paint(c,'M-77 -25 H-45 L-50 -18 H-83Z M56 -25 H83 L89 -18 H50Z','#e7c68a',null);
+  paint(c,'M-64 -231 L-41 -258 -16 -273 24 -268 49 -238 50 -194 29 -171 H-33 L-58 -187Z',color,ink,5);
+  paint(c,'M-49 -234 L-30 -253 -12 -262 17 -258 28 -247 -11 -251 -37 -231Z',light,null);
+  paint(c,'M-51 -195 L-18 -188 40 -202 29 -180 -28 -177Z','#405562',null);
+  paint(c,'M-69 -224 L-55 -240 -39 -236 -41 -194 -63 -188 -71 -198Z','#83979b',ink,3);
   c.restore();
-  const angle=e.target?Math.atan2(e.target.y-e.target.h*.55-e.y+178,e.target.x-e.x):e.team?Math.PI:0;
-  c.save(); c.translate(0,-178); c.rotate(angle); c.translate(-Math.max(0,e.anim||0)*23,0);
-  paint(c,'M-17 -16 L2 -30 40 -31 53 -22 111 -23 131 -14 129 13 52 17 36 25 -6 24 -19 12Z','#3a5061',ink,4);
-  paint(c,'M-9 -17 L3 -25 38 -26 46 -18 107 -19 120 -13 48 -10 20 -14Z','#acbdb8',null);
-  paint(c,'M29 -7 H118 V-2 H28Z',color,null);
-  paint(c,'M49 8 H116 L108 13 46 15Z','#849b9f',null);
-  oval(c,0,0,12,12,'#798e92',ink,3);
-  if(e.anim>.09) paint(c,'M131 -5 L145 -9 142 -3 178 0 145 4 151 10 130 6Z','#ffde8d',null);
+  c.save();c.translate(0,-e.mountHeight);c.rotate(e.aimAngle);
+  // The carriage traverses around a vertical axle, keeping the armored visor on top.
+  if(Math.cos(e.aimAngle)<0)c.scale(1,-1);
+  c.scale(Math.max(.01,e.barrelReach/e.barrelLength),1);
+  // Recoil compresses the slide into its armored breech; the flash stays at the bore.
+  const kick=clamp((e.anim||0)/.2,0,1)*8;
+  c.save();c.translate(-kick,0);
+  paint(c,'M-33 -18 L-15 -39 31 -43 57 -30 82 -29 97 -20 140 -23 151 -14 151 14 137 21 95 18 76 30 40 31 27 39 -9 37 -30 22Z','#435a69',ink,5);
+  paint(c,'M-19 -21 L-6 -33 29 -35 51 -25 77 -22 69 -14 27 -17Z','#acbdb9',null);
+  paint(c,'M29 -13 H81 L91 -8 140 -9 V-3 H31Z',color,null);
+  paint(c,'M88 1 H147 V11 L137 15 H91Z','#869b9f',null);
+  paint(c,'M50 6 L77 10 71 18 46 19 39 26 H20Z','#293e50',null);
+  paint(c,'M132 -24 L145 -25 152 -16 152 15 142 21 132 19Z','#769398',ink,3);
+  paint(c,'M146 -11 L152 -12 V11 L146 10Z',e.anim>.10?'#fff2ab':'#253a45',null);
+  c.restore();
+  oval(c,0,0,21,21,'#607a85',ink,3.5);
+  oval(c,0,0,12,12,'#304955','#a2b5b0',2);
+  if(e.anim>.09)paint(c,'M145 -6 L166 -12 164 -5 198 0 164 6 172 14 145 7Z','#ffe195',null);
   c.restore();
 }
 
 export function tower(c,e,g) {
-  c.save(); c.translate(e.x,e.y); c.lineJoin='bevel';
-  oval(c,5,-3,95,8,'#32445042');
-  if(!e.alive) paint(c,'M-83 -1 L-68 -18 -49 -15 -58 -45 -40 -41 -24 -19 9 -27 29 -17 58 -33 68 -23 56 -13 76 -9 85 -1Z','#637079',ink,4);
-  else if(e.type==='core') core(c,e,g);
+  c.save();c.translate(e.x,e.y);c.lineJoin='round';
+  const coreType=e.type==='core';
+  oval(c,3,-2,coreType?162:109,coreType?11:8,'#293c494d');
+  if(!e.alive){
+    c.scale(coreType?1.6:1.12,coreType?1.4:1);
+    paint(c,'M-83 -1 L-78 -13 -60 -28 -48 -21 -54 -47 -41 -43 -31 -26 -13 -19 0 -31 25 -33 31 -21 57 -37 69 -26 58 -17 79 -10 84 -2Z','#637782',ink,4);
+    paint(c,'M-69 -11 L-55 -19 -39 -15 -24 -10Z M32 -21 L56 -32 51 -25 41 -19Z',TEAM[e.team],null);
+  }else if(coreType)core(c,e,g);
   else railTurret(c,e);
   c.restore();
 }

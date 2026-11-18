@@ -8,7 +8,7 @@ function gait(m, kind) {
   const breath=Math.sin(m.time*[3.1,2.1,1.65,2.7,4.2,2.8][kind]+kind);
   switch(kind) {
     case 0: y=-Math.abs(Math.cos(phase))*5*run; lean=.12*run; break;
-    case 1: x=(Math.sin(phase-.7)*7)*run; y=(Math.cos(phase)*3-2)*run; lean=.07*Math.cos(phase)*run; break;
+    case 1: x=(Math.sin(phase-.7)*7)*run; y=4+(Math.cos(phase)*3-2)*run; lean=.07*Math.cos(phase)*run; break;
     case 2: y=(Math.abs(Math.sin(phase))*4-1)*run; lean=Math.sin(phase)*.055*run; break;
     case 3: {
       const flight=step<.45 ? 0 : Math.sin(Math.PI*(step-.45)/.55);
@@ -43,12 +43,12 @@ function gait(m, kind) {
 // Local joint, weapon grip and barrel length for each hero. These points are in
 // the same torso space as the field art, in units relative to the planted feet.
 const MOUNTS = [
-  {joint:[8,-80],grip:[22,-73],tip:[53,0],kick:7,carry:.14},
-  {joint:[3,-45],grip:[27,-39],tip:[49,-37],kick:-6,carry:-.20},
+  {joint:[8,-80],grip:[19,-75],tip:[53,0],kick:7,carry:.14},
+  {joint:[4,-44],grip:[21,-39],tip:[49,-37],kick:-6,carry:-.20},
   {joint:[-28,-76],grip:[-1,-86],tip:[50,-1],kick:10,carry:-.08},
-  {joint:[12,-74],grip:[26,-66],tip:[46,0],kick:5,carry:-.22},
-  {joint:[-2,-64],grip:[19,-65],tip:[34,-2],kick:2.5,carry:-.08},
-  {joint:[4,-47],grip:[24,-54],tip:[31,-2],kick:2,carry:-.62}
+  {joint:[13,-74],grip:[23,-68],tip:[46,0],kick:5,carry:-.22},
+  {joint:[-2,-64],grip:[14,-66],tip:[34,-2],kick:2.5,carry:-.08},
+  {joint:[7,-63],grip:[18,-63],tip:[31,-2],kick:1.5,carry:-.35}
 ];
 function affine(angle,sx,sy,x=0,y=0) {
   const co=Math.cos(angle),si=Math.sin(angle);
@@ -87,14 +87,13 @@ export function heroPose(e,time=0,portrait=false) {
   const torso=affine(g.lean,1+g.squash,1-g.squash,g.x,g.y-40);
   torso[4]+=40*torso[2];torso[5]+=40*torso[3];
   const body=compose(root,torso),mount=MOUNTS[e.def];
-  let joint=mount.joint;
-  // Piper's pelvis swings independently beneath her wings. Her grasping foot
-  // starts at that moving hip even as the other leg trails behind.
+  let joint=mount.joint,gripX=mount.grip[0],gripY=mount.grip[1]+(air?(m.rising?-2:2):0);
+  // Piper's emitter rides the swinging rescue harness, through both sockets.
   if(e.def===5){
-    const hip=project(affine(.09*Math.sin(time*3)+g.run*.12-g.b*.21,1,1,0,g.b*5),...joint);
-    joint=[hip.x,hip.y];
+    const harness=affine(.09*Math.sin(time*3)+g.run*.12-g.b*.21,1,1,0,g.b*5);
+    const socket=project(harness,...joint),swivel=project(harness,...mount.grip);
+    joint=[socket.x,socket.y];gripX=swivel.x;gripY=swivel.y;
   }
-  const gripX=mount.grip[0],gripY=mount.grip[1]+(air?(m.rising?-2:2):0);
   // Inside the character, use a short forward ray. It keeps the hand from
   // turning back through the arm whenever the cursor crosses the muzzle.
   const target=unproject(body,(e.aim?.x??e.x+face*150)-e.x,(e.aim?.y??e.y+gripY)-e.y);

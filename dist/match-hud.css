@@ -1,0 +1,50 @@
+/* The four kit controls sit on the rail. Recall has its own base-return switch. */
+#hud .ability-dock{width:clamp(332px,29vw,480px);transform:translateX(-50%);filter:drop-shadow(0 3px 2px #132c3699)}
+#hud .ability-row{justify-content:center;align-items:flex-end;gap:clamp(9px,1.1vw,19px);padding:0 16px 11px}
+#hud .ability-row .ability{width:clamp(58px,5.1vw,85px);height:clamp(58px,5.1vw,85px);flex:0 0 auto;border:3px solid #b5c8bd;border-radius:50%;background:radial-gradient(at 34% 24%,#63899a,#314b62 65%,#162f40);box-shadow:0 0 0 3px #213744,inset 0 2px #fff0c3a6}
+#hud .ability-row .special{border-color:#d9b48c;background:radial-gradient(at 30% 15%,#af7959,#684b51 70%,#422e39)}
+#hud .ability-row .special:nth-child(3){border-color:#baa5d5;background:radial-gradient(at 29% 20%,#997bab,#534666 75%)}
+#hud .ability-row .jump{border-color:#bec4a5;background:radial-gradient(at 31% 22%,#6f8d80,#374e4a 75%)}
+#hud .ability-row .ability svg{width:88%;height:88%}
+#hud .ability-row kbd{font-size:clamp(12px,.98vw,16px);height:auto;padding:1px 5px 2px;bottom:-5px}
+#hud .ability .cooldown{font:700 clamp(22px,2.3vw,38px)/1 var(--display)}
+#hud .health-track{margin:1px 7px 0;height:clamp(23px,2vw,30px);border:3px solid #1f3745;box-shadow:inset 0 0 0 1px #789996,0 0 0 1px #b6bbb0;border-radius:3px 3px 10px 10px}
+#hud .health-track span{display:grid;place-items:center;inset:0;line-height:1;font-size:clamp(15px,1.15vw,20px)}
+#hud #recallButton{position:absolute;left:calc(100% + 8px);right:auto;bottom:0;display:grid;place-items:center;width:52px;height:32px;margin:0;border:2px solid #8cb4b1;border-radius:18px 15px 6px 6px;background:#264755;box-shadow:0 0 0 2px #203743}
+#hud #recallButton svg{width:32px;height:28px}#hud #recallButton kbd{right:-6px;bottom:-3px;font-size:12px}
+#hud #recallButton .cooldown{border-radius:inherit;font-size:17px}
+#hud .team-roster{display:flex;gap:4px;padding-top:5px}
+#hud .team-chip{width:clamp(34px,3.2vw,58px);height:clamp(36px,3.35vw,60px);border-width:2px;border-bottom-width:4px;border-radius:4px;background:linear-gradient(145deg,#52809a,#203744)}
+#hud .team-roster.red .team-chip{background:linear-gradient(145deg,#985762,#412e41)}
+#hud .team-chip canvas{inset:0;width:100%;height:100%}
+#hud .level{width:clamp(33px,3vw,53px);height:clamp(33px,3vw,53px);font-size:clamp(23px,2.1vw,36px)}
+#hud .match-clock strong{font-size:clamp(22px,2.1vw,35px)}#hud .match-clock small b{font-size:14px}
+#hud .spectator{top:clamp(65px,5vw,94px)}
+#hud .map-dock{width:clamp(248px,22.6vw,440px)}
+#hud .map-dock canvas{width:100%;height:auto;aspect-ratio:360/145}
+#hud .feed-item{font:700 14px/1.15 var(--display)}
+.kill-banner{position:absolute;top:clamp(86px,13vh,165px);left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font:600 clamp(20px,1.85vw,33px)/1.1 var(--display);color:#fff3d7;text-shadow:0 2px 3px #081b2d;pointer-events:none}
+.kill-banner:not([hidden])>div:first-child{background:linear-gradient(90deg,transparent,#152c3ce8 17%,#152c3ce8 83%,transparent);padding:4px 32px 6px;border-block:1px solid #d3ca9a7a}
+.kill-banner [data-team="0"]{color:#8ae3ff}.kill-banner [data-team="1"]{color:#ffa0a4}
+.ko-emblems{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:-2px}
+.ko-face,.ko-emblems i{display:grid;place-items:center;width:clamp(32px,3vw,51px);aspect-ratio:1;overflow:hidden;background:#394e55;border:2px solid #a4b3aa;border-radius:7px;box-shadow:0 2px 0 #1c303f}
+.ko-face[data-team="0"]{background:#215674;border-color:#74d8f6}.ko-face[data-team="1"]{background:#753e4e;border-color:#ee8790}
+.ko-face canvas,.ko-face svg{width:100%;height:100%}.ko-emblems i{width:24px;color:#ffe5aa;background:#263b47;border-color:#aeaa8d;border-radius:50%}.ko-emblems i svg{width:16px;height:16px}
+.spectating .kill-banner{top:clamp(118px,16vh,173px)}
+.death-view #arena{filter:saturate(.23) brightness(.86)}
+#hud #respawn{position:absolute;top:auto;bottom:clamp(126px,17vh,186px);left:50%;transform:translateX(-50%);right:auto;display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:94vw;padding:8px 12px;background:#19313ff2;border:2px solid #9aa9a0;border-radius:7px;color:#f9e5b7;box-shadow:0 3px 0 #10243088;text-shadow:none}
+#hud #respawn.hidden{display:none}
+.respawn-time,.death-follow{font:600 18px/1 var(--display)}
+#hud .respawn-time strong{display:inline;font:700 23px/1 var(--display);color:#fff6df}
+.death-follow{display:flex;gap:6px;align-items:center;border-left:1px solid #7d938d;padding-left:9px}
+#hud .death-follow span{font:600 17px/1 var(--display);color:#d2ebf4}
+.death-follow button{background:#335362;border:1px solid #809a9a;border-radius:4px;color:#e2f1e4;width:26px;height:27px;font:700 22px/.8 var(--display)}.death-follow button:disabled{opacity:.32}
+@media(min-width:761px) and (max-width:1110px){#hud .ability-dock{width:310px;left:44%}#hud .ability-row .ability{width:55px;height:55px}#hud .map-dock{width:215px}}
+@media(max-width:760px){#hud .ability-dock{width:260px;left:35%}#hud .ability-row{gap:8px}#hud .ability-row .ability{width:46px;height:46px}#hud .map-dock{width:160px}#hud #recallButton{width:34px;height:25px;left:100%}#hud #recallButton svg{width:22px;height:21px}#hud .team-chip{width:25px;height:29px}#hud .team-roster{gap:2px}.kill-banner{top:101px}#hud .objective{max-width:120px}.death-follow{gap:4px}}
+@media(max-width:600px){#hud .map-dock{width:144px;bottom:104px}#hud .ability-dock{left:47%}#hud .top-tools{top:63px}#hud .objective{display:none}#hud #respawn{bottom:91px}.death-view .map-dock{visibility:hidden}}
+.clean-view #hud .team-roster{display:none}
+@media(min-width:851px){body.shopping #hud .ability-dock{left:calc((100vw - var(--supply-width,clamp(420px,40vw,840px)))/2 - 16px)}}
+@media(max-width:850px){body.shopping #hud .ability-dock{visibility:hidden}}
+.shopping #hud .announcement,.shopping #hud .kill-banner,.shopping #hud .kill-feed,.shopping #hud .objective{visibility:hidden}
+@media(min-width:1001px){.shopping #hud .top-hud{left:calc((100vw - var(--supply-width))/2)}}
+@media(max-width:1000px){.shopping #hud .top-hud{visibility:hidden}}

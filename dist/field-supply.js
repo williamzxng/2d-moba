@@ -3,104 +3,125 @@ import {abilityIcon, itemIcon} from './icons.js';
 
 const el = id => document.getElementById(id);
 const categories = ['Skill I', 'Skill II', 'Weapon', 'Utility'];
-let category = 0;
 let inspected = null;
+let tipState = '';
 
-function itemState(game, index) {
+function itemState(game, row, index) {
   const hero = game.player;
-  const ranks = hero.upgrades[category];
+  const ranks = hero.upgrades[row];
   const rank = ranks[index];
   const full = !rank && ranks.filter(Boolean).length >= 3;
-  const price = game.price(hero, category, index);
-  return {rank, price, full, available: !full && rank < 2 && hero.solar >= price};
+  const price = game.price(hero, row, index);
+  const shortfall = Math.max(0, Math.ceil(price - hero.solar));
+  return {rank, price, full, shortfall, available: !full && rank < 2 && shortfall === 0};
 }
 
 function closeTip() {
   inspected?.removeAttribute('aria-describedby');
   inspected = null;
+  tipState = '';
   el('supplyTip').hidden = true;
 }
 
-function showTip(game, card) {
-  closeTip();
-  inspected = card;
-  const col = Number(card.dataset.index);
-  const [name, benefit] = ITEMS[category][col];
-  const {rank, full, price} = itemState(game, col);
+function positionTip(card) {
   const tip = el('supplyTip');
-  const status = rank === 2 ? 'Fully upgraded' : full ? 'Three upgrades selected' : 'Next tier · ◈ ' + price;
-  tip.innerHTML = '<strong>' + name + '</strong><p>' + benefit + ' per tier.</p><small>' + status + '</small>';
-  card.setAttribute('aria-describedby', tip.id);
-  tip.hidden = false;
   const box = card.getBoundingClientRect();
-  const left = box.left - tip.offsetWidth - 10;
+  // Wide screens keep descriptions beside the case, clear of all 24 choices.
+  const caseLeft = el('shop').getBoundingClientRect().left;
+  const left = caseLeft - tip.offsetWidth - 12;
   const top = left >= 8 ? box.top + (box.height - tip.offsetHeight) / 2
     : box.top >= tip.offsetHeight + 10 ? box.top - tip.offsetHeight - 8 : box.bottom + 8;
   tip.style.left = Math.max(8, Math.min(left >= 8 ? left : box.left, innerWidth - tip.offsetWidth - 8)) + 'px';
   tip.style.top = Math.max(8, Math.min(top, innerHeight - tip.offsetHeight - 8)) + 'px';
 }
 
-function drawShelf(game, buy) {
-  closeTip();
-  const hero = HEROES[game.player.def];
-  const names = [hero.skills[0].name, hero.skills[1].name, hero.primary, 'Field kit'];
-  const icons = [hero.skills[0].icon, hero.skills[1].icon, hero.primaryIcon, 'shield'];
-  for (const [index, button] of Array.from(el('supplyTabs').children).entries()) {
-    button.innerHTML = abilityIcon(icons[index], hero.color) + '<span>' + categories[index] + '</span>';
-    button.setAttribute('aria-pressed', String(category === index));
-    button.setAttribute('aria-label', categories[index] + ' · ' + names[index]);
+function showTip(game, card) {
+  if (inspected !== card) closeTip();
+  inspected = card;
+  const row = Number(card.dataset.row);
+  const index = Number(card.dataset.index);
+  const [name, benefit] = ITEMS[row][index];
+  const {rank, full, price, shortfall} = itemState(game, row, index);
+  const state = [row,index,rank,full,price,shortfall].join('/');
+  if (tipState !== state) {
+    const status = rank === 2 ? 'Fully upgraded · Tier 2 / 2'
+      : full ? 'Row full · 3 upgrades already chosen'
+      : shortfall ? 'Next tier · ◈ ' + price + ' · Need ' + shortfall + ' more'
+      : 'Next tier · ◈ ' + price + ' · Click to buy';
+    el('supplyTip').innerHTML = '<div class="supply-tip-heading"><i>' + itemIcon(row,index) + '</i><div><span>' + categories[row] + ' · Tier ' + rank + ' / 2</span><strong>' + name + '</strong></div></div><p>' + benefit + ' per tier.</p><small>' + status + '</small>';
+    tipState = state;
   }
-  el('shelfName').textContent = names[category];
-  el('chosenCount').textContent = game.player.upgrades[category].filter(Boolean).length + ' / 3 chosen';
-  const grid = el('supplyGrid');
-  grid.replaceChildren();
-  for (const [index, [name, benefit]] of ITEMS[category].entries()) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'supply-card';
-    card.dataset.index = index;
-    const {rank, full, price} = itemState(game, index);
-    card.setAttribute('aria-label', name + ', ' + benefit + ' per tier. Tier ' + rank + ' of 2. ' +
-      (rank === 2 ? 'Fully upgraded' : full ? 'Category full' : price + ' crystals'));
-    card.dataset.rank = rank;
-    card.innerHTML = '<span class="supply-ranks" aria-hidden="true"><i></i><i></i></span>' +
-      '<span class="gear-art">' + itemIcon(category, index) + '</span><strong>' + name + '</strong>' +
-      '<span class="gear-cost">' + (rank === 2 ? 'MAX' : full ? 'FULL' : '◈ ' + price) + '</span>';
-    card.onpointerenter = card.onfocus = () => showTip(game, card);
-    card.onpointerleave = card.onblur = () => { if (inspected === card) closeTip(); };
-    card.onclick = () => {
-      if (!buy(category, index)) return;
-      drawShelf(game, buy);
-      grid.children[index].focus({preventScroll:true});
-    };
-    grid.append(card);
-  }
-  refreshSupply(game);
+  card.setAttribute('aria-describedby', 'supplyTip');
+  el('supplyTip').hidden = false;
+  positionTip(card);
+}
+
+function makeCard(game, buy, row, index, name) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'supply-card';
+  card.dataset.row = row;
+  card.dataset.index = index;
+  card.innerHTML = '<span class="gear-art">' + itemIcon(row,index) + '</span><strong>' + name + '</strong><span class="gear-cost"></span><span class="supply-ranks" aria-hidden="true"><i></i><i></i></span>';
+  card.onpointerenter = card.onfocus = () => showTip(game,card);
+  card.onpointerleave = () => {
+    if (inspected === card && document.activeElement !== card) closeTip();
+  };
+  card.onblur = () => { if (inspected === card) closeTip(); };
+  card.onclick = () => {
+    // Funds, rank limits and three distinct upgrades remain engine-validated.
+    if (buy(row,index)) refreshSupply(game);
+    showTip(game,card);
+  };
+  return card;
 }
 
 export function refreshSupply(game) {
   el('shopCurrency').textContent = Math.floor(game.player.solar);
-  for (const card of el('supplyGrid').children) {
-    const available = itemState(game, Number(card.dataset.index)).available;
-    card.setAttribute('aria-disabled', String(!available));
+  for (const label of el('supplyGrid').querySelectorAll('.supply-chosen')) {
+    const row = Number(label.dataset.row);
+    const chosen = game.player.upgrades[row].filter(Boolean).length;
+    label.textContent = chosen + ' / 3 chosen';
+    label.closest('.supply-shelf').dataset.chosen = chosen;
   }
+  for (const card of el('supplyGrid').querySelectorAll('.supply-card')) {
+    const row = Number(card.dataset.row), index = Number(card.dataset.index);
+    const {rank,price,full,shortfall,available} = itemState(game,row,index);
+    const [name,benefit] = ITEMS[row][index];
+    card.dataset.rank = rank;
+    card.dataset.state = rank === 2 ? 'maxed' : full ? 'full' : shortfall ? 'saving' : 'available';
+    card.setAttribute('aria-disabled',String(!available));
+    card.setAttribute('aria-label',categories[row] + ': ' + name + ', ' + benefit + ' per tier. Tier ' + rank + ' of 2. ' +
+      (rank === 2 ? 'Fully upgraded' : full ? 'Row full' : price + ' crystals' + (shortfall ? ', need ' + shortfall + ' more' : ', available')));
+    card.querySelector('.gear-cost').textContent = rank === 2 ? 'MAX' : full ? 'FULL' : '◈ ' + price;
+  }
+  if (inspected?.isConnected) showTip(game,inspected);
 }
 
 export function openSupply(game, buy) {
-  category = 0;
-  el('shopHero').textContent = HEROES[game.player.def].name + ' / Loadout';
-  const tabs = el('supplyTabs');
-  tabs.replaceChildren();
-  categories.forEach((name, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.onclick = () => { category = index; drawShelf(game, buy); };
-    tabs.append(button);
+  closeTip();
+  const hero = HEROES[game.player.def];
+  const names = [hero.skills[0].name,hero.skills[1].name,hero.primary,'Field kit'];
+  const icons = [hero.skills[0].icon,hero.skills[1].icon,hero.primaryIcon,'shield'];
+  const colors = ['#e8ac66','#b59cde','#77c9d6','#aaca85'];
+  el('shopHero').textContent = hero.name + ' / Loadout';
+  const grid = el('supplyGrid');
+  grid.replaceChildren();
+  ITEMS.forEach((items,row) => {
+    const section = document.createElement('section');
+    section.className = 'supply-row';
+    section.style.setProperty('--row-color',colors[row]);
+    section.setAttribute('aria-labelledby','supplyCategory' + row);
+    section.innerHTML = '<div class="supply-category"><div class="category-emblem">' + abilityIcon(icons[row],hero.color) + '</div><span>' + categories[row] + '</span><h3 id="supplyCategory' + row + '">' + names[row] + '</h3></div><div class="supply-shelf"><div class="shelf-heading"><span class="supply-chosen" data-row="' + row + '">0 / 3 chosen</span><span class="supply-choices" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="supply-items"></div></div>';
+    const shelf = section.querySelector('.supply-items');
+    items.forEach(([name],index) => shelf.append(makeCard(game,buy,row,index,name)));
+    grid.append(section);
   });
-  drawShelf(game, buy);
-  tabs.firstElementChild.focus({preventScroll:true});
+  refreshSupply(game);
+  // Opening does not obscure the first row with an automatic tooltip.
+  el('closeShop').focus({preventScroll:true});
 }
 
 export function hideSupplyTip() { closeTip(); }
-el('supplyScroll').addEventListener('scroll', closeTip, {passive:true});
-window.addEventListener('resize', closeTip);
+el('supplyScroll').addEventListener('scroll',closeTip,{passive:true});
+window.addEventListener('resize',closeTip);

@@ -17,7 +17,13 @@ export function primaryAttack(g,e){
  e.cloak=0;
  if(d.id==='vex'){
   g.fx('slash',origin.x,origin.y,e.team,.2,s.range,{face:e.face});
-  for(const t of g.targets(e,s.range))if((t.x-e.x)*e.face>-20&&!terrainHit(origin.x,origin.y,t.x,g.targetY(t,origin.y)))g.damage(t,s.damage,e,'primary');
+  for(const t of g.targets(e)){
+   const structure=t.type==='core'||t.type==='turret';
+   const contactX=structure?clamp(e.x,t.x-t.r,t.x+t.r):t.x;
+   const cy=e.y-e.h*.5;
+   if((t.x-e.x)*e.face>-20 && Math.hypot(contactX-e.x,g.targetY(t,cy)-cy)<s.range &&
+      !terrainHit(origin.x,origin.y,contactX,g.targetY(t,origin.y)))g.damage(t,s.damage,e,'primary');
+  }
   return;
  }
  if(terrainHit(origin.x,origin.y,muzzle.x,muzzle.y))return;
