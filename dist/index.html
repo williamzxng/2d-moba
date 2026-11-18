@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#183e48"><meta name="description" content="Six tiny troublemakers. One enormous turf war. An original 3v3 platform arena with tactical bots, abilities and upgrades.">
+ <meta name="theme-color" content="#fff8e9"><meta name="description" content="Six tiny troublemakers. One enormous turf war. An original 3v3 platform arena with tactical bots, abilities and upgrades.">
  <title>Rift Rascals — Mossbite Hollow</title>
- <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cartoon.css"><link rel="stylesheet" href="polish.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cartoon.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="enamel.css">
 </head>
 <body>
  <canvas id="arena" aria-label="Rift Rascals game arena. Use A and D to move, Space to jump, mouse to aim and fire." tabindex="0"></canvas>
- <div id="menu" class="menu">
-  <header class="menu-header"><div class="brandmark"><span class="brand-glyph">✦</span> LITTLE ORBIT <span class="studio">ARCADE</span></div><div class="build-tag"><span></span> WILD FRONTIER <b>05</b></div></header>
-  <div class="menu-main">
-   <div class="intro"><div class="eyebrow">A LITTLE CHAOS GOES A LONG WAY</div><h1>RIFT<br><span>RASCALS</span><i>✦</i></h1><p class="tagline">Small heroes. <strong>Big trouble.</strong></p><p class="intro-copy">Pick your rascal. Rally your droids.<br>Make a very big hole in the enemy base.</p><div class="mode-badge"><span>3v3</span><div>PLATFORM BATTLE ARENA<small>One player + five bots · Six original heroes</small></div></div></div>
-   <section class="hero-preview" aria-label="Selected character"><div class="orbit-ring"></div><div class="hero-number" id="heroNumber">01</div><canvas id="heroArt" width="560" height="480" aria-label="Selected hero artwork"></canvas><div class="hero-caption"><span id="heroRole" class="eyebrow">GUNNER</span><h2 id="heroName">ROOK</h2><p id="heroTag">Trouble, delivered.</p></div><div class="hero-skills" id="heroSkills"></div><div class="hero-stats" id="heroStats"></div></section>
+ <main id="menu" class="pin-menu">
+  <header class="pin-mast"><h1>Rift Rascals<span aria-hidden="true">✦</span></h1><p>3v3 platform arena <b> / </b> One player + five bots</p></header>
+  <div class="pin-layout">
+   <section class="pin-tray" aria-labelledby="rosterTitle"><h2 id="rosterTitle">Choose your rascal</h2><div id="roster" class="pin-roster"></div></section>
+   <section class="pin-profile" aria-label="Selected hero"><div class="pin-display"><canvas id="heroArt" width="560" height="480" aria-label="Selected hero artwork"></canvas></div>
+    <div class="pin-details"><span id="heroRole"></span><h2 id="heroName"></h2><p id="heroTag"></p><div id="heroSkills"></div></div>
+   </section>
   </div>
-  <section class="selection"><div class="selection-label"><span>CHOOSE YOUR TROUBLEMAKER</span><small>SIX HEROES. SIX WAYS TO WRECK THINGS.</small></div><div id="roster" class="roster"></div></section>
-  <footer class="launchbar"><div class="map-info"><span class="map-thumbnail"></span><div><small>YOUR BATTLEGROUND</small><strong>MOSSBITE HOLLOW</strong><span>13,200-unit arena · Open valleys · Crown sanctuary</span></div></div><div class="launch-actions"><button id="watch" class="secondary">Watch a match <span>↗</span></button><button id="play" class="primary">LET’S MAKE TROUBLE <span>➜</span></button></div></footer>
-  <div class="menu-bottom"><span>ORIGINAL ART. ORIGINAL RASCALS. UNREASONABLE FIREPOWER.</span><span>HEADPHONES RECOMMENDED <span class="dot">·</span> KEYBOARD + MOUSE</span></div>
- </div>
+  <footer class="pin-foot"><p><strong>Mossbite Hollow</strong><span>Push with your droids to break the enemy core.</span></p><div><button id="watch">Watch bots ↗</button><button id="play">Play 3v3 <span aria-hidden="true">→</span></button></div></footer>
+ </main>
  <div id="hud" class="hidden">
   <div class="top-hud"><div id="blueRoster" class="team-roster blue"></div><div class="match-status"><span id="blueLevel" class="level blue">1</span><div class="match-clock"><span>MOSSBITE HOLLOW</span><strong id="clock">00:00</strong><small id="killCount">0 <i>⚔</i> 0</small></div><span id="redLevel" class="level red">1</span><div class="xp-track blue"><i id="blueXP"></i></div><div class="xp-track red"><i id="redXP"></i></div></div><div id="redRoster" class="team-roster red"></div></div>
   <div class="top-tools"><button id="sound" class="tool" aria-label="Mute audio"></button><button id="clean" class="tool" aria-label="Toggle clean recording view" title="Clean recording view · H">H</button><button id="fullscreen" class="tool" aria-label="Enter fullscreen"></button><button id="pause" class="tool" aria-label="Pause game"></button></div>

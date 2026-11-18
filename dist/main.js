@@ -16,8 +16,28 @@ let storedMute=false;try{storedMute=localStorage.getItem('rift-muted')==='true';
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
 function fmtTime(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
 function heroCanvas(canvas,index,scale=1,x=0,y=0,time=0){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);drawHero(c,{def:index,x:x||canvas.width*.47,y:y||canvas.height*.91,face:1,id:index,vx:0,grounded:true,anim:0},time,scale,true);}
-function selectHero(index){selected=index;const d=HEROES[index];document.documentElement.style.setProperty('--hero',d.color);$('heroNumber').textContent=String(index+1).padStart(2,'0');$('heroName').textContent=d.name;$('heroRole').textContent=d.role;$('heroTag').textContent=d.tag;$('heroArt').setAttribute('aria-label',d.name+' character art. '+d.desc);$('heroSkills').innerHTML=d.skills.map((s,i)=>`<div class="skill-preview" title="${s.desc}"><i>${icon(s.icon)}</i><span>${s.name}<small>${s.cd}s cooldown</small></span></div>`).join('');$('heroStats').innerHTML=['FIREPOWER','MOBILITY','TOUGHNESS'].map((label,i)=>`<div>${label}<div class="stat-meter">${Array.from({length:5},(_,n)=>`<i class="${n<d.stats[i]?'on':''}"></i>`).join('')}</div></div>`).join('');document.querySelectorAll('.hero-card').forEach((b,i)=>{b.classList.toggle('selected',i===index);b.setAttribute('aria-pressed',String(i===index));});}
-function buildRoster(){for(let i=0;i<6;i++){const d=HEROES[i],button=document.createElement('button');button.className='hero-card';button.setAttribute('aria-label',`${d.name}, ${d.role}. ${d.desc}`);button.innerHTML=`<span class="card-index">0${i+1}</span><canvas width="220" height="200" aria-hidden="true"></canvas><span class="card-name">${d.name}</span><small>${d.role}</small><span class="selected-marker">✦</span>`;button.onclick=()=>selectHero(i);$('roster').append(button);heroCanvas(button.querySelector('canvas'),i,i===5?1.1:i===4?1.2:1.35,126,190);}}
+function selectHero(index) {
+  selected = index;
+  const hero = HEROES[index];
+  document.documentElement.style.setProperty('--hero', hero.color);
+  $('heroName').textContent = hero.name;
+  $('heroRole').textContent = hero.role;
+  $('heroTag').textContent = hero.desc;
+  $('heroArt').setAttribute('aria-label', hero.name + ' character art');
+  $('heroSkills').innerHTML = hero.skills.map(skill => `<div class="pin-skill" title="${skill.desc}">${abilityIcon(skill.icon, hero.color)}<span>${skill.name}</span><small>${skill.cd}s</small></div>`).join('');
+  document.querySelectorAll('.pin-choice').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+}
+function buildRoster() {
+  HEROES.forEach((hero, i) => {
+    const button = document.createElement('button');
+    button.className = 'pin-choice';
+    button.setAttribute('aria-label', hero.name + ', ' + hero.role);
+    button.innerHTML = `<canvas width="260" height="220" aria-hidden="true"></canvas><strong>${hero.name}</strong>`;
+    button.onclick = () => selectHero(i);
+    $('roster').append(button);
+    heroCanvas(button.querySelector('canvas'), i, i === 5 ? 1.18 : 1.32, 126, 202);
+  });
+}
 function bindAbility(el,iconName,key,label){$(el).innerHTML=`${abilityIcon(iconName,HEROES[game.follow.def].color)}<kbd>${key}</kbd><span class="cooldown"></span><span class="ability-label">${label}</span>`;$(el).setAttribute('aria-label',label+' ('+key+')');}
 function setupHud(){const d=HEROES[game.follow.def];$('dockName').textContent=d.name;$('dockRole').textContent=d.role;bindAbility('abilityPrimary',d.primaryIcon,'LMB',d.primary);bindAbility('ability0',d.skills[0].icon,'RMB',d.skills[0].name);bindAbility('ability1',d.skills[1].icon,'MMB / E',d.skills[1].name);bindAbility('jumpButton','jump','␣',d.id==='mox'?'Toggle flight · hold to rise':d.id==='luma'?'Jump · hold to float':'Jump');bindAbility('recallButton','home','F','Hold F to recall');for(let team=0;team<2;team++){const holder=$(team===0?'blueRoster':'redRoster');holder.replaceChildren();for(const e of game.entities.filter(e=>e.type==='hero'&&e.team===team)){const b=document.createElement('button');b.className='team-chip';b.id='chip'+e.id;b.setAttribute('aria-label',HEROES[e.def].name+' status');b.title=HEROES[e.def].name;b.innerHTML='<canvas width="88" height="90" aria-hidden="true"></canvas><span class="dead-time hidden"></span>';b.onclick=()=>{if(game.spectate){game.follow=e;setupHud();}};holder.append(b);heroCanvas(b.querySelector('canvas'),e.def,.7,44,94);}}}
 function start(spectate=false){selected=clamp(selected,0,5);game=new Game({hero:selected,spectate,seed:Math.floor(Math.random()*1e8)});game.camera.x=MAP.shops[0];game.camera.y=MAP.floor-200;mode='playing';paused=false;shopOpen=false;resultsShown=false;accumulator=0;keys.clear();pressed.clear();buttons.reset();mouse.down=false;mouse.right=false;sound.start();$('menu').classList.add('hidden');for(const id of['results','pauseMenu','shop','scoreboard','mapGuide'])$(id).classList.add('hidden');$('hud').classList.remove('hidden');document.body.classList.add('playing');document.body.classList.toggle('spectating',spectate);$('spectator').classList.toggle('hidden',!spectate);setupHud();updateHud();$('arena').focus();}

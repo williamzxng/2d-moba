@@ -2,7 +2,11 @@
 
 An original browser platform MOBA demo: six playable characters, a 13,200-unit two-lane jungle arena, one human plus five bots, or an all-bot spectator match. Inspired by Awesomenauts' launch-era roles and readable side-view combat; all artwork, characters, icons and audio are original.
 
-## Wild Frontier 05 — concept-driven action cartoon
+## Enamel pin edition
+
+The current game uses six animated enamel mascots displayed on a lilac felt character tray. The same drawings appear in live matches. The garden arena uses bird turrets, seed cores, beetle droids, and brass-edged platforms. Hero art lives in `dist/pin-heroes.js`, scenery in `dist/world-art.js` and `dist/base-art.js`, inventory and ability illustrations in `dist/icons.js` and `dist/kit-art.js`, and the picker layout in `dist/enamel.css`.
+
+## Previous edition: Wild Frontier 05 — concept-driven action cartoon
 
 A generated [production concept sheet](art-direction/frontier-v5-concept.png) established this pass. The [exact prompt](art-direction/frontier-v5-prompt.txt) was used with the built-in image generation tool. The sheet is a design reference; the game recreates its characters and environment with native, animated Canvas paths rather than displaying the sheet as a background or sprites.
 

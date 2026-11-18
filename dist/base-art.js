@@ -1,37 +1,102 @@
-import {MAP,TEAM} from './data.js';
-const ink='#25213e',tau=Math.PI*2;
-const shape=(c,d,fill,stroke=ink,lw=3)=>{const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p);}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke(p);}};
-const oval=(c,x,y,rx,ry,fill,stroke=ink,lw=3)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
-const box=(c,x,y,w,h,r,col)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=col;c.fill();c.strokeStyle=ink;c.lineWidth=3;c.stroke();};
-export function drawShop(c,x,team,t,label){const col=TEAM[team],dark=team?'#813654':'#30548b';c.save();c.translate(x,MAP.floor);
- shape(c,'M-143 -8 L-135 -145 Q-131 -180 -106 -188 L111 -188 Q134 -181 140 -152 L149 -9Z','#d8a45e',ink,5);
- shape(c,'M-135 -145 Q-128 -172 -105 -174 L-88 -168 L-93 -13 -141 -13Z',dark);
- shape(c,'M102 -174 Q129 -166 131 -140 L140 -13 109 -13Z','#875a68');
- box(c,-94,-166,194,156,12,'#344465');shape(c,'M-89 -159 L89 -159 89 -136 -89 -136Z','#657b9d',null);
- box(c,-76,-136,92,126,8,'#151f3f');shape(c,'M-69 -129 L9 -129 9 -18 -69 -18Z','#46819d',null);shape(c,'M-62 -118 L-36 -118 -50 -28 -62 -28Z','#77b8bb',null);
- box(c,-61,-120,57,43,5,'#dbefd0');shape(c,'M-39 -112 L-25 -112 -25 -102 -15 -102 -15 -88 -25 -88 -25 -78 -39 -78 -39 -88 -49 -88 -49 -102 -39 -102Z','#259a7d',null);
- box(c,29,-141,61,79,8,'#14223e');
- // A masked pit mechanic in the hatch, with a narrow visor and welded headset.
- shape(c,'M41 -77 L39 -108 Q41 -134 61 -133 Q80 -132 82 -109 L78 -78Z','#e5a654');
- shape(c,'M43 -111 L77 -111 74 -92 47 -96Z','#293551');shape(c,'M47 -108 L74 -105 67 -100 51 -102Z','#82e9ef',null);
- shape(c,'M43 -126 L63 -137 78 -124 72 -115 45 -116Z','#826273');shape(c,'M46 -124 L62 -132 72 -122 54 -119Z','#d3ad87',null);
- box(c,35,-112,7,24,3,'#e9c98b');box(c,78,-112,7,24,3,'#e9c98b');shape(c,'M78 -93 Q90 -79 67 -79',null,'#aac5c9',3);
- shape(c,'M40 -65 L45 -83 72 -83 80 -65 80 -25 36 -25Z','#b46c48');shape(c,'M41 -63 L75 -63 72 -38 45 -38Z',dark);box(c,29,-40,64,27,4,'#b78f62');
- // Copper conduits, fan housing, beveled foot plates and rivets.
- shape(c,'M-117 -25 L-119 -126 Q-118 -145 -104 -146',null,ink,16);shape(c,'M-117 -25 L-119 -126 Q-118 -145 -104 -146',null,'#b97b56',9);shape(c,'M-121 -29 L-123 -125 Q-122 -149 -106 -150',null,'#f1c573',2);
- oval(c,119,-102,18,24,'#303651');for(let n=0;n<4;n++){c.save();c.translate(119,-102);c.rotate(t*.4+n*tau/4);shape(c,'M0 0 Q-15 -14 -3 -18 L5 -4Z','#7193a2',null);c.restore();}oval(c,119,-102,4,5,'#f0cf8e');
- shape(c,'M-152 -187 Q-143 -210 -113 -210 L118 -210 Q144 -203 154 -183 L143 -166 -146 -166Z',dark,ink,5);
- shape(c,'M-143 -185 Q-134 -201 -110 -201 L115 -201 Q134 -198 142 -183Z',col);shape(c,'M-142 -181 L142 -181 139 -172 -139 -172Z','#f6cf74',null);
- for(const xx of[-118,-88,93,123])oval(c,xx,-188,3,3,'#fff1ba',ink,1);
- box(c,-100,-254,200,39,7,'#ffd882');shape(c,'M-91 -247 L91 -247 91 -239 -91 -239Z','#fff2b9',null);label('THE PIT STOP',0,-229,'#fff0c4',18);
- shape(c,'M-151 -17 L151 -17 160 -2 -160 -2Z','#607892',ink,4);shape(c,'M-148 -13 L148 -13 153 -8 -153 -8Z','#edcb82',null);
- for(const xx of[-138,137])for(const yy of[-154,-32])oval(c,xx,yy,3,3,'#ffe5a4',ink,1);
- label('SHOP [Q]  +  HEAL',0,-272,'#fff1ce',11);c.restore();}
-export function drawDroid(c,e,t){c.save();c.translate(e.x,e.y);const s=e.siege?1.2:1;c.scale(e.face*s,s);const col=TEAM[e.team],dark=e.team?'#78334f':'#254576';
- for(const xx of[-18,17]){oval(c,xx,-8,12,12,'#292943');oval(c,xx,-8,7,7,'#74839c',ink,2);c.save();c.translate(xx,-8);c.rotate(t*e.face*9);shape(c,'M-5 0 L5 0 M0 -5 L0 5',null,'#c6d4d0',2);c.restore();}
- shape(c,'M-29 -19 L-24 -42 Q-7 -53 16 -45 L27 -29 22 -15 -22 -15Z',dark,ink,3);
- shape(c,'M-23 -40 Q-8 -48 13 -41 L20 -33 -25 -29Z',col);shape(c,'M-21 -39 Q-7 -45 11 -39 L-6 -36Z','#d4f4e9',null);
- shape(c,'M-26 -27 L18 -31 19 -18 -21 -18Z','#4c4569',null);box(c,-12,-35,25,9,3,'#18253e');box(c,-8,-33,15,4,1,'#b9fff6');
- box(c,15,-28,24,11,3,'#8f9eb7');shape(c,'M19 -26 L35 -26 35 -23 19 -23Z','#e5e6cb',null);oval(c,38,-23,3,5,'#263249');
- if(e.siege){shape(c,'M-18 -45 L-13 -67 23 -67 32 -52 19 -43Z','#9e8969');box(c,-9,-64,42,14,4,'#708aa5');shape(c,'M-6 -61 L31 -61',null,'#f0cf87',2);}
- c.restore();if(e.hp<e.maxHp*.95){c.fillStyle=ink;c.fillRect(e.x-19,e.y-(e.siege?87:59),38,6);c.fillStyle=col;c.fillRect(e.x-17,e.y-(e.siege?86:58),34*e.hp/e.maxHp,3);}}
+import {MAP, TEAM} from './data.js';
+
+const paths = new Map();
+export const ink = '#38293b';
+export const brass = '#dca866';
+export const glint = '#ffefba';
+
+export function paint(c, outline, fill, edge = ink, width = 2.5) {
+  if (!paths.has(outline)) paths.set(outline, new Path2D(outline));
+  const path = paths.get(outline);
+  if (fill) {
+    c.fillStyle = fill;
+    c.fill(path);
+  }
+  if (edge) {
+    c.lineWidth = width;
+    c.strokeStyle = edge;
+    c.stroke(path);
+  }
+}
+
+// Enamel sits slightly below a narrow band of plated metal.
+export function pin(c, outline, fill, width = 5) {
+  paint(c, outline, fill, ink, width);
+  paint(c, outline, null, brass, width * 0.38);
+}
+
+export function oval(c, x, y, rx, ry, fill, edge = null, width = 2) {
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (edge) { c.lineWidth = width; c.strokeStyle = edge; c.stroke(); }
+}
+
+export function panel(c, x, y, w, h, r, fill, edge = ink, width = 3) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+  c.fillStyle = fill;
+  c.fill();
+  if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(); }
+}
+
+export function drawShop(c, x, team, t, label) {
+  c.save();
+  c.translate(x, MAP.floor);
+  c.lineJoin = c.lineCap = 'round';
+  const roof = team ? '#ee665e' : '#3d9fce';
+  const shade = team ? '#a34656' : '#376686';
+  // A traveling haberdashery with a shuttered counter and scalloped canvas.
+  oval(c, 6, -3, 148, 9, '#51355044');
+  pin(c, 'M-120 -11 L-116 -129 Q-113 -160 -89 -168 L82 -168 Q115 -161 119 -131 L125 -11 Q95 0 -116 -5Z', '#edb75f');
+  panel(c, -102,-135,202,99,12,'#4a4058');
+  panel(c, -85,-115,56,63,8,'#628e87');
+  paint(c,'M-73 -86 H-63 V-96 H-54 V-86 H-44 V-77 H-54 V-67 H-63 V-77 H-73Z','#fcf4c8',null);
+  // The little shopkeeper blinks between purchases.
+  pin(c,'M3 -55 Q-6 -75 5 -90 Q-6 -105 3 -112 Q12 -115 23 -101 Q37 -108 47 -98 Q59 -115 70 -105 Q79 -96 68 -85 Q78 -64 61 -52Z','#dc865b',3);
+  paint(c,'M13 -70 Q28 -82 35 -69 Q50 -80 62 -70 Q59 -53 39 -50 Q19 -50 13 -70Z','#ffe6b2',null);
+  const blink = Math.sin(t * 2.6) > .985 ? 1 : 3;
+  oval(c,23,-80,3,blink,ink); oval(c,52,-81,3,blink,ink);
+  oval(c,38,-71,4,3,ink);
+  panel(c,-116,-51,231,14,6,brass);
+  pin(c,'M-119 -151 Q-114 -183 -83 -192 Q0 -213 83 -193 Q113 -187 121 -154 L130 -125 Q118 -110 103 -125 Q88 -109 73 -125 Q56 -111 40 -125 Q22 -110 7 -125 Q-10 -110 -27 -125 Q-42 -111 -59 -125 Q-76 -109 -91 -125 Q-109 -111 -128 -125Z',roof,6);
+  for(const xx of [-90,-33,27,86]){
+    c.save(); c.translate(xx,0);
+    paint(c,'M-9 -174 Q1 -180 9 -180 L4 -139 Q-3 -132 -16 -137Z','#fff0c9',null);
+    c.restore();
+  }
+  paint(c,'M-114 -150 Q-58 -166 33 -156',null,glint,3);
+  panel(c,-88,-204,176,35,14,'#ffdf9e',ink,4);
+  label('THE PIT STOP',0,-181,'#fff3dc',16);
+  panel(c,-119,-17,243,13,5,shade);
+  c.restore();
+}
+
+export function drawDroid(c, e, t) {
+  const shell = e.team ? '#f15d68' : '#329fda';
+  c.save(); c.translate(e.x,e.y);
+  c.scale(e.face * (e.siege ? 1.22 : 1), e.siege ? 1.22 : 1);
+  c.lineJoin = c.lineCap = 'round';
+  for(const x of [-17,0,16]){
+    const step = Math.sin(t * 13 + x) * 3;
+    c.save(); c.translate(x + step,0);
+    paint(c,'M0 -16 Q-5 -13 -5 -4 L-10 -2',null,ink,4);
+    c.restore();
+  }
+  pin(c,'M-28 -15 C-32 -35 -17 -49 1 -48 C22 -49 32 -36 31 -19 Q15 -10 -25 -12Z',shell,4);
+  paint(c,'M-25 -24 Q-15 -45 3 -43',null,'#ffebce',3);
+  paint(c,'M-3 -44 Q-1 -28 12 -16',null,ink,2);
+  oval(c,-14,-26,4,5,ink);
+  panel(c,12,-31,28,15,6,'#4b4358',ink,2);
+  panel(c,16,-28,15,5,2,'#fff0ac',null);
+  if(e.siege){
+    pin(c,'M-15 -45 L-14 -57 Q0 -65 23 -60 L25 -49 Q8 -42 -15 -45Z','#e8af66',3);
+    paint(c,'M0 -55 L18 -56',null,glint,2);
+  }
+  c.restore();
+  if(e.hp<e.maxHp*.95){
+    const y=e.y-(e.siege?87:59);
+    panel(c,e.x-19,y,38,6,2,ink,null);
+    c.fillStyle=TEAM[e.team]; c.fillRect(e.x-17,y+1,34*Math.max(0,e.hp/e.maxHp),3);
+  }
+}

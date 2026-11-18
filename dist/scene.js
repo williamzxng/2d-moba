@@ -55,7 +55,40 @@ export class Renderer {
   if(hero){this.label(HEROES[e.def].name,e.x,y-8,e===g.follow?'#fff0b8':'#e9ded0',11);poly(c,[[e.x-w/2-12,y-1],[e.x-w/2-6,y+3],[e.x-w/2-12,y+7]],TEAM[e.team],INK,1);if(e===g.follow)poly(c,[[e.x-4,y-29],[e.x+4,y-29],[e.x,y-24]],'#fff0b8',INK,1);}
  }
  droid(e,t){drawDroid(this.c,e,t);}
- creep(e,t){const c=this.c;c.save();c.translate(e.x,e.y);const bob=Math.sin(t*4+e.id)*2;ell(c,0,-18+bob,23,21,'#b1b66f',INK,3);for(const k of[-1,1]){ell(c,k*14,-33+bob,9,9,'#d4d890',INK,3);ell(c,k*14+2,-33+bob,3,5,INK);ell(c,k*20,-3,11,5,'#7d985f',INK,2);}line(c,-8,-12+bob,10,-12+bob,INK,3);c.restore();}
+ creep(entity, time) {
+  const c = this.c;
+  const bob = Math.sin(time * 4 + entity.id) * 1.6;
+  c.save();
+  c.translate(entity.x, entity.y);
+  c.scale(entity.face || 1, 1);
+  const ink = '#493541', gilt = '#f4cf87';
+  for (const side of [-1, 1]) {
+    ell(c, side * 16, -3, 12, 5, '#96c780', ink, 2.5);
+  }
+  c.translate(0, bob);
+  // The raised brow and lopsided grin keep the wild frog distinct from droids.
+  c.beginPath();
+  c.moveTo(-25, -15);
+  c.bezierCurveTo(-29, -25, -20, -27, -18, -33);
+  c.bezierCurveTo(-18, -47, -2, -46, 2, -34);
+  c.bezierCurveTo(13, -48, 28, -40, 23, -27);
+  c.bezierCurveTo(36, -9, 18, -2, 2, -2);
+  c.bezierCurveTo(-12, -2, -23, -5, -25, -15);
+  c.closePath();
+  c.fillStyle = '#aed668';
+  c.fill();
+  c.strokeStyle = ink; c.lineWidth = 4; c.stroke();
+  c.strokeStyle = gilt; c.lineWidth = 1.2; c.stroke();
+  ell(c, 2, -10, 14, 6, '#f8e9ae');
+  for (const [x,y] of [[-9,-32],[15,-30]]) {
+    ell(c, x, y, 6, 5, '#fff4d6', ink, 1.5);
+    ell(c, x + 2, y, 2.5, 3.5, ink);
+  }
+  ell(c,-16,-19,4,2.5,'#ec9b86');
+  c.beginPath(); c.moveTo(0,-17); c.quadraticCurveTo(8,-10,16,-18);
+  c.strokeStyle=ink; c.lineWidth=2; c.stroke();
+  c.restore();
+ }
  sentry(e,t){const c=this.c,p=clamp((14-e.life)*4,0,1);c.save();c.translate(e.x,e.y);c.scale(1,.25+.75*p);for(const k of[-1,1])line(c,k*8,-13,k*29,-1,INK,6);rect(c,-23,-43,46,32,6,'#e9b856',INK,4);rect(c,-18,-37,35,13,4,'#35414e',INK,3);ell(c,0,-30,6,6,TEAM[e.team]);line(c,0,-45,7,-60,INK,3);ell(c,7,-62,4,4,'#fff1a7');const a=e.target?Math.atan2(e.target.y-35-(e.y-29),e.target.x-e.x):Math.sin(t)*.3;c.save();c.translate(9,-26);c.rotate(a);rect(c,0,-7,28,14,3,'#7c888b',INK,3);c.restore();c.restore();}
  shot(s,t){const c=this.c,enemy=s.team===1,team=TEAM[s.team]||'#ffdc8f';c.save();c.translate(s.x,s.y);c.rotate(Math.atan2(s.vy,s.vx));
   if(s.kind==='dynamite'){c.rotate(t*7);rect(c,-5,-15,10,30,4,'#dd6e50',INK,2);rect(c,-7,-5,14,10,1,'#efd28a',INK,2);line(c,0,-15,4,-23,'#e6d9b2',2);star(c,4,-23,5,4,'#fff3b7',t*14,.4,null);}

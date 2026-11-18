@@ -1,7 +1,7 @@
-// Original, resolution-independent cel illustrations. These are deliberately
-// built as colored objects, rather than recolored UI glyphs, to read at 40–64px.
-const INK = '#202c3b';
-const CREAM = '#fff2c7';
+// Hard-enamel charms, drawn on a shared 64-unit grid for the HUD and shop.
+const INK = '#382837';
+const BRASS = '#edbc75';
+const CREAM = '#fff2cf';
 const p = (d, fill, stroke = INK, width = 2.7) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
 const circle = (x, y, r, fill, stroke = INK, width = 2.7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
 const ellipse = (x, y, rx, ry, fill, stroke = 'none', width = 2.7) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
@@ -15,17 +15,19 @@ const shell = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 6
 const shadow = ellipse(33, 55, 22, 4, '#10243130');
 const star = (color = '#f8df85') => p('m32 7 7 16 18 2-14 12 4 19-15-10-15 10 4-19L7 25l18-2Z', color);
 
-function grenade(color = '#ffb64c') {
-  return group('rotate(16 32 34)',
-    box(24, 10, 15, 10, 3, '#688481') +
-    line('M34 13h9l4 7', '#fff0b2', 4) +
-    p('M20 19h23l9 16-5 15-15 7-16-8-5-17Z', color) +
-    p('m33 21 10 2 8 13-6 13-12 6Z', '#dc7c47', 'none') +
-    box(17, 27, 30, 17, 5, '#667d78') +
-    p('m26 28 6 5 6-5-3 8 4 7-7-4-7 4 3-7Z', '#ffdf86', 'none') +
-    line('M20 22h10', CREAM, 3) +
-    circle(45, 16, 3, '#fff6c4', 'none'));
+// A dark die-cut edge beneath the fine polished rim also reads on light surfaces.
+function pin(outline, fill) {
+  return p(outline, fill, INK, 5.3) + p(outline, 'none', BRASS, 1.75);
 }
+
+function dynamite(color) {
+  return group('rotate(23 32 32)',
+    line('M30 19Q25 8 36 9Q43 9 42 4', INK, 3.5) +
+    pin('M10 22Q14 18 20 22V51Q15 55 10 51Z M22 16Q29 11 36 16V53Q29 58 22 53Z M38 22Q44 18 49 22V51Q43 55 38 51Z', '#ef7259') +
+    p('M9 32Q28 35 50 32V41Q29 45 9 41Z', color || '#f5bc62', INK, 2.2) +
+    line('M26 19v8', CREAM, 2.5) + shine(44, 5, 4));
+}
+
 function rocket(color = '#ffb659') {
   return group('rotate(38 32 32)',
     p('m23 43 2 10 7 9 7-9 2-10Z', '#ee774d') +
@@ -48,7 +50,7 @@ function shield(color = '#82dfc9') {
 }
 function scope(color = '#73dbef') {
   return group('rotate(-33 32 32)',
-    box(8, 26, 42, 16, 4, '#58748b') +
+    box(8, 26, 42, 16, 4, '#54758a') +
     box(22, 21, 15, 26, 3, '#aac4c8') +
     box(42, 19, 13, 30, 5, '#e7d4a0') +
     ellipse(52, 34, 5, 11, color, INK, 2.7) +
@@ -73,17 +75,11 @@ function turret(color = '#ffbf6a') {
 
 const abilities = {
   // Each launch-kit emblem has its own silhouette, rather than a shared badge.
-  bull: color => line('M3 33h10M1 43h12M7 52h10', '#f3d297', 3) +
-    p('M18 26Q5 24 8 8q3 10 16 9M44 25Q60 23 57 7q-3 10-15 11', CREAM) +
-    p('M16 21q15-9 30 0l3 17-7 15H23L14 38Z', color || '#ffb744') +
-    p('M34 17q10 0 12 4l3 17-7 15H32l7-17Z', '#bb6b3d', 'none') +
-    p('m20 17 8-8 4 5 7-4 3 9-11 7Z', '#784c3e') +
-    p('m17 28 12 4-4 7-8-3Zm28 0-11 4 4 7 8-3Z', '#fff3c9', INK, 2) +
-    line('M25 33v3m14-3v3', INK, 3) +
-    p('M24 39q10-5 19 0l2 10q-12 10-24 0Z', '#efb478') +
-    ellipse(27, 44, 2, 3, '#674d43') + ellipse(39, 44, 2, 3, '#674d43') +
-    p('M27 49q6 8 12 0', 'none', '#e9d99b', 3) +
-    line('m19 23 4-2', '#ffe5a1', 3),
+  bull: color => pin('M17 24Q5 22 7 10Q14 17 24 15Q34 10 42 16Q50 17 56 8Q61 21 49 26Q53 49 38 53Q18 60 12 42Q10 32 17 24Z', color || '#f18150') +
+    p('M16 32Q25 36 29 33Q25 43 18 40Z M36 34Q45 35 49 29Q49 39 41 41Z', INK, 'none') +
+    p('M20 47Q24 49 24 40Q33 49 25 53Z M42 48Q47 47 47 39Q53 48 44 52Z', CREAM, INK, 1.8) +
+    ellipse(33, 44, 8, 5, '#f7bd8b', INK, 2) +
+    line('M30 44h.3m5 0h.3', INK, 2.2) + line('M19 24l6-3', CREAM, 2.7),
   tongue: color => p('M7 38q-5-12 2-23 9-9 21-2l7 14-8 18Z', '#729b86') +
     p('M8 35q10-16 25-10l4 9-15 13Z', '#354557') +
     p('M13 34q11-6 18-3l10 5q8 3 10-3 1-5-5-4-4 0-3 5l-6-2q0-13 12-11 15 2 10 17-5 15-23 8l-15-4-10 1Z', color || '#ff8aaa') +
@@ -112,43 +108,22 @@ const abilities = {
     line('M16 15q12-5 25-2M20 29l14 2M29 40l5 1', '#31819e', 2) +
     p('M6 31q-8 9 0 11 6-2 0-11ZM56 39q-7 9 0 11 7-2 0-11Z', '#c6fff4', INK, 1.8) +
     line('M50 6h5m-40 1 4-2', '#9df0f0', 2.5),
-  mine: color => shadow +
-    p('m12 40-7 10 14-2 5 10 9-7 10 7 5-10 12 1-8-11Z', '#68798c') +
-    p('M10 35Q9 13 32 12q23 1 23 23l-7 11H17Z', color || '#edbb66') +
-    p('M33 13q21 1 22 22l-7 11H32Z', '#af754d', 'none') +
-    box(8, 34, 49, 11, 5, '#869d9f') +
-    line('M20 36v7m23-7v7', '#d2d9bd', 2.5) +
-    p('M28 12V6h9v7', '#8ea7a5') +
-    circle(32, 27, 10, '#55435e') + circle(32, 27, 6, '#f47872') +
-    circle(30, 25, 2.5, '#fff0b8', 'none') +
-    line('M17 25q1-6 6-8', '#fff1b9', 3) +
-    line('M9 15 5 10m49 5 4-5M47 6l1-3', '#ffe6a3', 2.5),
-  drone: color =>
-    group('translate(-2 1) scale(.57)',
-      p('m8 25 14 3 9-10 10 10 14-3-6 17-15 7-17-7Z', '#849fb6') +
-      ellipse(33, 33, 15, 13, '#adbfdf', INK) + circle(34, 33, 6, '#fff4bd') +
-      line('M31 18V7m-6 0h12', '#708b9f', 3)) +
-    group('translate(32 0) scale(.55)',
-      p('m8 25 14 3 9-10 10 10 14-3-6 17-15 7-17-7Z', '#849fb6') +
-      ellipse(33, 33, 15, 13, '#adbfdf', INK) + circle(34, 33, 6, '#fff4bd') +
-      line('M31 18V7m-6 0h12', '#708b9f', 3)) +
-    p('m10 33 12 3 10-10 11 10 13-3-5 18-19 8-18-8Z', '#7392a7') +
-    p('M15 38q0-17 17-17 18 0 18 17-1 16-18 16-15 0-17-16Z', color || '#c4a8f0') +
-    p('M32 22q18 0 18 16-1 16-18 16l6-13Z', '#8372b2', 'none') +
-    p('m21 33 20-1-2 12-8 4-9-5Z', '#3b5066') +
-    circle(31, 38, 7, '#f7d88e') + circle(29, 36, 3, '#ffffd5', 'none') +
-    line('M22 27l7-2M21 57l-1 4m22-4 1 4', '#d0edf0', 2.5),
-  healbot: color => shadow +
-    p('m20 43-9 11h17l4-7 4 7h18L43 43Z', '#7d84ad') +
-    line('M14 30 8 37l3 9m39-16 6 7-3 9', '#879cbb', 5) +
-    box(17, 25, 30, 28, 9, color || '#c2a1ff') +
-    p('M33 27h7q6 0 6 8v9q0 8-9 8h-4Z', '#8d78ba', 'none') +
-    line('M32 14V7', '#9caec5', 4) + circle(32, 6, 4, '#bceec2') +
-    p('M14 19q1-8 18-8t18 8v12H14Z', '#e4decb') +
-    p('M19 20h26v8H19Z', '#3a516b') +
-    line('M24 23h3m10 0h3', '#d4ffdc', 3) +
-    p('M29 33h7v5h5v7h-5v5h-7v-5h-5v-7h5Z', '#fff0c3', INK, 1.6) +
-    line('M18 16q4-2 10-2', '#ffffeb', 2.5),
+  mine: color => line('M16 44l-8 9m41-9 7 9', INK, 4) +
+    pin('M8 42Q8 13 31 10Q55 11 56 41Q57 52 32 53Q9 55 8 42Z', color || '#f2ba54') +
+    line('M32 12v31', INK, 2.3) +
+    circle(20, 29, 5, '#37a5a1') + circle(45, 29, 5, '#37a5a1') +
+    p('M18 46Q17 36 32 36Q47 36 46 45Q45 52 32 52Q19 52 18 46Z', INK) +
+    line('M24 44h3m10 0h3', CREAM, 3) + line('M15 23q2-5 7-7', CREAM, 3),
+  drone: color => pin('M24 32Q-1 26 6 12Q16 2 31 24Q45 2 56 11Q68 25 41 34Q59 29 57 40Q53 51 37 40L31 54Q15 51 19 39Q7 47 5 39Q4 31 24 32Z', color || '#be94ea') +
+    ellipse(32, 34, 12, 15, '#ffca73', INK, 2.3) +
+    circle(32, 32, 8, '#41a7a3') + circle(34, 33, 3, INK, 'none') +
+    circle(29, 29, 2.5, CREAM, 'none') + line('M11 16q2-3 5-2', CREAM, 2.8),
+  healbot: color => line('M23 49l-5 8h-6m27-8 5 8h7', INK, 4) +
+    pin('M31 23Q12 22 12 9Q24 5 30 16Q31 4 47 3Q52 15 31 23Z', '#a5d771') +
+    pin('M11 24Q30 18 52 24Q55 27 53 33L49 47Q47 53 32 53Q16 54 13 47L9 32Q7 27 11 24Z', '#8fd7ae') +
+    line('M16 27h31', color || '#a689cd', 3) +
+    p('M29 33h6v5h5v6h-5v5h-6v-5h-5v-6h5Z', CREAM, INK, 1.5) +
+    ellipse(17, 39, 2, 3, INK) + ellipse(46, 39, 2, 3, INK),
   water: color => p('M6 39q13 4 20-7-8-6-4-16Q29 0 46 12 32 8 33 21q1 6 9 9 17 4 16 17-2 9-24 9Q14 55 6 39Z', color || '#68deff') +
     p('M35 11q-8 8-2 17 7 10 17 9 12 15-16 19Q15 54 6 39q18 12 29 3 7-5-5-12-10-16 5-19Z', '#3896bd', 'none') +
     p('M9 40q10 4 20-6-15-11-3-22 7-6 17-1-12-1-12 9 0 8 11 12', 'none', '#dcfff2', 4) +
@@ -159,11 +134,11 @@ const abilities = {
     p('M54 5Q48 33 29 49l-6-5Q42 32 54 5Z', '#83b7be', 'none') +
     line('M29 38q13-10 20-22', '#ffffe0', 3) +
     group('rotate(40 23 44)',
-      box(18, 43, 10, 18, 3, '#8c6278') +
+      box(18, 43, 10, 18, 3, '#916889') +
       line('M19 48h7m-7 5h7', '#eab89e', 2) +
       p('M10 40q13-6 26 0l-3 6q-10-4-20 0Z', color || '#ff91b6') +
       circle(23, 42, 4, '#ffe7aa') +
-      box(17, 57, 12, 5, 2, '#d5b28b')) +
+      box(17, 57, 12, 5, 2, '#e9b264')) +
     p('M8 31q2-14 16-20M4 28l3 8 8-4', 'none', '#f6bcd3', 3) + shine(45, 7, 3),
   clock: color => p('M12 18Q30-1 50 17l6-7 2 19-18-3 6-5Q31 7 16 21Z', '#9bd9d5', INK, 2) +
     p('M52 46Q33 65 13 48l-6 7-2-18 18 2-6 5q17 13 31-1Z', '#79b7c4', INK, 2) +
@@ -172,7 +147,7 @@ const abilities = {
     p('M32 18a15 15 0 0 1 0 30Z', '#c7d1ab', 'none') +
     line('M32 21v13l8 5', '#435e70', 3.5) + circle(32, 33, 3, '#f3bf6b') +
     line('M20 33h2m20 0h2M32 44v2', '#789186', 2),
-  bomb: color => grenade(color),
+  bomb: color => dynamite(color),
   rocket: color => rocket(color),
   dash: color => line('M3 21h17M1 32h13M5 43h17', '#f8c1d5', 4) +
     p('m30 10 22 19-22 24 5-19-17-1Z', color || '#ff96ba') +
@@ -227,46 +202,47 @@ const abilities = {
 /** Colored, illustrated abilities. Unknown names safely fall back to a star. */
 export function abilityIcon(name, color) {
   const safeColor = typeof color === 'string' && /^#[a-f\d]{3,8}$/i.test(color) ? color : undefined;
-  return shell((abilities[name] || abilities.star)(safeColor));
+  const illustration = Object.hasOwn(abilities, name) ? abilities[name] : abilities.star;
+  return shell(illustration(safeColor));
 }
 
 const items = [
   [
     // Overcharge: a brass lightning capacitor.
     () => group('rotate(-16 32 32)',
-      box(22, 7, 20, 10, 3, '#bacebb') +
-      box(16, 16, 32, 37, 8, '#e5a458') +
-      p('M35 18h6q5 0 5 7v19q0 7-6 7h-5Z', '#b16b4d', 'none') +
+      box(22, 7, 20, 10, 3, '#f8ddb0') +
+      box(16, 16, 32, 37, 8, '#ed9952') +
+      p('M35 18h6q5 0 5 7v19q0 7-6 7h-5Z', '#c8754e', 'none') +
       box(20, 21, 24, 24, 5, '#38495c') +
       p('m34 23-9 12h8l-4 9 12-15h-8l4-6Z', '#ffdc81', 'none') +
       line('M22 12h20M22 48h6', '#fff1bf', 3)) + shine(50, 11),
     // Quick cycle: a spring-driven mechanical stopwatch.
     () => group('rotate(12 32 32)',
       box(26, 6, 13, 9, 3, '#ffcf86') + box(43, 13, 7, 9, 2, '#a4c9bc') +
-      circle(32, 35, 22, '#dfad71') + circle(32, 35, 16, '#d7f2ca') +
-      p('M32 21a14 14 0 0 1 0 28Z', '#95bfb2', 'none') +
+      pin('M10 35a22 22 0 1 0 44 0a22 22 0 1 0-44 0Z', '#e6b86d') + circle(32, 35, 16, '#d7f2ca') +
+      p('M32 21a14 14 0 0 1 0 28Z', '#84c9b6', 'none') +
       line('M32 25v11l10 5', '#45606e', 3.4) + circle(32, 35, 3, CREAM) +
       line('M19 35h2M32 47v2M44 35h2', '#637c70', 2.3)),
     // Wide lens: an oversized emerald magnifier.
     () => group('rotate(-20 32 32)',
-      box(25, 39, 12, 20, 4, '#b98062') + box(25, 43, 12, 7, 2, '#e8be7d') +
-      circle(31, 26, 21, '#92b8b6') + circle(31, 26, 15, '#3d8593') +
+      box(25, 39, 12, 20, 4, '#e19759') + box(25, 43, 12, 7, 2, '#e8be7d') +
+      pin('M10 26a21 21 0 1 0 42 0a21 21 0 1 0-42 0Z', '#e4af68') + circle(31, 26, 15, '#3d8593') +
       p('M20 22q9-12 22 3-9 14-22-3Z', '#b7f1cd', 'none') +
       ellipse(32, 25, 5, 9, '#315366') +
       line('M21 15q7-5 13-2', '#f0ffe3', 3)),
     // Flux shield: a reinforced wrist guard with an inset energy crystal.
     () => group('rotate(14 32 32)',
       box(13, 24, 38, 22, 6, '#577584') +
-      box(20, 14, 25, 41, 7, '#a3cfbf') +
+      box(20, 14, 25, 41, 7, '#a9d99b') +
       p('M32 9 48 17l-3 23-13 14-13-14-3-23Z', '#6bb5ba') +
-      p('m32 16 9 16-9 15-9-15Z', '#b9f5d9') +
+      p('m32 16 9 16-9 15-9-15Z', '#abedbd') +
       p('m32 16 9 16-9 15Z', '#70d3c2', 'none') + line('m21 20 5-3', CREAM, 3)),
     // Recovery loop: a living heart flower in a copper pot.
     () => line('M31 51V30', '#6d8d5b', 5) +
       p('M29 44Q9 44 9 30q16-3 20 14ZM33 40q6-19 22-15 0 16-22 15Z', '#95c882') +
       p('M32 34 19 22q-8-13 5-14 5-1 8 6 5-10 13-5 10 6 0 15Z', '#ee8c9d') +
       p('M32 34V14q5-10 13-5 10 6 0 15Z', '#c56482', 'none') +
-      p('m19 45 4 14h18l5-14Z', '#d7a76e') + line('M24 49h16', CREAM, 3) + shine(14, 13, 4),
+      p('m19 45 4 14h18l5-14Z', '#e09665') + line('M24 49h16', CREAM, 3) + shine(14, 13, 4),
     // Afterburn: an orange auxiliary booster, with a broad flame silhouette.
     () => group('rotate(35 32 32)',
       p('m23 39-4 13 7-2 7 12 5-12 7 3-5-14Z', '#f27a55') +
@@ -280,14 +256,14 @@ const items = [
   [
     // The second skill row uses a separate family of violet laboratory parts.
     () => group('rotate(-12 32 32)',
-      box(9, 22, 14, 30, 4, '#a9a9cb') + box(40, 14, 14, 38, 4, '#ba99d0') +
+      box(9, 22, 14, 30, 4, '#a6bbdb') + box(40, 14, 14, 38, 4, '#c09ee2') +
       box(7, 49, 49, 9, 3, '#586c85') +
       circle(16, 19, 8, '#d8e8e4') + circle(47, 11, 8, '#e8d1ea') +
       line('M12 30h8m-8 7h8m-8 7h8m24-23h6m-6 8h6m-6 8h6m-6 8h6', '#6f789b', 3) +
       p('m34 8-13 20 12 1-6 17 16-23-12-1Z', '#ffe4ad')),
     () => group('rotate(12 32 32)',
-      box(16, 8, 32, 8, 3, '#b497cb') + box(16, 50, 32, 8, 3, '#b497cb') +
-      p('M19 16h26v9L35 33l10 8v9H19v-9l10-8-10-8Z', '#ddedf0') +
+      box(16, 8, 32, 8, 3, '#c895df') + box(16, 50, 32, 8, 3, '#c895df') +
+      p('M19 16h26v9L35 33l10 8v9H19v-9l10-8-10-8Z', '#e4faf3') +
       p('m23 21 9 9 9-9Zm-1 25 10-10 10 10Z', '#d7a1dd', 'none') +
       line('M22 13h20M22 54h20', '#f4dfed', 3) +
       p('m5 20 9 5-9 5Zm54 20-9-5 9-5Z', '#ffdb9d', 'none')),
@@ -301,8 +277,8 @@ const items = [
       p('m32 20 9 12-9 14-9-14Z', '#e0d0f5') +
       p('m32 20 9 12-9 14Z', '#a88cca', 'none') +
       p('m18 8 27 1-4 10-19 1Z', '#b7c7dc') +
-      p('m51 24 7 24-11 6-5-20Z', '#829ec2') +
-      p('m16 30-3 24-10-7 5-24Z', '#829ec2') +
+      p('m51 24 7 24-11 6-5-20Z', '#819dbb') +
+      p('m16 30-3 24-10-7 5-24Z', '#819dbb') +
       line('M23 13h14m12 27 2 7M9 35l-1 7', '#e4eddf', 3),
     () => group('rotate(12 32 32)',
       box(24, 6, 16, 10, 3, '#ddc58b') +
@@ -322,7 +298,7 @@ const items = [
     // Primary weapon parts: warm steel and ammunition.
     () => group('rotate(-33 32 32)',
       p('m39 10 6-8 3 9 8-4-2 14-13 5Z', '#ffad67', 'none') +
-      box(13, 17, 38, 27, 5, '#798e98') + box(42, 14, 14, 33, 5, '#cfc6a5') +
+      box(13, 17, 38, 27, 5, '#798e98') + box(42, 14, 14, 33, 5, '#eac88e') +
       box(48, 20, 9, 21, 3, '#59435c') +
       box(18, 22, 23, 17, 3, '#bc6e51') +
       line('M23 26v9m7-9v9m7-9v9', '#ffd48d', 3.5) +
@@ -330,7 +306,7 @@ const items = [
     () => group('rotate(15 32 32)',
       p('M21 8h23v15l-9 12 1 22H19l-5-10 8-24Z', '#d5ae78') +
       p('M36 26h13v15q0 11-16 8l2-8q9 2 9-4v-6h-8Z', '#728a99') +
-      p('M24 32h9v19h-9l-4-7Z', '#745b59', 'none') +
+      p('M24 32h9v19h-9l-4-7Z', '#79525e', 'none') +
       p('m42 7-9 13h8l-4 11 14-17h-9l4-7Z', '#ffdf7f') +
       line('M24 37h6m-7 6h7m-6 5h6', '#a7927a', 2.3)),
     () => scope('#b8edb4') +
@@ -357,42 +333,42 @@ const items = [
   ],
   [
     // Utility gear: a clear inventory object for every upgrade.
-    () => p('M13 13 25 7l7 7 7-7 12 6-3 18 7 13-9 13H18L9 44l7-13Z', '#769a8d') +
-      p('m25 13 7 6 7-6 6 4-4 19 6 10-5 6H22l-5-6 6-10-4-19Z', '#bad49f') +
+    () => p('M13 13 25 7l7 7 7-7 12 6-3 18 7 13-9 13H18L9 44l7-13Z', '#639c88') +
+      p('m25 13 7 6 7-6 6 4-4 19 6 10-5 6H22l-5-6 6-10-4-19Z', '#a8d973') +
       p('M32 19 39 13l6 4-4 19 6 10-5 6H32Z', '#87b08b', 'none') +
       p('M29 24h6v7h7v6h-7v7h-6v-7h-7v-6h7Z', '#fff1b6', INK, 1.8),
     () => group('rotate(-13 32 32)',
-      p('M16 10h22l-1 23 13 4q9 2 8 16H11l-3-8 7-16Z', '#bd916b') +
+      p('M16 10h22l-1 23 13 4q9 2 8 16H11l-3-8 7-16Z', '#e6a768') +
       p('m36 34 14 3q8 2 8 12H30l-7-13Z', '#d4b480', 'none') +
       box(9, 48, 50, 10, 3, '#5e7982') +
       box(13, 10, 27, 10, 3, '#ddc394') +
       line('M23 24h12m-13 7h12m-8 7h11', '#edf0c8', 3) +
       p('m12 25-11 9h8l-5 8 15-11h-9Z', '#a9e4ce', 'none')),
     () => group('rotate(12 32 32)',
-      p('M18 7h21v16l15 6v10H12V24Z', '#b99d83') +
-      box(12, 30, 43, 9, 3, '#d9c7a3') +
+      p('M18 7h21v16l15 6v10H12V24Z', '#e89968') +
+      box(12, 30, 43, 9, 3, '#edba7c') +
       line('m18 40 23 4-23 5 23 5-23 5', '#a2d3c0', 5) +
       line('m21 40 17 4-17 5 17 5-17 5', INK, 1.4) +
       box(14, 56, 32, 6, 2, '#77989b') +
       line('M25 13h9m-11 7h11', CREAM, 3)),
     () => group('rotate(-10 32 32)',
       p('M24 18V9h17v9', 'none', '#d8c69d', 5) +
-      box(8, 18, 48, 38, 7, '#c89572') +
-      p('M10 38h44v11q0 6-6 6H16q-6 0-6-6Z', '#a36f5c', 'none') +
-      box(7, 18, 50, 14, 4, '#e8c09a') +
+      box(8, 18, 48, 38, 7, '#f28f73') +
+      p('M10 38h44v11q0 6-6 6H16q-6 0-6-6Z', '#c96963', 'none') +
+      box(7, 18, 50, 14, 4, '#ffca91') +
       box(21, 27, 22, 24, 4, '#f9e7bd') +
       p('M29 31h6v5h5v6h-5v5h-6v-5h-5v-6h5Z', '#c97070', 'none') +
       circle(14, 25, 2, '#fff5d9', 'none') + circle(50, 25, 2, '#fff5d9', 'none')),
     () => group('rotate(-22 32 32)',
-      p('M10 11h15v24q0 8 8 8t8-8V11h15v25q0 22-23 22T10 36Z', '#ca7982') +
-      p('M33 44q8-1 8-9V11h15v25q0 22-23 22Z', '#9f5d78', 'none') +
+      pin('M10 11h15v24q0 8 8 8t8-8V11h15v25q0 22-23 22T10 36Z', '#f08487') +
+      p('M33 44q8-1 8-9V11h15v25q0 22-23 22Z', '#c8647b', 'none') +
       box(9, 10, 17, 11, 2, '#d1ddd5') + box(40, 10, 17, 11, 2, '#d1ddd5') +
       line('M16 26v10q0 12 10 15', '#f3b29c', 3)) +
       p('m31 3 7 6-4 10-9-6Z', '#ffda7d') +
       p('m47 5 7 5-4 8-6-7Z', '#ffedb7', 'none'),
     () => group('rotate(12 32 32)',
-      box(24, 5, 16, 9, 2, '#d5dfbc') +
-      box(15, 12, 34, 45, 6, '#d6ac71') +
+      box(24, 5, 16, 9, 2, '#ecd199') +
+      box(15, 12, 34, 45, 6, '#f3b25f') +
       p('M35 14h6q6 0 6 6v29q0 6-6 6h-6Z', '#ac7f5a', 'none') +
       box(20, 20, 24, 29, 4, '#435e6c') +
       p('m34 23-11 15h9l-4 11 15-20h-9l5-6Z', '#ffe199', 'none') +

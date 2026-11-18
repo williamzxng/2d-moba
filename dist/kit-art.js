@@ -1,146 +1,99 @@
 import {TEAM,clamp} from './data.js';
 import {drawHero} from './art.js';
 
-// Original articulated Canvas art: warm key light, violet shadow planes, cool rims.
-// Effects keep their centers clear; the silhouette carries their readable energy.
-const ink='#221c38',tau=Math.PI*2;
+const ink='#382837',tau=Math.PI*2;
 const oval=(c,x,y,rx,ry,fill,stroke=ink,width=3)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,tau);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}};
 const path=(c,d,fill,stroke=ink,width=3)=>{const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p);}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p);}};
 const line=(c,x,y,xx,yy,color,width=3)=>{c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.strokeStyle=color;c.lineWidth=width;c.stroke();};
 const plus=(c,x,y,size,color)=>{const w=size*.42;path(c,`M${x-w} ${y-size}h${w*2}v${size-w}h${size-w}v${w*2}h${w-size}v${size-w}h${-w*2}v${w-size}h${w-size}v${-w*2}h${size-w}Z`,color,ink,Math.max(1.4,size*.2));};
-const rivet=(c,x,y,r=2)=>{oval(c,x,y,r,r,'#ecd295',ink,1.1);line(c,x-r*.4,y,x+r*.4,y,'#765262',.8);};
-const vent=(c,x,y,w=5,h=12)=>{path(c,`M${x} ${y}l${w} -2v${h}l${-w} 2Z`,'#322a45',null);line(c,x,y+h,x+w,y+h-2,'#e7b26c',1);};
+// Gadgets share the characters' raised brass borders and broad enamel cells.
+const brass = '#e7b670';
+const ivory = '#fff1ce';
 
-function boarLeg(c,x,phase,back){
- c.save();c.translate(x,-30);c.rotate(Math.sin(phase)*.46);
- path(c,'M-9 -10Q1 -16 11 -8L10 9 3 17-10 9Z',back?'#544361':'#b26e3b',ink,3.5);
- path(c,'M-7 -9 1 -12 4 7-7 10Z',back?'#776479':'#f3b852',null);
- oval(c,1,9,7,7,back?'#604967':'#40566b',ink,2.5);
- oval(c,1,9,3,3,back?'#918299':'#86dfdd',null);
- c.translate(0,10);c.rotate(-Math.sin(phase)*.35);
- path(c,'M-5 0 7 -2 11 12 20 16 18 21-12 21-13 13Z',back?'#3b304e':'#475b70',ink,3.5);
- path(c,'M-10 13 10 12 15 16-9 17Z',back?'#766079':'#8da5a3',null);
- line(c,-1,15,-1,21,ink,2);c.restore();
+// Only static die outlines enter this cache. Coordinates and animation belong
+// to the canvas transform, so each stamp is cut once and reused at every pose.
+const dies = new Map();
+function enamel(c, outline, fill) {
+  let die = dies.get(outline);
+  if (!die) {
+    die = new Path2D(outline);
+    dies.set(outline, die);
+  }
+  c.fillStyle = fill;
+  c.fill(die);
+  c.lineWidth = 5;
+  c.strokeStyle = ink;
+  c.stroke(die);
+  c.lineWidth = 1.7;
+  c.strokeStyle = brass;
+  c.stroke(die);
 }
 
-function bull(c,e,t,col){
- c.scale(e.face||1,1);const run=t*24,bob=Math.abs(Math.sin(run))*3;
- c.translate(0,-bob);
- // Far legs and the exhaust tail sit behind the broad armored body.
- boarLeg(c,-37,run+Math.PI,true);boarLeg(c,32,run,true);
- path(c,'M-59 -44Q-87 -44-79 -65Q-71 -75-68 -64',null,ink,8);
- path(c,'M-59 -44Q-87 -44-79 -65Q-71 -75-68 -64',null,'#b57b52',4);
- path(c,'M-70 -68-61 -72-62 -59-72 -58Z','#647c82',ink,2.5);
- // Three major value planes, with individually fitted shoulder and flank plates.
- path(c,'M-64 -44Q-74 -79-41 -91Q-8 -101 27 -80L50 -74Q70 -61 65 -34L45 -22-40 -24Z','#a45d32',ink,5);
- path(c,'M-65 -56Q-64 -86-38 -91Q-7 -96 20 -80L16 -65-31 -47Z','#eea83e',null);
- path(c,'M-59 -40-29 -48 19 -57 50 -50 52 -25-40 -24Z','#5e3c53',null);
- path(c,'M-52 -79Q-28 -95-4 -85L4 -62-20 -46-49 -53Z','#d28632',ink,3.3);
- path(c,'M-48 -78Q-29 -89-12 -84L-8 -75-41 -63Z','#ffd36b',null);
- path(c,'M-19 -47-6 -57-4 -78 4 -62Z','#8b4350',null);
- path(c,'M-40 -50-18 -39 14 -42 20 -55-8 -59Z','#364258',ink,3);
- for(let n=0;n<4;n++)vent(c,-34+n*10,-48,5,10);
- path(c,'M-10 -87 8 -92 25 -83 21 -65 3 -61Z','#47516a',ink,3);
- path(c,'M-5 -85 8 -88 20 -82 16 -76 1 -73Z',col,null);
- line(c,0,-84,10,-86,'#edffe7',2);
- path(c,'M15 -77Q36 -90 55 -72L58 -48 37 -31 16 -42Z','#cf8538',ink,4);
- path(c,'M20 -75Q37 -85 49 -72L46 -60 24 -53Z','#ffcb61',null);
- path(c,'M47 -73 55 -72 58 -48 37 -31 35 -48Z','#795064',null);
- oval(c,31,-52,14,16,'#4c5369',ink,3);
- oval(c,31,-52,9,11,col,ink,2);
- oval(c,28,-55,3,5,'#e7fff6',null);
- for(const [x,y] of[[-45,-76],[-14,-79],[-45,-55],[19,-72],[48,-48]])rivet(c,x,y,2.3);
- // Lowered boar face: a forward wedge, cutting tusks, and a narrow angry optic.
- path(c,'M39 -63 61 -68 76 -51 78 -31 67 -19 44 -23 31 -42Z','#4a4055',ink,4);
- path(c,'M42 -59 59 -63 69 -52 55 -47 40 -48Z','#d6a763',null);
- path(c,'M51 -44 73 -47 79 -35 73 -23 54 -23 47 -32Z','#aa6a45',ink,3);
- path(c,'M55 -41 71 -42 75 -34 70 -30 53 -31Z','#e6aa65',null);
- path(c,'M43 -53 58 -53 54 -45 44 -45Z',col,ink,2);
- line(c,45,-51,54,-51,'#fff9ce',1.7);
- oval(c,66,-35,3.4,4.3,ink,null);oval(c,74,-34,2.4,3.7,ink,null);
- path(c,'M53 -28Q71 -26 69 -57Q91 -34 66 -16Z','#fff0bd',ink,3.5);
- path(c,'M67 -18Q81 -29 72 -47Q76 -27 62 -23Z','#c38c69',null);
- path(c,'M34 -49Q19 -62 28 -81Q29 -63 47 -57Z','#e8cc97',ink,3);
- path(c,'M32 -51Q22 -63 28 -76L31 -61 41 -56Z','#fff4ce',null);
- boarLeg(c,-39,run,false);boarLeg(c,27,run+Math.PI,false);
- line(c,-55,-76,-43,-83,'#fff1a0',2.2);
- line(c,-61,-40,-54,-33,'#58d3da',2.2);
+function bull(c, e, t, col) {
+  c.scale(e.face || 1, 1);
+  const stride = t * 19;
+  c.translate(0, -Math.abs(Math.sin(stride)) * 3);
+  for (const [x, phase] of [[-31, 0], [28, Math.PI]]) {
+    c.save();
+    c.translate(x, -23);
+    c.rotate(Math.sin(stride + phase) * .49);
+    enamel(c, 'M-10 -4 Q0 -10 9 -3 L11 14 Q17 22 8 22 H-7 Q-14 19 -9 12Z', '#734654');
+    c.restore();
+  }
+  path(c, 'M-50 -45 Q-74 -42 -72 -59 Q-69 -71 -62 -65 Q-56 -59 -64 -58', null, ink, 4);
+  enamel(c, 'M-57 -37 C-71 -64 -46 -88 -15 -86 Q0 -96 16 -81 Q40 -84 54 -63 Q78 -62 79 -45 Q81 -28 62 -25 L40 -23 Q12 -9 -22 -18 Q-46 -18 -57 -37Z', '#ef824f');
+  path(c, 'M-52 -64 Q-40 -78 -28 -76', null, ivory, 4);
+  enamel(c, 'M17 -70 Q3 -80 7 -93 Q28 -90 33 -72Z', '#ffca77');
+  enamel(c, 'M41 -36 Q58 -31 59 -56 Q72 -41 63 -30 Q53 -19 41 -25Z', ivory);
+  path(c, 'M34 -61 Q46 -54 54 -60 Q45 -47 37 -50Z', ink, null);
+  oval(c, 69, -45, 3, 4, ink, null);
+  enamel(c, 'M-40 -69 Q-16 -77 4 -68 Q2 -50 -11 -44 Q-28 -39 -40 -53Z', col);
+  path(c, 'M-20 -65 L-16 -57 -8 -55 -15 -50 -16 -45 -21 -53 -29 -55 -23 -59Z', ivory, null);
 }
 
-function mine(c,e,t,col){
- for(const side of[-1,1]){
-  path(c,`M${side*12} -13L${side*26} -9 ${side*29} -2 ${side*15} -3 ${side*5} -9Z`,'#4b4562',ink,3);
-  line(c,side*17,-9,side*24,-6,'#b1c9c5',2);
- }
- oval(c,0,-11,24,8,'#657387',ink,3);
- path(c,'M-21 -15Q-25 -38 0 -40Q25 -37 21 -15Z','#eab243',ink,3.5);
- path(c,'M-19 -23Q-17 -37-1 -38L-2 -25-12 -16Z','#ffe28a',null);
- path(c,'M2 -39Q23 -36 21 -15L5 -13Z','#9b5a47',null);
- path(c,'M-23 -16-16 -21 17 -21 23 -16 20 -9-20 -9Z','#687c8c',ink,2.5);
- line(c,-16,-18,13,-18,'#cee4c6',1.7);
- for(const side of[-1,1]){
-  path(c,`M${side*11} -34L${side*17} -43 ${side*21} -42 ${side*17} -29Z`,'#4f5d75',ink,2);
-  line(c,side*15,-35,side*18,-40,'#cfedda',1.5);
- }
- oval(c,0,-27,10,10,'#3c334e',ink,2.5);
- const armed=e.arm<=0;
- oval(c,0,-27,6.5,6.5,armed?col:'#756681',null);
- if(armed){oval(c,-1,-28,3.5,3.5,'#efffed',null);line(c,-4,-27,4,-27,'#fffbe0',1.5);}
- // One small status lamp, rather than a full flashing mine silhouette.
- oval(c,16,-14,2,2,armed&&Math.sin(t*6)>0?'#ff663b':'#ffe073',null);
- rivet(c,-17,-13,1.8);rivet(c,8,-13,1.8);
+function mine(c, e, t, col) {
+  const armed = e.arm <= 0;
+  path(c, 'M-12 -8 L-24 -1 M13 -8 L25 -1', null, ink, 6);
+  enamel(c, 'M-24 -11 Q-21 -36 0 -38 Q20 -38 24 -11 Q22 -1 0 -2 Q-24 -2 -24 -11Z', '#f4b842');
+  path(c, 'M0 -36 V-8', null, ink, 2.5);
+  oval(c, -11, -21, 5, 5, col, ink, 2);
+  oval(c, 11, -21, 5, 5, col, ink, 2);
+  enamel(c, 'M-13 -9 Q-13 -18 0 -18 Q12 -18 13 -9 Q12 -2 0 -2 Q-13 -2 -13 -9Z', '#433947');
+  const lamp = armed && Math.sin(t * 6) > -.25 ? '#fff1b3' : '#bda5aa';
+  line(c, -7, -10, -4, -10, lamp, 3);
+  line(c, 4, -10, 7, -10, lamp, 3);
+  path(c, 'M-16 -29 Q-13 -33 -9 -33', null, ivory, 2.5);
 }
 
-function drone(c,e,t,col){
- c.rotate(Math.sin(t*4+(e.index||0))*.08);
- for(const side of[-1,1]){
-  c.save();c.scale(side,1);
-  path(c,'M9 -20 19 -31 32 -27 34 -12 23 -6 10 -9Z','#7655ac',ink,3);
-  path(c,'M16 -23 20 -28 29 -25 28 -17 21 -15Z','#dcb1ee',null);
-  path(c,'M28 -17 34 -23 34 -12 23 -6 21 -15Z','#3e3864',null);
-  oval(c,24,-13,6,9,'#26374e',ink,2);
-  oval(c,24,-13,3.4,5.5,'#38e9e3',null);
-  path(c,`M21 -4Q24 ${8+Math.sin(t*22)*2} 27 -4Z`,'#72f6ed',null);
-  line(c,20,-27,26,-26,'#fff2ce',1.7);c.restore();
- }
- path(c,'M-14 -23 0 -29 15 -22 17 -7 8 3-8 3-17 -7Z','#ece4bd',ink,3.4);
- path(c,'M2 -28 15 -22 17 -7 8 3 0 1 5 -11Z','#ae86be',null);
- path(c,'M-10 -23 0 -25 7 -21 3 -18-11 -18Z','#fff9df',null);
- path(c,'M-12 -15Q0 -22 12 -15L10 -4-10 -4Z','#38364e',ink,2);
- oval(c,0,-11,7,8,col,ink,1.7);
- oval(c,-1.5,-13,3.5,4,'#e1fff5',null);
- path(c,'M-5 1H5L4 8-4 8Z','#576c84',ink,2);
- line(c,-2,5,2,5,'#ffd664',2);
- rivet(c,-11,-20,1.6);rivet(c,10,-1,1.6);
+function drone(c, e, t, col) {
+  const flight = t * 12 + (e.index || 0);
+  c.rotate(Math.sin(flight * .35) * .07);
+  for (const side of [-1, 1]) {
+    c.save();
+    c.scale(side, 1);
+    c.rotate(Math.sin(flight) * .13);
+    enamel(c, 'M6 -15 Q16 -42 28 -35 Q39 -28 16 -12 Q35 -19 33 -9 Q29 2 8 -7Z', '#bea0ec');
+    c.restore();
+  }
+  enamel(c, 'M-15 -14 Q-13 -29 2 -28 Q17 -26 16 -12 Q14 0 0 5 Q-14 2 -15 -14Z', '#f3c263');
+  oval(c, 1, -14, 9, 9, col, ink, 2.5);
+  oval(c, 3, -13, 3, 4, ink, null);
+  oval(c, -2, -18, 2.5, 2.5, ivory, null);
 }
 
-function healbot(c,e,t,col){
- // A stable field station with folding legs and a broad medical crest.
- path(c,'M-17 -15-28 -6-29 0-11 0-5 -9H5L11 0H29L28 -6 17 -15Z','#4a4669',ink,3.5);
- path(c,'M-25 -6-17 -10-11 -4-25 -3ZM11 -4 17 -10 25 -6 25 -3Z','#91a8b6',null);
- for(const side of[-1,1]){
-  c.save();c.scale(side,1);
-  path(c,'M17 -37 29 -32 33 -16 27 -11 23 -27 16 -29Z','#8b69ae',ink,3);
-  path(c,'M20 -35 26 -32 29 -22 25 -21 23 -28 19 -29Z','#dfb1ea',null);
-  oval(c,28,-15,4,5,'#c4edb5',ink,2);c.restore();
- }
- path(c,'M-20 -9-22 -36-13 -47H13L22 -36 20 -9 9 -3H-9Z','#dcd4c2',ink,4);
- path(c,'M-18 -35-11 -43H0L-2 -9-10 -6-17 -12Z','#fff5d4',null);
- path(c,'M5 -45 13 -47 22 -36 20 -9 9 -3 3 -9Z','#8b75a7',null);
- path(c,'M-22 -36-14 -46H13L22 -36 16 -29H-16Z','#7853ac',ink,3);
- path(c,'M-17 -37-10 -42H10L15 -37Z','#bb89e6',null);
- path(c,'M-11 -35H11L8 -29H-8Z','#2b304c',ink,1.6);
- line(c,-6,-32,-3,-32,'#77fff0',2.5);line(c,3,-32,6,-32,'#77fff0',2.5);
- path(c,'M-13 -24-1 -28 12 -24 12 -11-1 -7-13 -11Z','#2fa878',ink,2.5);
- path(c,'M-10 -23-1 -25 8 -22 7 -20-10 -20Z','#60ed8b',null);
- plus(c,-1,-17,7,'#f4ffdd');
- path(c,'M-7 -47-8 -53H8L7 -47Z','#687d9b',ink,2);
- line(c,0,-53,0,-62,ink,5);line(c,0,-53,0,-62,'#aa9ecc',2.5);
- oval(c,0,-63,5.5,5.5,'#31ec9a',ink,2);
- oval(c,-1,-64,2,2,'#ecffbf',null);
- for(const x of[-16,16])rivet(c,x,-12,1.7);
- // Team ownership is a small material accent; root owns the outer team outline.
- line(c,-12,-44,11,-44,col,2);
+function healbot(c, e, t, col) {
+  const sway = Math.sin(t * 3) * .08;
+  path(c, 'M-12 -8 L-18 -2 H-23 M12 -8 L18 -2 H23', null, ink, 5);
+  c.save();
+  c.translate(0, -39);
+  c.rotate(sway);
+  enamel(c, 'M0 3 Q-19 0 -18 -15 Q-4 -18 1 -3 Q3 -21 19 -21 Q22 -6 0 3Z', '#aeda72');
+  c.restore();
+  enamel(c, 'M-19 -42 Q0 -47 19 -42 Q27 -39 24 -32 L20 -12 Q17 -4 4 -4 H-5 Q-18 -4 -21 -14 L-24 -33 Q-27 -39 -19 -42Z', '#8bcdb3');
+  line(c, -17, -37, 17, -37, col, 4);
+  plus(c, 0, -21, 9, ivory);
+  oval(c, -14, -23, 2, 3, ink, null);
+  oval(c, 14, -23, 2, 3, ink, null);
 }
 
 export function gadget(c,e,t){
@@ -231,19 +184,12 @@ export function healthCache(c,p,t){
  for(const side of[-1,1])line(c,side*20,26,side*15,28,ready?'#e1ff99':'#8a92a2',2);
  if(ready){
   c.translate(0,Math.sin(t*2.5+p.x)*2.3);
-  // White enamel, saturated green band, and one dark plane read as a health kit.
-  path(c,'M-10 -20V-27Q0 -33 10 -27V-20',null,ink,5);
-  path(c,'M-9 -21V-27Q0 -31 9 -27V-21',null,'#b2e6c4',2.5);
-  path(c,'M-18 -21Q0 -27 18 -21L21 -15 21 11 14 19H-14L-21 11V-15Z','#ecf7d5',ink,3.7);
-  path(c,'M2 -24 18 -21 21 -15V11L14 19H3L7 9Z','#85b9a7',null);
-  path(c,'M-18 -17-12 -21H-2L-4 -12H-18Z','#ffffed',null);
-  path(c,'M-21 -9H21V9L14 14H-14L-21 9Z','#28c763',ink,2.5);
-  path(c,'M5 -8H20V9L14 13H4Z','#168b71',null);
-  line(c,-18,-6,-8,-6,'#aaffaa',2);
-  plus(c,0,1,11,'#f7ffdd');
-  rivet(c,-15,-16,1.6);rivet(c,15,15,1.6);
-  // One crisp hovering spark rather than a cloud of particles.
-  path(c,'M27 -22 29 -18 33 -16 29 -14 27 -10 25 -14 21 -16 25 -18Z','#c4ff9a',ink,1.3);
+  path(c,'M-10 -16V-24Q-10 -30 -4 -30H4Q10 -30 10 -24V-16',null,ink,5);
+  path(c,'M-10 -16V-24Q-10 -30 -4 -30H4Q10 -30 10 -24V-16',null,brass,2);
+  enamel(c,'M-16 -20Q0 -24 16 -20Q23 -19 23 -12V9Q23 18 15 19Q0 22 -16 19Q-23 18 -23 10V-12Q-23 -18 -16 -20Z','#48ba8d');
+  plus(c,0,0,12,ivory);
+  path(c,'M-16 -13Q-14 -16 -8 -16',null,'#e1ffdc',2.5);
+  path(c,'M29 -23L31 -18 36 -16 31 -14 29 -9 27 -14 22 -16 27 -18Z',ivory,ink,1.3);
  }else{
   c.setLineDash([4,4]);oval(c,0,-1,19,23,null,'#9bbdb6',2);c.setLineDash([]);
   c.font='900 14px Trebuchet MS';c.textAlign='center';c.textBaseline='middle';
