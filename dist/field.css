@@ -41,3 +41,33 @@
 .ability,.ability.special,.ability.small { box-shadow:0 0 0 2px #2e263a; border-color:#ffebbc; }
 @media (max-height:650px) and (min-width:721px) { .cast-grid { max-width:min(100%,68vh); } .show-sheet { padding-block:14px; gap:12px 4vw; } .show-title h1 { font-size:8vh; } .show-title { padding-bottom:6px; } }
 @media (max-width:720px) { .show-sheet { grid-template-columns:1fr; gap:17px; } .casting { display:grid; grid-template-columns:1fr auto; } .show-title { padding:0 0 12px; } .show-title h1 { font-size:38px; } .casting > h2 { align-self:end; font-size:18px; } .cast-grid { grid-column:1/-1; } .cast-choice { aspect-ratio:1.45; } .cel { min-height:200px; } .show-foot { flex-wrap:wrap; } }
+/* Relay station interface: dark navigation, light inspection surface, one signal color. */
+.show-menu { --ink:#172c38; --paper:#eaf0ed; color:#f1f2e8; background:linear-gradient(120deg,#172b37 24%,#25434b 66%,#172c37); }
+.show-sheet { min-height:100dvh; grid-template-columns:.96fr 1.15fr; }
+.show-title { padding-left:0; }
+.show-title h1 { transform:skew(-7deg); font-size:clamp(48px,min(6.4vw,9vh),100px); line-height:.89; -webkit-text-stroke:0; text-shadow:none; letter-spacing:-.025em; color:#f4f3e7; }
+.show-title h1 span { padding:0; color:#ff9c5b; }
+.casting > h2 { font:700 13px "Trebuchet MS",sans-serif; text-transform:uppercase; letter-spacing:.12em; color:#c9d9d7; }
+.cast-choice { border:1px solid #526771; border-bottom:4px solid var(--swatch); border-radius:3px; box-shadow:none; background:linear-gradient(135deg,color-mix(in srgb,var(--swatch) 37%,#dbe3dd),#bccbc9); }
+.cast-choice::before { inset:0; transform:none; border-radius:0; background:linear-gradient(125deg,transparent 53%,#fff5 53%,#fff2 72%,transparent 72%); }
+.cast-choice strong { margin:0; width:100%; background:#182e3eee; border-radius:0; text-align:left; color:#eaece3; padding:4px 9px; font:800 12px "Trebuchet MS",sans-serif; letter-spacing:.12em; }
+.cast-choice[aria-pressed=true] { background:#f8e8cf; outline:2px solid #ffa564; outline-offset:2px; }
+.cast-choice[aria-pressed=true]::after { border-radius:2px; background:#ffaf71; border:none; }
+.toon-card { border:1px solid #709093; box-shadow:none; border-radius:4px; color:var(--ink); }
+.cel { background:#adcad1 url(assets/hangar.svg) center/cover; }
+#menu #heroArt { inset:0 0 0; width:100%; height:100%; }
+.pose-controls { position:absolute; right:12px; bottom:10px; display:flex; gap:1px; padding:3px; background:#1a313de8; border-radius:4px; }
+.pose-controls button { color:#d5e3e0; padding:5px 10px; background:transparent; font:bold 11px "Trebuchet MS",sans-serif; border:0; border-radius:2px; }
+.pose-controls button[aria-pressed=true] { background:#cae3de; color:#173440; }
+.cast-notes { border-top:4px solid var(--hero); background:#eff3ec; }
+#heroRole { color:#49646a; }
+.show-foot { border-color:#79929577; }
+.show-foot strong { font-style:normal; }
+.show-actions button { border:1px solid #809797; box-shadow:none; border-radius:3px; background:#27414b; color:#eff3eb; }
+.show-actions #play { background:#ffa767; color:#142630; border-color:#ffa767; }
+#shop .shop-panel { background:#dce5e1; border:2px solid #344e58; border-radius:6px; }
+#shop .item-card { background:#45626c; border-color:#29414f; border-radius:4px; }
+#shop .item-detail { background:#ecf0e6; }
+.ability-row { background:linear-gradient(transparent 50%,#253c48 50%,#213541 89%,#90aaa9 90%); }
+@media(max-width:720px){.show-sheet{grid-template-columns:1fr}.show-title h1{font-size:38px}.cel{min-height:250px}}
+@media(prefers-reduced-motion:reduce){.cast-choice:hover,.show-actions button:hover{transform:none}}

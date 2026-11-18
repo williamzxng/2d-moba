@@ -15,7 +15,7 @@ function cross(c,x,y,size,col){line(c,x-size,y,x+size,y,col,4);line(c,x,y-size,x
 
 export class Renderer {
  constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.width=0;this.height=0;this.scale=1;this.offsetX=0;this.offsetY=0;this.dpr=1;this.teamPainter=new TeamPainter();}
- resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(w===this.width&&h===this.height&&dpr===this.dpr)return;this.width=w;this.height=h;this.dpr=dpr;this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.scale=w>=h?Math.max(w/1360,h/760):w/820;}
+ resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(w===this.width&&h===this.height&&dpr===this.dpr)return;this.width=w;this.height=h;this.dpr=dpr;this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.scale=Math.max(w/1360,h/760);}
  screenToWorld(x,y){return{x:(x-this.offsetX)/this.scale,y:(y-this.offsetY)/this.scale};}
  background(g){backdrop(this.c,this.width,this.height,g.camera);}
  render(g,dt,menu=false){this.resize();const c=this.c,w=this.width,h=this.height,s=this.scale,t=g.time,e=g.follow,vw=w/s,vh=h/s;
@@ -35,7 +35,7 @@ export class Renderer {
     this.teamPainter.paint(c,a,t,g.follow.team);aura(c,a,t);if(a.shield>0){c.save();c.translate(a.x,a.y-43);for(let k=0;k<3;k++){const ang=t*.8+k*TAU/3,xx=Math.cos(ang)*43,yy=Math.sin(ang)*51;poly(c,[[xx-10,yy-17],[xx+10,yy-17],[xx+15,yy],[xx,yy+20],[xx-15,yy]],'#c3f49a30',a.def===2?'#c3f49a':col,3);}c.restore();}
     if(a.safe>0)ell(c,a.x,a.y-43,42,58,null,'#fff3d078',2);
     if(a.stun>0)for(let k=0;k<3;k++)star(c,a.x-18+k*18,a.y-112+Math.sin(t*10+k)*3,5,4,'#ffed8c',t);
-    if(!(a.cloak>0&&a.team!==g.follow.team))this.health(a,a.y-[146,139,128,177,145,160][a.def],g);
+    if(!(a.cloak>0&&a.team!==g.follow.team))this.health(a,a.y-[164,158,141,202,163,164][a.def],g);
    }else if(a.type==='droid')this.droid(a,t);else if(a.type==='sentry')this.sentry(a,t);else if(a.type==='creep')this.creep(a,t);else if(a.type==='decoy')this.teamPainter.paint(c,a,t,g.follow.team);else gadget(c,a,t);
   }
   for(const p of g.pickups){const bob=Math.sin(t*5+p.x)*3;poly(c,[[p.x,p.y-8+bob],[p.x+6,p.y+bob],[p.x,p.y+8+bob],[p.x-6,p.y+bob]],'#ffe098',INK,2);}

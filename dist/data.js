@@ -7,26 +7,34 @@ export const HEROES = [
  {id:'luma',name:'PIPER',role:'MEDIC',tag:'Stay close. Stay alive.',color:'#ffb287',dark:'#6c4b9b',hp:1150,speed:280,jump:730,jumps:1,damage:28,rate:.18,range:410,shotSpeed:0,body:'luma',reference:'Voltar',primary:'Healing ray',primaryIcon:'heart',desc:'A fruit bat who glides on umbrella wings. Aim the healing ray at allies and send drones after their pursuers.',skills:[{name:'Drone swarm',icon:'drone',cd:9,desc:'Summon three orbiting drones that fire at nearby enemies.'},{name:'Healing bot',icon:'healbot',cd:12,desc:'Place a destructible robot that heals nearby allies continuously for 6 seconds.'}],stats:[2,3,4]}
 ];
 export const WEAPON_POSES=[{x:12,y:87,length:53},{x:12,y:60,length:32},{x:12,y:93,length:48},{x:12,y:78,length:45},{x:12,y:87,length:36},{x:12,y:123,length:31}];
-export const W=13200,H=1600;
+export const W=13200,H=2440;
 export const TEAM=['#19b8ff','#ff405c'];
-export const MAP={name:'MOSSBITE HOLLOW',floor:1320,upper:530,jungle:995,launchSpeed:1840,shops:[900,12300],creeps:[5810,6030,7170,7390],cores:[400,12800],topGates:[4100,9100],outerGates:[4800,8400],innerGates:[2350,10850],upperExits:[1720,11480],
- health:[{id:'crown-west',x:6450,y:240,amount:420,respawn:20},{id:'crown-east',x:6750,y:240,amount:420,respawn:20},{id:'grove-west',x:5910,y:960,amount:280,respawn:16},{id:'grove-east',x:7290,y:960,amount:280,respawn:16},{id:'approach-west',x:1400,y:1285,amount:250,respawn:18},{id:'approach-east',x:11800,y:1285,amount:250,respawn:18}],
- zones:[{x:1400,y:1230,title:'WEST APPROACH',sub:'Launch shaft ahead ↑'},{x:4100,y:180,title:'CANOPY OUTPOST',sub:'Break the upper gate'},{x:6600,y:195,title:'CROWN SANCTUARY',sub:'Health caches · 20s respawn'},{x:5910,y:910,title:'FERN GROTTO',sub:'Critters + health'},{x:7290,y:910,title:'ORCHID GROTTO',sub:'Critters + health'},{x:6600,y:1240,title:'CENTRAL UPDRAFT',sub:'Launch to canopy ↑'},{x:9100,y:180,title:'CANOPY OUTPOST',sub:'Break the upper gate'}]};
+export const MAP={name:'MOSSBITE HOLLOW',floor:2050,upper:530,jungle:1725,launchSpeed:2450,shops:[900,12300],creeps:[5810,6030,7170,7390],cores:[400,12800],topGates:[4100,9100],outerGates:[4800,8400],innerGates:[2350,10850],upperExits:[1720,11480],
+ health:[{id:'crown-west',x:6450,y:240,amount:420,respawn:20},{id:'crown-east',x:6750,y:240,amount:420,respawn:20},{id:'grove-west',x:5910,y:1690,amount:280,respawn:16},{id:'grove-east',x:7290,y:1690,amount:280,respawn:16},{id:'approach-west',x:1400,y:2015,amount:250,respawn:18},{id:'approach-east',x:11800,y:2015,amount:250,respawn:18}],
+ zones:[{x:1400,y:1960,title:'WEST APPROACH',sub:'Launch shaft ahead ↑'},{x:4100,y:180,title:'CANOPY OUTPOST',sub:'Break the upper gate'},{x:6600,y:195,title:'CROWN SANCTUARY',sub:'Health caches · 20s respawn'},{x:5910,y:1640,title:'FERN GROTTO',sub:'Critters + health'},{x:7290,y:1640,title:'ORCHID GROTTO',sub:'Critters + health'},{x:6600,y:1970,title:'CENTRAL UPDRAFT',sub:'Launch to canopy ↑'},{x:9100,y:180,title:'CANOPY OUTPOST',sub:'Break the upper gate'}]};
 // Short islands and long open trusses leave a tall, airy lower battlefield.
 const westPlatforms=[
- {id:'west-cover',x:3320,y:1230,w:360,h:90,kind:'cover',solid:true},
+ {id:'west-cover',x:3320,y:1960,w:360,h:90,kind:'cover',solid:true},
  {id:'west-canopy-cover',x:2920,y:445,w:250,h:85,kind:'cover',solid:true},
- {id:'west-entry',x:1600,y:530,w:240,h:18,kind:'bridge',drop:true},
- {id:'west-base-island',x:1840,y:530,w:840,h:100,kind:'island',solid:true},
+ {id:'west-entry',x:1080,y:530,w:1100,h:18,kind:'bridge',drop:true},
+ {id:'west-base-island',x:2180,y:530,w:500,h:100,kind:'island',solid:true},
  {id:'west-open-crossing',x:2680,y:530,w:940,h:18,kind:'bridge',drop:true},
  {id:'west-outpost',x:3620,y:530,w:1060,h:110,kind:'island',solid:true},
  {id:'west-shaft',x:4680,y:530,w:800,h:18,kind:'bridge',drop:true},
  {id:'west-jungle-roof',x:5480,y:530,w:720,h:100,kind:'island',solid:true},
- {id:'west-approach',x:1300,y:1100,w:300,h:18,kind:'float',drop:true},
- {id:'west-grotto',x:5620,y:995,w:640,h:70,kind:'garden',solid:true},
- {id:'west-lower-step',x:5320,y:1130,w:240,h:18,kind:'float',drop:true},
- {id:'west-middle-step',x:5900,y:850,w:260,h:18,kind:'float',drop:true},
- {id:'west-high-step',x:5510,y:715,w:240,h:18,kind:'float',drop:true},
+ {id:'west-approach',x:1300,y:1830,w:300,h:18,kind:'float',drop:true},
+ {id:'west-grotto',x:5620,y:1725,w:640,h:70,kind:'garden',solid:true},
+ {id:'west-pump-step',x:5230,y:1925,w:300,h:18,kind:'float',drop:true},
+ {id:'west-lower-step',x:5400,y:1850,w:270,h:18,kind:'float',drop:true},
+ {id:'west-middle-step',x:5900,y:1600,w:260,h:18,kind:'float',drop:true},
+ {id:'west-high-step',x:5630,y:1475,w:310,h:18,kind:'float',drop:true},
+ {id:'west-relay-1',x:5400,y:1350,w:285,h:18,kind:'float',drop:true},
+ {id:'west-relay-2',x:5190,y:1225,w:285,h:18,kind:'float',drop:true},
+ {id:'west-relay-3',x:5380,y:1100,w:285,h:18,kind:'float',drop:true},
+ {id:'west-relay-4',x:5540,y:975,w:285,h:18,kind:'float',drop:true},
+ {id:'west-relay-5',x:5360,y:850,w:285,h:18,kind:'float',drop:true},
+ {id:'west-relay-6',x:5190,y:725,w:285,h:18,kind:'float',drop:true},
+ {id:'west-relay-7',x:5220,y:615,w:285,h:18,kind:'float',drop:true},
  {id:'crown-step-west',x:6030,y:400,w:350,h:18,kind:'float',drop:true}
 ];
 export const PLATFORMS=[{id:'bedrock',x:0,y:MAP.floor,w:W,h:H-MAP.floor,kind:'floor',solid:true},...westPlatforms,...westPlatforms.map(p=>({...p,id:p.id.replace('west','east'),x:W-p.x-p.w})),

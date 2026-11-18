@@ -16,8 +16,37 @@ let storedMute=false;try{storedMute=localStorage.getItem('rift-muted')==='true';
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
 function fmtTime(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
 // Fit the full silhouette, including Skip’s ears and Piper’s raised wand.
-const portraitHeight = [137, 128, 118, 167, 135, 149];
+const portraitHeight = [147, 143, 123, 163, 141, 143];
 function heroCanvas(canvas,index,scale=1,x=0,y=0,time=0){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);drawHero(c,{def:index,x:x||canvas.width*.47,y:y||canvas.height*.91,face:1,id:index,vx:0,grounded:true,anim:0},time,scale,true);}
+let previewPose = 'move';
+const previewControls = document.querySelectorAll('[data-pose]');
+for (const button of previewControls) {
+  button.onclick = () => {
+    previewPose = button.dataset.pose;
+    for (const control of previewControls) control.setAttribute('aria-pressed', String(control === button));
+  };
+}
+
+function drawPreview(time) {
+  const canvas = $('heroArt');
+  const ctx = canvas.getContext('2d');
+  const hero = HEROES[selected];
+  const x = 251, y = 428;
+  const moving = previewPose === 'move';
+  const firing = previewPose === 'attack';
+  const entity = {
+    def: selected, id: selected, x, y, face: 1, grounded: true,
+    vx: moving ? hero.speed : 0, vy: 0, runPhase: time * hero.speed / 30,
+    attackAnim: firing ? Math.max(0, .16 - time % hero.rate) : 0,
+    aim: { x: x + 180, y: y - 90 }
+  };
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(29, 50, 61, .19)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2, 44 * 355 / portraitHeight[selected], 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  drawHero(ctx, entity, time, 355 / portraitHeight[selected], previewPose === 'idle');
+}
 function selectHero(index) {
   selected = index;
   const hero = HEROES[index];
@@ -48,7 +77,7 @@ function showMenu(){mode='menu';paused=false;shopOpen=false;keys.clear();buttons
 function togglePause(value){if(mode!=='playing'||game.winner!==null)return;if(shopOpen){closeShop();return;}paused=value??!paused;keys.clear();pressed.clear();buttons.reset();mouse.down=false;mouse.right=false;$('pauseMenu').classList.toggle('hidden',!paused);document.body.classList.toggle('playing',!paused);if(!paused)$('arena').focus();}
 function openShop(){if(mode!=='playing'||game.winner!==null||!game.player.alive)return;if(game.spectate){toast('Take control of your hero to visit the shop.');return;}if(!game.player.atBase){toast('Return to your base to shop. Hold F to recall.');return;}shopOpen=true;paused=false;keys.clear();pressed.clear();buttons.reset();mouse.down=false;mouse.right=false;document.body.classList.remove('playing');$('shop').classList.remove('hidden');renderShop();}
 function closeShop(){shopOpen=false;paused=false;buttons.reset();$('shop').classList.add('hidden');document.body.classList.add('playing');$('arena').focus();}
-function renderShop(){const e=game.player,d=HEROES[e.def];$('shopCurrency').textContent=Math.floor(e.solar);$('shopHero').textContent=d.name+'’S LOADOUT';$('shopRows').innerHTML=ITEMS.map((row,r)=>`<div class="shop-row" style="--row-color:${[d.color,'#b3d2f1','#efc473','#a5cf8a'][r]}"><div class="row-label"><i>${abilityIcon(r<2?d.skills[r].icon:r===2?d.primaryIcon:'shield',d.color)}</i><div>${['SKILL I','SKILL II','PRIMARY','UTILITY'][r]}<strong>${r<2?d.skills[r].name:r===2?'Your weapon':'Your hero'}</strong><small>${e.upgrades[r].filter(n=>n>0).length} / 3 chosen</small></div></div>${row.map((it,c)=>{const tier=e.upgrades[r][c],locked=tier===0&&e.upgrades[r].filter(n=>n>0).length>=3,maxed=tier===2,affordable=e.solar>=game.price(e,r,c);return `<button class="item-card ${tier?'purchased':''} ${maxed?'maxed':''} ${!affordable||locked?'unavailable':''}" data-row="${r}" data-col="${c}" aria-disabled="${locked||maxed||!affordable}" aria-label="${it[0]}, ${it[1]} per tier. ${maxed?'Fully upgraded':locked?'Row full':game.price(e,r,c)+' crystals'}. Tier ${tier} of 2"><span class="item-icon">${itemIcon(r,c)}</span><strong>${it[0]}</strong><span class="price">${maxed?'MAX':locked?'FULL':'◈ '+game.price(e,r,c)}</span><span class="pips"><i class="${tier>=1?'on':''}"></i><i class="${tier===2?'on':''}"></i></span></button>`;}).join('')}</div>`).join('');$('shopRows').querySelectorAll('button').forEach(b=>{const select=()=>{shopSelection=[Number(b.dataset.row),Number(b.dataset.col)];shopDetail();};b.onpointerenter=select;b.onfocus=select;b.onclick=()=>{select();const result=game.buy(e,...shopSelection);if(!result.ok)toast(result.reason);renderShop();updateHud();for(const event of game.events.splice(0))sound.event(event);};});shopDetail();}
+function renderShop(){const e=game.player,d=HEROES[e.def];$('shopCurrency').textContent=Math.floor(e.solar);$('shopHero').textContent=d.name+'’S LOADOUT';$('shopRows').innerHTML=ITEMS.map((row,r)=>`<div class="shop-row" style="--row-color:${[d.color,'#b3d2f1','#efc473','#a5cf8a'][r]}"><div class="row-label"><i>${abilityIcon(r<2?d.skills[r].icon:r===2?d.primaryIcon:'shield',d.color)}</i><div>${['SKILL I','SKILL II','PRIMARY','UTILITY'][r]}<strong>${r<2?d.skills[r].name:r===2?'Your weapon':'Your hero'}</strong><small>${e.upgrades[r].filter(n=>n>0).length} / 3 chosen</small></div></div>${row.map((it,c)=>{const tier=e.upgrades[r][c],locked=tier===0&&e.upgrades[r].filter(n=>n>0).length>=3,maxed=tier===2,affordable=e.solar>=game.price(e,r,c);return `<button class="item-card ${tier?'purchased':''} ${maxed?'maxed':''} ${!affordable||locked?'unavailable':''}" data-row="${r}" data-col="${c}" aria-disabled="${locked||maxed||!affordable}" aria-label="${it[0]}, ${it[1]} per tier. ${maxed?'Fully upgraded':locked?'Row full':game.price(e,r,c)+' crystals'}. Tier ${tier} of 2"><span class="item-icon">${itemIcon(r,c)}</span><strong>${it[0]}</strong><span class="price">${maxed?'MAX':locked?'FULL':'◈ '+game.price(e,r,c)}</span><span class="pips"><i class="${tier>=1?'on':''}"></i><i class="${tier===2?'on':''}"></i></span></button>`;}).join('')}</div>`).join('');$('shopRows').querySelectorAll('button').forEach(b=>{const select=()=>{shopSelection=[Number(b.dataset.row),Number(b.dataset.col)];shopDetail();};b.onpointerenter=select;b.onfocus=select;b.onclick=()=>{select();const result=game.buy(e,...shopSelection);if(!result.ok)toast(result.reason);renderShop();updateHud();for(const event of game.events.splice(0))sound.event(event,game.follow);};});shopDetail();}
 function refreshShopBalance(){const e=game.player;$('shopCurrency').textContent=Math.floor(e.solar);for(const b of $('shopRows').querySelectorAll('.item-card')){const r=Number(b.dataset.row),c=Number(b.dataset.col),tier=e.upgrades[r][c],locked=tier===0&&e.upgrades[r].filter(n=>n>0).length>=3,affordable=e.solar>=game.price(e,r,c);b.classList.toggle('unavailable',!affordable||locked);b.setAttribute('aria-disabled',String(locked||tier===2||!affordable));}}
 function shopDetail(){const [r,c]=shopSelection,e=game.player,item=ITEMS[r][c],tier=e.upgrades[r][c],maxed=tier===2,locked=tier===0&&e.upgrades[r].filter(n=>n>0).length>=3,cost=game.price(e,r,c);$('itemDetail').innerHTML=`<span class="detail-eyebrow">${r<2?HEROES[e.def].skills[r].name:['','','Primary attack','Hero upgrades'][r]}</span><div class="detail-icon">${itemIcon(r,c)}</div><h3>${item[0]}</h3><p>${item[1]} <span>per tier</span></p><div class="detail-tier">TIER ${tier} / 2 <b>${'▰'.repeat(tier)}${'▱'.repeat(2-tier)}</b></div><strong class="detail-price">${maxed?'FULLY UPGRADED':locked?'ROW COMPLETE':'◈ '+cost}</strong><small>${maxed?'Ready for trouble.':locked?'Three upgrades chosen in this row.':e.solar<cost?'Earn more crystals in the lanes.':'Click this item to purchase.'}</small>`;$('shopRows').querySelectorAll('.item-card').forEach(b=>b.classList.toggle('inspecting',Number(b.dataset.row)===r&&Number(b.dataset.col)===c));}
 function updateHud(){if(mode!=='playing')return;const e=game.follow;if(shopOpen){if(!game.player.alive||!game.player.atBase)closeShop();else refreshShopBalance();}$('clock').textContent=fmtTime(game.time);$('killCount').innerHTML=`${game.teamKills[0]} <i>⚔</i> ${game.teamKills[1]}`;for(let team=0;team<2;team++){const prefix=team?'red':'blue',level=game.level(team);$(prefix+'Level').textContent=level;$(prefix+'Level').title=`${team?'Ember':'Aurora'} team level ${level}`;const start=(level-1)**2*90,end=level**2*90;$(prefix+'XP').style.width=((game.teamXP[team]-start)/(end-start)*100)+'%';}
@@ -86,8 +115,8 @@ $('arena').addEventListener('auxclick',event=>event.preventDefault());
 addEventListener('contextmenu',event=>{if(mode==='playing')event.preventDefault();});
 function input(){const mouseInput=buttons.consume();if(shopOpen)return {};return{move:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),jumpHeld:keys.has('Space')||keys.has('KeyW')||keys.has('ArrowUp'),jump:pressed.has('Space')||pressed.has('KeyW')||pressed.has('ArrowUp'),drop:keys.has('KeyS')||keys.has('ArrowDown'),attack:mouseInput.attack,skill0:mouseInput.skill0,skill1:keys.has('KeyE')||pressed.has('KeyE')||mouseInput.skill1,recall:keys.has('KeyF'),aim:renderer.screenToWorld(mouse.x,mouse.y)};}
 // Preserve real-time travel through ordinary rendering hitches; simulation stays at 60 Hz.
-function frame(timestamp){const dt=last?Math.min(.2,(timestamp-last)/1000):1/60;last=timestamp;menuTime+=dt;if(mode==='menu'){heroCanvas($('heroArt'),selected,382 / portraitHeight[selected],244,416,menuTime);}else{
+function frame(timestamp){const dt=last?Math.min(.2,(timestamp-last)/1000):1/60;last=timestamp;menuTime+=dt;if(mode==='menu'){drawPreview(menuTime);}else{
   if(!paused&&game.winner===null){accumulator+=dt;while(accumulator>=1/60){game.step(1/60,input());pressed.clear();mouse.firePressed=false;mouse.rightPressed=false;mouse.middlePressed=false;accumulator-=1/60;}}
-  renderer.render(game,dt);uiClock+=dt;if(uiClock>.08){updateHud();uiClock=0;}for(const event of game.events.splice(0))sound.event(event);
+  renderer.render(game,dt);uiClock+=dt;if(uiClock>.08){updateHud();uiClock=0;}for(const event of game.events.splice(0))sound.event(event,game.follow);
  }sound.update(mode==='playing'&&!paused&&game.winner===null);requestAnimationFrame(frame);}
 buildRoster();selectHero(0);updateSound();requestAnimationFrame(frame);

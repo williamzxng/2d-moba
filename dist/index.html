@@ -2,21 +2,21 @@
 <html lang="en">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#fff8e9"><meta name="description" content="Six tiny troublemakers. One enormous turf war. An original 3v3 platform arena with tactical bots, abilities and upgrades.">
+ <meta name="theme-color" content="#12232d"><meta name="description" content="Six field specialists battle for the relay. An original 3v3 platform arena with tactical bots, abilities and upgrades.">
  <title>Rift Rascals — Mossbite Hollow</title>
- <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cartoon.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="sunday.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cartoon.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="field.css">
 </head>
 <body>
  <canvas id="arena" aria-label="Rift Rascals game arena. Use A and D to move, Space to jump, mouse to aim and fire." tabindex="0"></canvas>
  <main id="menu" class="show-menu">
   <div class="show-sheet">
    <section class="casting" aria-labelledby="rosterTitle">
-    <header class="show-title"><h1>Rift <span>Rascals!</span></h1></header>
-    <h2 id="rosterTitle">Choose your rascal</h2>
+    <header class="show-title"><h1>Rift <span>Rascals</span></h1></header>
+    <h2 id="rosterTitle">Select operator</h2>
     <div id="roster" class="cast-grid"></div>
    </section>
    <section class="toon-card" aria-label="Selected hero">
-    <div class="cel"><canvas id="heroArt" width="560" height="480" aria-label="Selected hero artwork"></canvas></div>
+    <div class="cel"><canvas id="heroArt" width="560" height="480" aria-label="Selected hero artwork"></canvas><div class="pose-controls" role="group" aria-label="Preview animation"><button data-pose="idle" aria-pressed="false">Idle</button><button data-pose="move" aria-pressed="true">Move</button><button data-pose="attack" aria-pressed="false">Attack</button></div></div>
     <div class="cast-notes"><span id="heroRole"></span><h2 id="heroName"></h2><p id="heroTag"></p><div id="heroSkills"></div></div>
    </section>
    <footer class="show-foot"><div><strong>Mossbite Hollow</strong><small>3v3 platform arena · One player + five bots</small></div>

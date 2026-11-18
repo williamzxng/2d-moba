@@ -26,7 +26,7 @@ test('camera leaves forward space, holds within its dead zone, eases and snaps a
  e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x+156);
  e.x=0;c.subject=2;followCamera(c,e,1200,700,.016);assert.equal(c.x,600);
 });
-test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=780);});
+test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=2*760);});
 test('animation enters takeoff, landing compression and directional impact states',()=>{
  const g=new Game(),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60);g.step(1/60,{jump:true});assert.ok(p.jumpTime>0);assert.equal(p.grounded,false);
  let landed=false;for(let i=0;i<100;i++){g.step(1/60,{move:1,drop:true});if(p.landTime>0){landed=true;assert.ok(p.landPower>0);break;}}assert.ok(landed);

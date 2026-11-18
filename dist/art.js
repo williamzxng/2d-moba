@@ -41,13 +41,12 @@ export function drawHero(c,e,time=0,scale=1,portrait=false){
  const hit=Math.sin(Math.PI*clamp((e.hitTime||0)/.25,0,1))*(e.hitPower||0),casting=(e.castTime||0)>0,progress=casting?1-e.castTime/(e.castDuration||.56):1,cast=casting?Math.sin(progress*Math.PI):0;
  const pose=WEAPON_POSES[e.def],aim=portrait?-.08:clamp(Math.atan2((e.aim?.y??e.y-pose.y)-(e.y-pose.y),((e.aim?.x??e.x+100)-e.x)*f-pose.x),-1.05,1.05),recoil=Math.sin(clamp((e.attackAnim||0)/.16,0,1)*Math.PI);
  const blink=e.hurt>0?.6:Math.sin(time*.85+(e.id||0)*1.7)>.997?.16:1;
- const m={time,portrait,face:f,velocity:e.vx||0,phase,pace,moving,air,rising:(e.vy||0)<-80,flying:!!e.flying,land,hit,cast,casting,slot:e.castSlot,aim,recoil,firing:(e.attackAnim||0)>.045,blink,explode:e.explodeCharge||0,tornado:e.tornado||0};
+ const m={time,portrait,face:f,backwards:(e.vx||0)*f<0,velocity:e.vx||0,phase,pace,moving,air,rising:(e.vy||0)<-80,flying:!!e.flying,land,hit,cast,casting,slot:e.castSlot,aim,recoil,firing:(e.attackAnim||0)>.045,blink,explode:e.explodeCharge||0,tornado:e.tornado||0};
  c.save();c.translate(e.x,e.y);c.scale(scale,scale);c.lineJoin='round';c.lineCap='round';
  // Ground shadows are supplied by the world renderer, outside the team silhouette.
  if(e.cloak>0&&!portrait)c.globalAlpha*=.42;c.scale(f,1);
  if(!portrait){c.translate(hit*(e.hitDir||1)*f*5,0);c.rotate((e.lean||0)*.48+hit*(e.hitDir||1)*f*.1);c.scale(1+land*.09-takeoff*.025,1-land*.1+takeoff*.04);}
- const floating=(d.id==='mox'&&e.flying)||d.id==='luma',bob=floating?Math.sin(time*4.4)*1.8-2:air?-1:moving?-Math.abs(Math.cos(phase))*2*pace:Math.sin(time*2.4+(e.id||0))*.45;c.translate(0,bob);
- if(!portrait&&e.dash>0){c.rotate(.12);c.scale(1.12,.93);}else if(!portrait&&casting)c.rotate((d.id==='bront'?-.04:d.id==='vex'?.06:.025)*cast);
+ if(!portrait&&e.dash>0){c.rotate(.12);c.scale(1.1,.94);}
  drawToonHero(c,e.def,m,pose);
  if(e.hurt>0){const side=-(e.hitDir||1)*f;c.strokeStyle='#fff1bd';c.lineWidth=2;c.beginPath();for(let k=0;k<3;k++){c.moveTo(side*32,-83+k*13);c.lineTo(side*(40+k%2*4),-87+k*14);}c.stroke();}c.restore();
 }

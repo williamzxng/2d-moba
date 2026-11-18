@@ -1,6 +1,5 @@
 import {TEAM, clamp} from './data.js';
 import {drawHero} from './art.js';
-import {drawGadgetCel} from './icons.js';
 
 const ink = '#28203c';
 const cream = '#fff6da';
@@ -22,56 +21,70 @@ function cross(c,x,y,size,color) {
   paint(c,'M-3 -11L4 -10 4 -4 11 -4 11 3 4 4 3 11 -4 11 -4 4 -11 3 -10 -4 -3 -4Z',color,ink,1.8);
   c.restore();
 }
-function stamp(c,name,color,x,y,scaleX,scaleY) {
-  c.save(); c.translate(x,y); c.scale(scaleX,scaleY); c.translate(-32,-56);
-  drawGadgetCel(c,name,color); c.restore();
-}
-function groundStreak(c) {
-  paint(c,'M-69 -18Q-53 -20-37 -15L-62 -12ZM-83 -6Q-63 -10-51 -6L-76 -3Z',cream,null);
-}
-export function gadget(c,e,t) {
-  if (e.type==='decoy') { drawHero(c,{...e,grounded:true},t); return; }
-  const color=TEAM[e.team];
-  c.save(); c.translate(e.x,e.y); c.lineJoin='round'; c.lineCap='round';
-  switch (e.type) {
-    case 'bull': {
-      c.scale(e.face||1,1);
-      const spring=Math.sin(t*21);
-      groundStreak(c);
-      for (const [x,phase] of [[-26,0],[26,Math.PI]]) {
-        c.save(); c.translate(x,-17); c.rotate(.66*Math.sin(t*21+phase));
-        paint(c,'M-8 -6Q1 -9 8 -5L7 8Q15 10 14 15L-9 15Z','#6c4966');
-        c.restore();
-      }
-      stamp(c,'bull',color,0,-4-Math.abs(spring)*4,2.25+.08*spring,1.98-.07*spring);
-      break;
-    }
-    case 'mine': {
-      const armed=e.arm<=0;
-      const ringClock=armed?Math.sin(t*18)*.08:0;
-      c.rotate(ringClock);
-      stamp(c,'mine',color,0,0,1.03,armed?.87:.65);
-      if (armed) paint(c,'M-23 -43L-29 -48M18 -45L22 -51',null,'#ed575f',2.5);
-      break;
-    }
-    case 'drone': {
-      const wing=Math.sin(t*15+(e.index||0));
-      c.rotate(.08*wing);
-      stamp(c,'drone',color,0,-1,1+wing*.09,.89-wing*.06);
-      break;
-    }
-    case 'healbot': {
-      const pulse=(t*.78)%1;
-      ring(c,0,-2,205*(e.area||1),24,'#48ac8780');
-      stamp(c,'healbot',color,0,0,1.04,1.06+.035*Math.cos(t*4));
-      c.globalAlpha*=Math.sin(Math.PI*pulse);
-      cross(c,6,-63-pulse*18,5,'#adffac');
-      break;
-    }
+function chargeUnit(c,color,time) {
+  const cycle=Math.sin(time*19);
+  for(const side of [-1,1]){
+    c.save(); c.translate(side*23,-10); c.rotate(cycle*side*.28);
+    paint(c,'M-10 -16 L2 -18 12 -4 7 7 -10 7 -15 3 -6 -5Z','#5f7280',ink,2.5);
+    c.restore();
   }
+  c.translate(0,-Math.abs(cycle)*3);
+  paint(c,'M-42 -17 L-48 -32 -36 -49 -12 -57 26 -52 43 -41 45 -26 24 -16 -15 -13Z',color,ink,3.2);
+  paint(c,'M-40 -31 L-26 -48 -5 -51 15 -47 -2 -36Z','#b7c9c8',null);
+  paint(c,'M-24 -23 L13 -35 28 -29 20 -20 -14 -16Z','#304959',null);
+  paint(c,'M25 -29 L38 -45 58 -57 50 -41 35 -25Z M29 -21 L46 -32 62 -34 54 -23 40 -18Z','#d4ded2',ink,2.6);
+  paint(c,'M15 -41 L32 -38 29 -34 13 -37Z','#fff0b6',null);
+  paint(c,'M-46 -34 L-65 -27 -48 -28Z M-42 -23 L-74 -15 -48 -18Z','#b6ecdd',null);
+}
+
+function proximityMine(c,color,armed,time) {
+  paint(c,'M-29 0 L-26 -9 -14 -15 -7 -24 9 -24 16 -16 28 -11 32 -2Z','#526a77',ink,2.8);
+  paint(c,'M-17 -13 L-8 -23 8 -23 16 -13 11 -9 -13 -9Z',color,ink,2);
+  paint(c,'M-5 -19 H6 L8 -15 H-7Z',armed&&Math.sin(time*12)>0?'#ff954f':'#b3e3d6',null);
+  if(armed){
+    c.globalAlpha*=.3+.35*(1+Math.sin(time*6))*.5;
+    ring(c,0,-2,35,6,color,1.8);
+  }
+}
+
+function wingDrone(c,color,time,index) {
+  c.translate(0,Math.sin(time*6+index)*1.2);
+  // Forward-swept twin rotors and a narrow rangefinder.
+  paint(c,'M-26 -21 L-12 -26 -5 -19 6 -19 13 -26 27 -23 23 -15 9 -12 5 -4 -6 -4 -11 -12 -25 -15Z',color,ink,2.8);
+  paint(c,'M-9 -17 L0 -23 10 -16 6 -7 -5 -7Z','#35475b',ink,2);
+  paint(c,'M-4 -15 H5 L3 -12 H-4Z','#d1fff0',null);
+  for(const side of [-1,1]){
+    const x=side*20;
+    ring(c,x,-22,9,3.2,'#293e50',2);
+    c.fillStyle='#c8d6d0';
+    c.fillRect(x-7,-23,14,1.5);
+  }
+}
+
+function fieldMedic(c,color,time,area) {
+  ring(c,0,-2,205*(area||1),24,'#52b69880',1.8);
+  paint(c,'M-23 0 L-18 -10 -13 -13 -17 -32 -9 -43 12 -43 20 -35 15 -12 22 -6 25 0 12 -1 6 -8 -7 -8 -13 -1Z','#586e77',ink,2.6);
+  paint(c,'M-14 -29 L-8 -38 10 -38 16 -32 12 -19 -9 -18Z',color,ink,2);
+  cross(c,0,-28,6,'#ccffe0');
+  c.save();
+  const pulse=(time*.9)%1;
+  c.globalAlpha*=Math.sin(Math.PI*pulse);
+  cross(c,0,-48-pulse*14,4,'#97fbc2');
   c.restore();
 }
 
+export function gadget(c,e,t) {
+  if (e.type==='decoy') { drawHero(c,{...e,grounded:true},t); return; }
+  const color=TEAM[e.team];
+  c.save(); c.translate(e.x,e.y); c.lineJoin='bevel'; c.lineCap='round';
+  switch (e.type) {
+    case 'bull': c.scale(e.face||1,1); chargeUnit(c,color,t); break;
+    case 'mine': proximityMine(c,color,e.arm<=0,t); break;
+    case 'drone': wingDrone(c,color,t,e.index||0); break;
+    case 'healbot': fieldMedic(c,color,t,e.area); break;
+  }
+  c.restore();
+}
 function shockWarning(c,e,t) {
   const r=220*(e.explodeArea||1), progress=clamp(1-e.explodeCharge/1.5,0,1);
   c.setLineDash([15,10]); ring(c,0,0,r,r,'#cd4444d9',3); c.setLineDash([]);
@@ -82,7 +95,7 @@ function shockWarning(c,e,t) {
   c.beginPath(); c.arc(0,0,65,-Math.PI/2,-Math.PI/2+tau*progress);
   c.strokeStyle='#ff9552'; c.lineWidth=5; c.stroke();
   c.save(); c.translate(0,-94); c.rotate(Math.sin(t*10)*.04*progress);
-  paint(c,'M-27 -11Q0 -19 27 -13L23 10 4 12 -4 21 -4 12 -28 15Z','#ffdf83',ink,3);
+  paint(c,'M-28 -10 L-22 -16 H23 L28 -11 V9 L22 14 H-22 L-28 8Z','#ffdf83',ink,3);
   c.fillStyle=ink; c.font='bold italic 17px Trebuchet MS'; c.textAlign='center'; c.textBaseline='middle';
   c.fillText(e.explodeCharge.toFixed(1),0,0); c.restore();
 }
@@ -127,8 +140,8 @@ export function healthCache(c,p,t) {
   paint(c,'M-27 24Q-5 17 26 23L20 30 -21 31Z','#448b78',ink,2.4);
   if(p.cooldown<=0) {
     c.translate(0,Math.sin(t*2.8+p.x)*2);
-    paint(c,'M-22 -13L16 -19 25 10 19 16 -16 20 -25 -6Z','#fdf4cb');
-    paint(c,'M-22 -13L-18 -22Q0 -28 14 -25L16 -19Z','#ed715f');
+    paint(c,'M-23 -11 L-16 -18 H16 L23 -11 V11 L17 17 H-17 L-23 10Z','#fdf4cb');
+    paint(c,'M-13 -17 L-10 -24 H11 L15 -17 H8 L6 -20 H-6 L-8 -17Z','#ed715f');
     cross(c,1,0,11,'#52c48a');
     paint(c,'M22 -21L25 -27M29 -17L35 -17',null,cream,2.8);
   } else {

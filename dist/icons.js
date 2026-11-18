@@ -12,7 +12,7 @@ const paths = new Map();
 
 const cell = (d, fill, width = 3) => ({d, fill, width});
 const stroke = (d, width = 3, color = ink) => ({d, stroke: color, width});
-const eyes = (x, y) => stroke(`M${x} ${y}l2 4m6-6 1 4`, 3);
+const vent = (x,y) => stroke(`M${x} ${y}l4-1m-3 4 4-1`,1.9);
 const spark = (color = yellow) => cell('M30 6l6 13 16-7-6 14 13 5-14 6 5 16-15-7-9 12-1-15-18 2 11-12-13-9 18 1Z', color);
 const cross = cell('M27 22h9v8h9v9h-9v8h-9v-8h-8v-9h8Z', paper, 2);
 const clock = (color = yellow) => [
@@ -40,7 +40,7 @@ const glyphs = {
   bull: color => [
     cell('M6 27l13-6 7-8 5 8 9-5 2 8 11-3 5 8-4 11-11 5-23 2-10-7Z',color || red),
     cell('M39 28q11 3 18-15 4 16-10 22Z',paper,2.5),
-    cell('M32 35l10 1-8 6Z',paper,2),stroke('M12 22l-7-8m7 22-10 4'),eyes(39,30)
+    cell('M32 35l10 1-8 6Z',paper,2),stroke('M12 22l-7-8m7 22-10 4'),vent(39,30)
   ],
   blade: () => [
     cell('M18 42Q39 29 51 6q9 27-25 43Z',paper),
@@ -64,7 +64,7 @@ const glyphs = {
   rocket: color => [
     cell('M8 51q-1-12 10-19l12 10q-7 14-23 15l8-8Z',red),
     cell('M14 30l9-9 8 1Q39 8 57 5q2 18-14 34l-1 9-10 6-1-11-12-11Z',color || green),
-    cell('M43 10l9 12 5-17Z',paper,2),eyes(31,23)
+    cell('M43 10l9 12 5-17Z',paper,2),vent(31,23)
   ],
   burst: () => [spark(red),cell('M28 18l6 9 9-2-4 9 5 7-12-2-7 6 2-10-8-5 10-1Z',yellow,0)],
   water: () => [cell('M4 42q16 4 22-8-10 0-12-5 14-1 18-12Q40 4 56 9q-13 6-11 14 19 8 10 22Q40 63 9 51Z',aqua),stroke('M21 45q15 6 23-7',3,paper)],
@@ -72,18 +72,22 @@ const glyphs = {
   dash: () => [stripes,boot(aqua),shoeLace,cell('M11 38Q0 36 1 25q12 3 19 12Q7 22 14 16l12 21Z',paper,2)],
   bolt: () => [flash,stripes],
   mine: color => [
-    cell('M12 20q0-13 14-13l3 7-12 10Zm29-9q13-9 16 5l-7 5Z',red,2.5),
-    ...clock(color || yellow),stroke('M22 49l-5 8m26-9 6 6',4),
-    stroke('M18 29l7 2m14-6 6-5',3)
+    cell('M8 36l12-16 24-3 12 12 1 13-39 9-10-6z','#506270'),
+    cell('M17 32l11-9 15-1 6 7-12 9-16 1z',color || yellow),
+    stroke('M18 43l4-1m5-1 9-3',2,paper)
   ],
   clock: () => [...clock(yellow),cell('M8 22Q15 3 38 5l-1-4 12 9-12 7 1-6Q20 8 8 22Z',aqua,2)],
   heart: color => [heart(color || peach),cross],
   drone: color => [
-    cell('M22 31Q8 16 3 20l3 20 6-4 8 8 7-10Zm18-4Q52 6 60 11l-2 21-6-3-7 9-7-6Z',color || peach),
-    cell('M17 28l2-11 9 7 9-4 5-10 5 16q7 15-8 22-17 10-24-4Z','#a17fbd'),eyes(24,32),
-    cell('M28 42l5 1-3 5Z',paper,1.5)
+    cell('M4 29l18-9 7 5-2 12-20 6z M39 22l19-9 3 10-14 13-8-3z', color || peach),
+    cell('M17 32l9-13 16 1 7 13-12 13-14-2z','#526778'),
+    cell('M24 32l13-6 4 4-14 8z',aqua,1.6)
   ],
-  healbot: color => [cell('M8 30q7-21 24-24 17 2 24 19l-12-1-7 5-9-4-9 7Z',color || peach),stroke('M31 25l2 7',3),stroke('M19 49l-5 8m29-8 6 7',3),cell('M14 36l36-6 2 20-34 4Z',green),cell('M29 35h5v5h6v5h-6v6h-5v-6h-5v-5h5Z',paper,1.5)],
+  healbot: color => [
+    cell('M12 23l11-9 27 3 5 8-5 22-9 6-31-5z',color || peach),
+    stroke('M17 47l-6 8m35-4 6 5',4),
+    cell('M26 24l7 1-1 6 7 1-1 6-7-1-1 7-7-1 1-7-6-1 1-6 6 1z',paper,1.7)
+  ],
   crosshair: () => [cell('M8 20l42-7 5 19-18 3-7 19-13-1 5-18-10 1Z',red),cell('M39 15l13-2 5 20-14 2Z',yellow),stroke('M13 25l16-3',2.5,paper)],
   jump: () => [cell('M8 31l24-24 22 18-12 1 2 16-17 3-1-16Z',yellow),stroke('M13 45l11 2m8 5 12-2',3)],
   home: () => [cell('M7 32L29 9l27 17-4 7-5-2 2 21-32 2-1-24-5 7Z',peach),cell('M26 53l-1-17 12-2 3 18Z',aqua,2.5)],

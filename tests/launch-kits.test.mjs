@@ -5,6 +5,19 @@ import {MAP,PADS,PLATFORMS} from '../dist/data.js';
 import {terrainHit} from '../dist/collision.js';
 const advance=(g,s,input={})=>{for(let i=0;i<Math.ceil(s*60);i++)g.step(1/60,input);};
 function arena(def=0){const g=new Game({hero:def}),p=g.player;g.entities=[p];g.waveIn=g.creepIn=1e6;p.x=3800;p.y=MAP.floor;p.safe=0;p.aim={x:4100,y:MAP.floor-36};return{g,p};}
+test('a running hero clears every launch shaft from either approach',()=>{
+ for(const pad of PADS) for(const move of [-1,1]) for(let hero=0;hero<6;hero++){
+  const {g,p}=arena(hero);
+  p.x=pad-move*39;
+  let launched=false;
+  for(let frame=0;frame<240;frame++){
+   g.step(1/60,{move});
+   launched ||= p.padCD>0;
+   if(launched && p.grounded) break;
+  }
+  assert.ok(launched && p.grounded && p.y<=MAP.upper,`hero ${hero}, pad ${pad}, direction ${move}`);
+ }
+});
 function dummy(g,x=4000,team=1){const t=g.entity('droid',team,x,MAP.floor,4000,25);Object.assign(t,{speed:0,lane:0,h:65,attackCD:1e6});return t;}
 test('solid land blocks dropping, side movement, head bumps and fire; grates pass upward',()=>{const{g,p}=arena(),rock=PLATFORMS.find(p=>p.id==='west-base-island');p.x=rock.x+150;p.y=rock.y;p.grounded=true;advance(g,.5,{drop:true});assert.equal(p.y,rock.y);p.x=rock.x-30;p.y=rock.y+90;p.vx=400;p.vy=0;g.physics(p,.05);assert.ok(p.x<=rock.x-p.r*.65+.01);p.x=rock.x+150;p.y=rock.y+rock.h+p.h+25;p.vy=-700;g.physics(p,.05);assert.equal(p.y,rock.y+rock.h+p.h);assert.equal(p.vy,0);p.x=PADS[0];p.y=MAP.upper+100;p.vy=-900;for(let n=0;n<10;n++)g.physics(p,.016);assert.ok(p.y<MAP.upper);assert.ok(terrainHit(rock.x+150,MAP.upper+300,rock.x+150,MAP.upper-200));assert.equal(terrainHit(PADS[0],MAP.upper+300,PADS[0],MAP.upper-200),null);});
 test('health caches heal once, respawn, and remain available to full-health heroes',()=>{const{g,p}=arena();const h=g.healthPacks[0];p.x=h.x;p.y=275;p.hp=p.maxHp;g.updateHealthPacks(.1);assert.equal(h.cooldown,0);p.hp-=600;g.updateHealthPacks(.1);assert.equal(p.hp,p.maxHp-180);assert.equal(h.cooldown,20);g.updateHealthPacks(1);assert.equal(p.hp,p.maxHp-180);g.updateHealthPacks(20);assert.equal(p.hp,p.maxHp);assert.equal(h.cooldown,20);assert.equal(MAP.health.length,6);});

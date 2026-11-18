@@ -2,13 +2,13 @@
 
 An original browser platform MOBA demo: six playable characters, a 13,200-unit two-lane jungle arena, one human plus five bots, or an all-bot spectator match. Inspired by Awesomenauts' launch-era roles and readable side-view combat; all artwork, characters, icons and audio are original.
 
-## Sunday cartoon cast
+## Field operators
 
-Zip the woodpecker, Inky the squid, Chomp the snapping turtle, Skip the river hare, Wick the comet pilot, and Piper the bat each have an original drawing and animated performance. The title screen and arena share these characters. The new setting is a riverside radio outpost.
+Zip the woodpecker, Inky the squid, Chomp the snapping turtle, Skip the river hare, Wick the comet pilot, and Piper the bat each have an original drawing and animated performance. The selector previews each operator’s idle, movement and weapon poses. The river station connects the canyon floor to the antenna deck by launch pads and maintenance platforms. Combat sounds are synthesized per weapon, ability and deployment, with nearby sources prioritized in the mix.
 
 The pose and color references include [a Pinterest character study](https://www.pinterest.com/pin/wander-over-yonder--506866133044367413/) and [the gesture sketches exhibited by Gallery Nucleus](https://www.gallerynucleus.com/detail/36569/).
 
-The arena is 13,200 × 1,600 units. Zip travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 790 units above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
+The arena is 13,200 × 2,440 units. Zip travels from the shop to mid in about 20 seconds at base speed, including the lower route's cover jump; other heroes vary by speed. The upper lane is 1,520 units (two standard camera heights) above the lower lane, and fewer than 45% of the upper span has a solid underside. Short islands, long open trusses, elevated grottos, tall launch shafts and a crown sanctuary open up the lower battlefield. Solid rock blocks movement and shots on every side; only teal, chevron-marked walkways allow upward passage and S-drop. All heroes can reach the crown.
 
 Six health caches heal wounded heroes and respawn in 16–20 seconds. Two crown caches restore 420 health. Four neutral critters also reward health when defeated. Bots jump and advance when cover blocks their shots, and follow the expanded lane/launcher/drop routes. The fixed-step simulation catches up through ordinary rendering hitches so travel time remains consistent.
 
