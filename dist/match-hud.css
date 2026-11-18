@@ -1,5 +1,5 @@
 /* The four kit controls sit on the rail. Recall has its own base-return switch. */
-#hud .ability-dock{width:clamp(332px,29vw,480px);transform:translateX(-50%);filter:drop-shadow(0 3px 2px #132c3699)}
+#hud .ability-dock{left:50%;width:clamp(332px,29vw,480px);transform:translateX(-50%);filter:drop-shadow(0 3px 2px #132c3699)}
 #hud .ability-row{justify-content:center;align-items:flex-end;gap:clamp(9px,1.1vw,19px);padding:0 16px 11px}
 #hud .ability-row .ability{width:clamp(58px,5.1vw,85px);height:clamp(58px,5.1vw,85px);flex:0 0 auto;border:3px solid #b5c8bd;border-radius:50%;background:radial-gradient(at 34% 24%,#63899a,#314b62 65%,#162f40);box-shadow:0 0 0 3px #213744,inset 0 2px #fff0c3a6}
 #hud .ability-row .special{border-color:#d9b48c;background:radial-gradient(at 30% 15%,#af7959,#684b51 70%,#422e39)}
@@ -39,12 +39,8 @@
 .death-follow{display:flex;gap:6px;align-items:center;border-left:1px solid #7d938d;padding-left:9px}
 #hud .death-follow span{font:600 17px/1 var(--display);color:#d2ebf4}
 .death-follow button{background:#335362;border:1px solid #809a9a;border-radius:4px;color:#e2f1e4;width:26px;height:27px;font:700 22px/.8 var(--display)}.death-follow button:disabled{opacity:.32}
-@media(min-width:761px) and (max-width:1110px){#hud .ability-dock{width:310px;left:44%}#hud .ability-row .ability{width:55px;height:55px}#hud .map-dock{width:215px}}
-@media(max-width:760px){#hud .ability-dock{width:260px;left:35%}#hud .ability-row{gap:8px}#hud .ability-row .ability{width:46px;height:46px}#hud .map-dock{width:160px}#hud #recallButton{width:34px;height:25px;left:100%}#hud #recallButton svg{width:22px;height:21px}#hud .team-chip{width:25px;height:29px}#hud .team-roster{gap:2px}.kill-banner{top:101px}#hud .objective{max-width:120px}.death-follow{gap:4px}}
-@media(max-width:600px){#hud .map-dock{width:144px;bottom:104px}#hud .ability-dock{left:47%}#hud .top-tools{top:63px}#hud .objective{display:none}#hud #respawn{bottom:91px}.death-view .map-dock{visibility:hidden}}
+@media(min-width:761px) and (max-width:1110px){#hud .ability-dock{width:310px}#hud .ability-row .ability{width:55px;height:55px}#hud .map-dock{width:215px}}
+@media(max-width:760px){#hud .ability-dock{width:260px}#hud .ability-row{gap:8px}#hud .ability-row .ability{width:46px;height:46px}#hud .map-dock{width:160px}#hud #recallButton{width:34px;height:25px;left:100%}#hud #recallButton svg{width:22px;height:21px}#hud .team-chip{width:25px;height:29px}#hud .team-roster{gap:2px}.kill-banner{top:101px}#hud .objective{max-width:120px}.death-follow{gap:4px}}
+@media(max-width:600px){#hud .map-dock{width:144px;bottom:104px}#hud .top-tools{top:63px}#hud .objective{display:none}#hud #respawn{bottom:91px}.death-view .map-dock{visibility:hidden}}
 .clean-view #hud .team-roster{display:none}
-@media(min-width:851px){body.shopping #hud .ability-dock{left:calc((100vw - var(--supply-width,clamp(420px,40vw,840px)))/2 - 16px)}}
-@media(max-width:850px){body.shopping #hud .ability-dock{visibility:hidden}}
 .shopping #hud .announcement,.shopping #hud .kill-banner,.shopping #hud .kill-feed,.shopping #hud .objective{visibility:hidden}
-@media(min-width:1001px){.shopping #hud .top-hud{left:calc((100vw - var(--supply-width))/2)}}
-@media(max-width:1000px){.shopping #hud .top-hud{visibility:hidden}}

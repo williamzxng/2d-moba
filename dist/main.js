@@ -2,7 +2,7 @@ import {KillBanner,paintPortrait} from './kill-banner.js';
 import {drawMapGuide} from './map-guide.js';
 import {openSupply, refreshSupply, hideSupplyTip} from './field-supply.js';
 import {Game} from './engine.js';
-import {HEROES,MAP,TEAM,clamp} from './data.js';
+import {skillStats,HEROES,MAP,TEAM,clamp} from './data.js';
 import {drawHero,icon} from './art.js';
 import {MouseButtons} from './controls.js';
 import {abilityIcon} from './icons.js';
@@ -61,7 +61,7 @@ let storedMute=false;try{storedMute=localStorage.getItem('rift-muted')==='true';
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
 function fmtTime(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
 // Foot-relative extents include the duelist's blade, heavy shell and medic wings.
-const portraitHeight = [144, 111, 113, 151, 138, 145];
+const portraitHeight = [130, 111, 113, 135, 138, 145];
 const portraitRadius = [78, 63, 83, 70, 71, 97];
 function heroCanvas(canvas,index,scale,x,y){
   const ctx=canvas.getContext('2d');
@@ -133,7 +133,7 @@ function closeShop(){document.body.classList.remove('shopping');hideSupplyTip();
 function updateHud(){if(mode!=='playing')return;const e=game.spectate?game.follow:game.player;if(shopOpen){if(!game.player.alive||!game.player.atBase)closeShop();else refreshSupply(game);}$('clock').textContent=fmtTime(game.time);$('killCount').innerHTML=`<b class="score-blue">${game.teamKills[0]}</b><i>KO</i><b class="score-red">${game.teamKills[1]}</b>`;for(let team=0;team<2;team++){const prefix=team?'red':'blue',level=game.level(team);$(prefix+'Level').textContent=level;$(prefix+'Level').title=`${team?'Ember':'Aurora'} team level ${level}`;const start=(level-1)**2*90,end=level**2*90;$(prefix+'XP').style.width=((game.teamXP[team]-start)/(end-start)*100)+'%';}
   for(const h of game.entities.filter(e=>e.type==='hero')){const b=$('chip'+h.id);if(!b)continue;b.classList.toggle('dead',!h.alive);b.classList.toggle('focus',h===game.follow);b.setAttribute('aria-pressed',String(h===game.follow));b.querySelector('.dead-time').classList.toggle('hidden',h.alive);b.querySelector('.dead-time').textContent=Math.ceil(h.respawn);b.setAttribute('aria-label',`${HEROES[h.def].name}, ${h.alive?Math.round(h.hp)+' health':'respawning in '+Math.ceil(h.respawn)+' seconds'}`);}
   $('currency').textContent=Math.floor(e.solar);$('personalStat').innerHTML=`<small>K / D</small> ${e.kills} / ${e.deaths}`;$('healthFill').style.width=(100*clamp(e.hp/e.maxHp,0,1))+'%';$('healthFill').style.background=e.team===game.player.team?'linear-gradient(#7cdeff,#209ddd)':'linear-gradient(#ff91a0,#e3435b)';$('shieldFill').style.width=(100*clamp(e.shield/e.maxHp,0,.5))+'%';$('healthText').textContent=`${Math.ceil(e.hp)} / ${e.maxHp}${e.shield>0?' + '+Math.ceil(e.shield):''}`;$('healthTrack').setAttribute('aria-valuemax',String(e.maxHp));$('healthTrack').setAttribute('aria-valuenow',String(Math.ceil(e.hp)));$('healthTrack').setAttribute('aria-label',HEROES[e.def].name+' health');
-  for(let slot=0;slot<2;slot++){const ability=$('ability'+slot),cd=ability.querySelector('.cooldown'),skill=HEROES[e.def].skills[slot];cd.classList.toggle('running',e.cd[slot]>.05||!e.alive);cd.style.setProperty('--cooldown',clamp(e.cd[slot]/skill.cd*100,0,100)+'%');cd.textContent=e.alive?(e.cd[slot]>=1?Math.ceil(e.cd[slot]):e.cd[slot].toFixed(1)):'—';ability.setAttribute('aria-disabled',String(e.cd[slot]>.05||!e.alive));ability.title=skill.name+' · '+(e.cd[slot]>.05?e.cd[slot].toFixed(1)+'s':'Ready');}
+  for(let slot=0;slot<2;slot++){const ability=$('ability'+slot),cd=ability.querySelector('.cooldown'),skill=HEROES[e.def].skills[slot];cd.classList.toggle('running',e.cd[slot]>.05||!e.alive);cd.style.setProperty('--cooldown',clamp(e.cd[slot]/skillStats(e,slot).cooldown*100,0,100)+'%');cd.textContent=e.alive?(e.cd[slot]>=1?Math.ceil(e.cd[slot]):e.cd[slot].toFixed(1)):'—';ability.setAttribute('aria-disabled',String(e.cd[slot]>.05||!e.alive));ability.title=skill.name+' · '+(e.cd[slot]>.05?e.cd[slot].toFixed(1)+'s':'Ready');}
   const recall=$('recallButton').querySelector('.cooldown');recall.classList.toggle('running',e.recall>0);recall.textContent=(2.4-e.recall).toFixed(1);$('waveTimer').textContent=`WAVE IN ${String(Math.ceil(game.waveIn)).padStart(2,'0')}s`;
   killBanner.update(game);const an=game.announcement;$('announcement').style.opacity=game.time<an.until&&$('killBanner').hidden?1:0;$('announcement').style.top=game.spectate?'116px':'';$('announcement').querySelector('strong').textContent=an.text;$('announcement').querySelector('span').textContent=an.sub;
   $('killFeed').innerHTML=game.feed.filter(f=>f.until>game.time).slice(0,2).map(f=>`<div class="feed-item"><span style="color:${TEAM[f.team]||'#efc46d'}">${f.killer}</span><i>✦</i><span>${f.victim}</span></div>`).join('');
@@ -145,7 +145,7 @@ function updateHud(){if(mode!=='playing')return;const e=game.spectate?game.follo
    $('deathSubject').textContent=game.follow.alive?'Watching '+HEROES[game.follow.def].name:'Team is down';
    const single=game.livingTeammates().length<2;$('prevAlly').disabled=single;$('nextAlly').disabled=single;
   }
-  $('respawn').querySelector('strong').textContent=Math.max(1,Math.ceil(e.respawn));$('followName').textContent=HEROES[e.def].name;renderer.minimap($('minimap'),game);$('crosshair').style.opacity=!e.alive||paused||shopOpen||game.spectate?'0':'1';$('crosshair').classList.toggle('firing',e.attackAnim>.08);
+  $('respawn').querySelector('strong').textContent=Math.max(1,Math.ceil(e.respawn));$('followName').textContent=HEROES[e.def].name;$('crosshair').style.opacity=!e.alive||paused||shopOpen||game.spectate?'0':'1';$('crosshair').classList.toggle('firing',e.attackAnim>.08);
   if(game.winner!==null&&!resultsShown)showResults();
 }
 function scores(){return [0,1].map(team=>`<table class="score-table ${team?'red':'blue'}"><thead><tr><th>${team?'EMBER':'AURORA'} CREW</th><th>K / D</th><th>CRYSTALS</th><th>DAMAGE</th><th>STRUCTURES</th></tr></thead><tbody>${game.entities.filter(e=>e.type==='hero'&&e.team===team).map(e=>`<tr class="${e.player?'you':''}"><td>${HEROES[e.def].name}${e.player?'<small>YOU</small>':'<small>BOT</small>'}</td><td>${e.kills} / ${e.deaths}</td><td>${Math.floor(e.solar)}</td><td>${Math.floor(e.damageDealt).toLocaleString()}</td><td>${Math.floor(e.structureDamage).toLocaleString()}</td></tr>`).join('')}</tbody></table>`).join('');}
@@ -186,6 +186,6 @@ function input(){const mouseInput=buttons.consume();if(shopOpen||(!game.spectate
 // Preserve real-time travel through ordinary rendering hitches; simulation stays at 60 Hz.
 function frame(timestamp){const dt=last?Math.min(.2,(timestamp-last)/1000):1/60;last=timestamp;menuTime+=dt;if(mode==='menu'){drawPreview(menuTime);}else{
   if(!paused&&game.winner===null){accumulator+=dt;while(accumulator>=1/60){game.step(1/60,input());pressed.clear();mouse.firePressed=false;mouse.rightPressed=false;mouse.middlePressed=false;accumulator-=1/60;}}
-  directCamera();renderer.render(game,dt);uiClock+=dt;if(uiClock>.08){updateHud();uiClock=0;}for(const event of game.events.splice(0))sound.event(event,game.follow);
+  directCamera();renderer.render(game,dt);renderer.minimap($('minimap'),game);uiClock+=dt;if(uiClock>.08){updateHud();uiClock=0;}for(const event of game.events.splice(0))sound.event(event,game.follow);
  }requestAnimationFrame(frame);}
 buildRoster();selectHero(0);updateSound();requestAnimationFrame(frame);

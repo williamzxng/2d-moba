@@ -1,7 +1,7 @@
 import {drawShop,drawDroid} from './base-art.js';
 import {HEROES,TEAM,W,H,MAP,PLATFORMS,PADS,clamp} from './data.js';
 import {TeamPainter} from './team-art.js';
-import {followCamera} from './camera.js';
+import {followCamera,WORLD_ZOOM} from './camera.js';
 import {backdrop,terrain,landmarks,tower,drawBoss,zoneMarker} from './world-art.js';
 import {drawHero} from './art.js';
 import {gadget,aura,healthCache,kitEffect} from './kit-art.js';
@@ -54,7 +54,7 @@ function recallFlash(c,f,p,still) {
 
 export class Renderer {
  constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.width=0;this.height=0;this.scale=1;this.offsetX=0;this.offsetY=0;this.dpr=1;this.teamPainter=new TeamPainter();this.motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');}
- resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(w===this.width&&h===this.height&&dpr===this.dpr)return;this.width=w;this.height=h;this.dpr=dpr;this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.scale=Math.max(w/1524,h/852);}
+ resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(w===this.width&&h===this.height&&dpr===this.dpr)return;this.width=w;this.height=h;this.dpr=dpr;this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.scale=WORLD_ZOOM*Math.max(w/1524,h/852);}
  screenToWorld(x,y){return{x:(x-this.offsetX)/this.scale,y:(y-this.offsetY)/this.scale};}
  background(g){backdrop(this.c,this.width,this.height,g.camera);}
  render(g,dt,menu=false){this.resize();const c=this.c,w=this.width,h=this.height,s=this.scale,t=g.time,e=g.follow,vw=w/s,vh=h/s;
@@ -76,7 +76,7 @@ export class Renderer {
     if(a.recall>0)recallChannel(c,a,t,this.motionPreference?.matches);
     this.teamPainter.paint(c,a,t,g.player.team);aura(c,a,t);if(a.shield>0){c.save();c.translate(a.x,a.y-43);for(let k=0;k<3;k++){const ang=t*.8+k*TAU/3,xx=Math.cos(ang)*43,yy=Math.sin(ang)*51;poly(c,[[xx-10,yy-17],[xx+10,yy-17],[xx+15,yy],[xx,yy+20],[xx-15,yy]],'#c3f49a30',a.def===2?'#c3f49a':col,3);}c.restore();}
     if(a.stun>0)for(let k=0;k<3;k++)star(c,a.x-18+k*18,a.y-112+Math.sin(t*10+k)*3,5,4,'#ffed8c',t);
-    if(!(a.cloak>0&&a.team!==g.player.team))this.health(a,a.y-[174,138,176,173,165,179][a.def],g);
+    if(!(a.cloak>0&&a.team!==g.player.team))this.health(a,a.y-[150,138,176,157,165,176][a.def],g);
    }else if(a.type==='droid'){this.droid(a,t);this.health(a,a.y-(a.siege?88:66),g);}else if(a.type==='sentry'){this.sentry(a,t);this.health(a,a.y-76,g);}else if(a.type==='creep'){this.creep(a,t);this.health(a,a.y-60,g);}else if(a.type==='boss'){drawBoss(c,a,t);this.health(a,a.y-a.h-27,g);}else if(a.type==='decoy')this.teamPainter.paint(c,a,t,g.player.team);else gadget(c,a,t);
   }
   for(const p of g.pickups){const bob=Math.sin(t*5+p.x)*3;poly(c,[[p.x,p.y-8+bob],[p.x+6,p.y+bob],[p.x,p.y+8+bob],[p.x-6,p.y+bob]],'#ffe098',INK,2);}
@@ -118,11 +118,12 @@ export class Renderer {
  shop(x,team,t,canShop){drawShop(this.c,x,team,t,(...args)=>this.label(...args),canShop);}
  structure(e,g){tower(this.c,e,g);if(e.alive)this.health(e,e.y-e.h-22,g);}
  health(e,y,g){const c=this.c,hero=e.type==='hero',boss=e.type==='boss',structure=['turret','core'].includes(e.type),friendly=e.team===g.player.team;
-  const w=boss?194:hero?72:e.type==='core'?206:structure?158:e.type==='sentry'?52:e.siege?58:44,h=boss?15:hero?7:structure?10:5,ratio=clamp(e.hp/e.maxHp,0,1),segments=boss?20:hero?clamp(Math.ceil(e.maxHp/150),7,14):structure?20:6;
+  const heroLabel=clamp(10/this.scale,12,24);
+  const w=boss?194:hero?clamp(46/this.scale,72,110):e.type==='core'?206:structure?158:e.type==='sentry'?52:e.siege?58:44,h=boss?15:hero?7:structure?10:5,ratio=clamp(e.hp/e.maxHp,0,1),segments=boss?20:hero?clamp(Math.ceil(e.maxHp/150),7,14):structure?20:6;
   const fillColor=boss?'#efb340':hero?friendly?'#26b9f5':'#f14860':'#8ed64b',light=boss?'#ffe397':hero?friendly?'#a2eeff':'#ffb0bc':'#d7f798';
   rect(c,e.x-w/2-3,y-3,w+6,h+6,1,INK,boss?'#eed08e':hero?'#e7e4da':'#b7cbb2',hero||boss?1.5:1);
   const gap=2,unit=w/segments;for(let k=0;k<segments;k++){const fill=clamp(ratio*segments-k,0,1),trail=clamp((e.hpTrail??e.hp)/e.maxHp*segments-k,0,1),xx=e.x-w/2+k*unit;rect(c,xx,y,unit-gap,h,0,'#293641',null);if(trail>fill)rect(c,xx,y,(unit-gap)*trail,h,0,boss?'#976c3c':hero?'#a7a5ad':'#4a784b',null);if(fill>0){rect(c,xx,y,(unit-gap)*fill,h,0,fillColor,null);line(c,xx,y+1,xx+(unit-gap)*fill,y+1,light,1);}}
-  if(hero){this.label(HEROES[e.def].name,e.x,y-8,e===g.follow?'#fff0b8':friendly?'#b4e8f8':'#ffc0c3',11);poly(c,[[e.x-w/2-12,y-1],[e.x-w/2-6,y+3],[e.x-w/2-12,y+7]],fillColor,INK,1);if(e===g.follow)poly(c,[[e.x-4,y-29],[e.x+4,y-29],[e.x,y-24]],'#fff0b8',INK,1);}
+  if(hero){this.label(HEROES[e.def].name,e.x,y-8,e===g.follow?'#fff0b8':friendly?'#b4e8f8':'#ffc0c3',heroLabel);poly(c,[[e.x-w/2-12,y-1],[e.x-w/2-6,y+3],[e.x-w/2-12,y+7]],fillColor,INK,1);if(e===g.follow)poly(c,[[e.x-5,y-heroLabel-18],[e.x+5,y-heroLabel-18],[e.x,y-heroLabel-12]],'#fff0b8',INK,1);}
   if(boss)this.label('QUARRY KING',e.x,y-10,'#ffe1a0',13);
  }
  droid(e,t){drawDroid(this.c,e,t);}
@@ -209,7 +210,19 @@ export class Renderer {
   else if(f.type==='jump'||f.type==='arrival'){ell(c,f.x,f.y,f.r*(.4+p*.7),f.r*.18,null,f.type==='jump'?'#eee4c3':team,3*(1-p)+1);}
   c.restore();
  }
- minimap(canvas,g){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sx=w/W,sy=h/H;c.clearRect(0,0,w,h);const gradient=c.createLinearGradient(0,0,w,0);gradient.addColorStop(0,'#d59739');gradient.addColorStop(.49,'#ffdb72');gradient.addColorStop(.51,'#f7ce69');gradient.addColorStop(1,'#d89940');c.fillStyle=gradient;c.fillRect(0,0,w,h);for(const p of PLATFORMS){c.fillStyle=p.drop?'#a3703e':'#755137';c.fillRect(p.x*sx,p.y*sy,p.w*sx,3);}for(const x of PADS){c.fillStyle='#e8d49a';c.fillRect(x*sx-1,MAP.floor*sy-5,2,4);}for(const p of g.healthPacks)if(!p.cooldown){c.fillStyle='#285950';c.fillRect(p.x*sx-2,p.y*sy-1,4,2);c.fillRect(p.x*sx-1,p.y*sy-2,2,4);}
+ minimap(canvas,g){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sx=w/W,sy=h/H;
+  if(!this.mapTerrain||this.mapTerrain.width!==w||this.mapTerrain.height!==h){
+   const terrain=canvas.ownerDocument.createElement('canvas');
+   terrain.width=w;terrain.height=h;
+   const layer=terrain.getContext('2d'),gradient=layer.createLinearGradient(0,0,w,0);
+   gradient.addColorStop(0,'#d59739');gradient.addColorStop(.49,'#ffdb72');gradient.addColorStop(.51,'#f7ce69');gradient.addColorStop(1,'#d89940');
+   layer.fillStyle=gradient;layer.fillRect(0,0,w,h);
+   for(const p of PLATFORMS){layer.fillStyle=p.drop?'#a3703e':'#755137';layer.fillRect(p.x*sx,p.y*sy,p.w*sx,3);}
+   for(const x of PADS){layer.fillStyle='#e8d49a';layer.fillRect(x*sx-1,MAP.floor*sy-5,2,4);}
+   this.mapTerrain=terrain;
+  }
+  c.drawImage(this.mapTerrain,0,0);
+  for(const p of g.healthPacks)if(!p.cooldown){c.fillStyle='#285950';c.fillRect(p.x*sx-2,p.y*sy-1,4,2);c.fillRect(p.x*sx-1,p.y*sy-2,2,4);}
   const visible=g.entities.filter(a=>a.alive&&['droid','creep','turret','core','boss','hero'].includes(a.type)&&!(a.cloak>0&&a.team!==g.player.team));
   const priority={droid:0,creep:0,turret:1,core:1,boss:2,hero:3};
   visible.sort((a,b)=>(priority[a.type]+(a===g.follow))-(priority[b.type]+(b===g.follow)));

@@ -1,3 +1,6 @@
+import {SKILL_UPGRADES,upgradedSkill} from './upgrade-catalog.js';
+import {WEAPON_UPGRADES} from './weapon-upgrades.js';
+export {SKILL_UPGRADES} from './upgrade-catalog.js';
 export const HEROES = [
  {id:'rook',name:'ZIP',role:'COURIER',tag:'Three sticks. One stampede.',color:'#ff7258',dark:'#985021',hp:1320,speed:285,jump:690,jumps:2,damage:57,rate:.27,range:445,shotSpeed:1050,body:'rook',reference:'Sheriff Lonestar',primary:'Blaster',primaryIcon:'crosshair',desc:'A woodpecker courier with an express blaster. Scatter dynamite across a lane or send a stampede ahead of your droids.',skills:[{name:'Triple dynamite',icon:'bomb',cd:7,desc:'Throw three arcing dynamite sticks. Each explodes on contact with an enemy or terrain, or when its fuse expires.'},{name:'Bull rush',icon:'bull',cd:10,desc:'Deploy a charging ram robot that pushes enemies and blocks their shots.'}],stats:[4,3,3]},
  {id:'vex',name:'INKY',role:'DUELIST',tag:'Now you see me.',color:'#b994ef',dark:'#8e2d60',hp:1120,speed:325,jump:820,jumps:1,damage:96,rate:.32,range:115,shotSpeed:0,body:'vex',reference:'Leon Chameleon',primary:'Blade slash',primaryIcon:'blade',desc:'This squid fights with a cutlass and a very long reach. Reel in a rival, then leave a decoy behind.',skills:[{name:'Tentacle snatch',icon:'tongue',cd:7,desc:'Stretch a tentacle in your aim direction and pull the first enemy toward you.'},{name:'Vanish & decoy',icon:'eye',cd:12,desc:'Leave a decoy and cloak for 7 seconds. Attacking or casting breaks concealment.'}],stats:[4,4,2]},
@@ -61,16 +64,12 @@ export const PLATFORMS=[{id:'bedrock',x:0,y:MAP.floor,w:W,h:H-MAP.floor,kind:'fl
 ];
 export const PADS=[1720,5080,6600,8120,11480];
 export const SHOP_ROWS = ['SKILL I','SKILL II','PRIMARY','UTILITY'];
-const abilityItems = [
- ['Overcharge','+22% ability power','burst'], ['Quick cycle','12% shorter cooldown','clock'], ['Wide lens','+18% reach / shield strength','field'],
- ['Flux shield','Gain 90 shield on cast','shield'], ['Recovery loop','Restore 80 health on cast','heart'], ['Afterburn','Speed boost after casting','rocket']
-];
-export const ITEMS = [abilityItems,abilityItems,[
- ['Hot barrel','+18% primary damage','burst'], ['Hair trigger','+12% fire rate','bolt'], ['Long shot','+14% attack range','crosshair'],
- ['Heavy rounds','Larger shots / melee reach','bomb'], ['Life siphon','Heal for 10% primary damage','heart'], ['Frost tip','Primary attacks slow enemies','field']
-],[
+export const ITEMS = [...SKILL_UPGRADES[0],WEAPON_UPGRADES[0],[
  ['Vital plating','+160 maximum health','heart'], ['Fast feet','+8% movement speed','rocket'], ['Spring heels','+8% jump power','dash'],
  ['Repair kit','+10 health regeneration/sec','shield'], ['Solar magnet','+40% pickup radius','star'], ['Field battery','+0.7 crystals per second','bolt']
 ]];
+const shops=SKILL_UPGRADES.map((skills,def)=>[...skills,WEAPON_UPGRADES[def],ITEMS[3]]);
+export const getShopItems = def => shops[def];
+export const skillStats = (entity,slot) => upgradedSkill(entity.def,slot,entity.upgrades[slot],HEROES[entity.def].skills[slot].cd);
 export const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 export const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);

@@ -1,5 +1,6 @@
-import {HEROES, ITEMS} from './data.js';
-import {abilityIcon, itemIcon} from './icons.js';
+import {HEROES, getShopItems} from './data.js';
+import {abilityIcon} from './icons.js';
+import {upgradeIcon} from './upgrade-art.js';
 
 const el = id => document.getElementById(id);
 const categories = ['Skill I', 'Skill II', 'Weapon', 'Utility'];
@@ -40,7 +41,7 @@ function showTip(game, card) {
   inspected = card;
   const row = Number(card.dataset.row);
   const index = Number(card.dataset.index);
-  const [name, benefit] = ITEMS[row][index];
+  const [name, benefit] = getShopItems(game.player.def)[row][index];
   const {rank, full, price, shortfall} = itemState(game, row, index);
   const state = [row,index,rank,full,price,shortfall].join('/');
   if (tipState !== state) {
@@ -48,7 +49,7 @@ function showTip(game, card) {
       : full ? 'Row full · 3 upgrades already chosen'
       : shortfall ? 'Next tier · ◈ ' + price + ' · Need ' + shortfall + ' more'
       : 'Next tier · ◈ ' + price + ' · Click to buy';
-    el('supplyTip').innerHTML = '<div class="supply-tip-heading"><i>' + itemIcon(row,index) + '</i><div><span>' + categories[row] + ' · Tier ' + rank + ' / 2</span><strong>' + name + '</strong></div></div><p>' + benefit + ' per tier.</p><small>' + status + '</small>';
+    el('supplyTip').innerHTML = '<div class="supply-tip-heading"><i>' + upgradeIcon(game.player.def,row,index) + '</i><div><span>' + categories[row] + ' · Tier ' + rank + ' / 2</span><strong>' + name + '</strong></div></div><p>' + benefit + ' per tier.</p><small>' + status + '</small>';
     tipState = state;
   }
   card.setAttribute('aria-describedby', 'supplyTip');
@@ -62,7 +63,7 @@ function makeCard(game, buy, row, index, name) {
   card.className = 'supply-card';
   card.dataset.row = row;
   card.dataset.index = index;
-  card.innerHTML = '<span class="gear-art">' + itemIcon(row,index) + '</span><strong>' + name + '</strong><span class="gear-cost"></span><span class="supply-ranks" aria-hidden="true"><i></i><i></i></span>';
+  card.innerHTML = '<span class="gear-art">' + upgradeIcon(game.player.def,row,index) + '</span><strong>' + name + '</strong><span class="gear-cost"></span><span class="supply-ranks" aria-hidden="true"><i></i><i></i></span>';
   card.onpointerenter = card.onfocus = () => showTip(game,card);
   card.onpointerleave = () => {
     if (inspected === card && document.activeElement !== card) closeTip();
@@ -87,7 +88,7 @@ export function refreshSupply(game) {
   for (const card of el('supplyGrid').querySelectorAll('.supply-card')) {
     const row = Number(card.dataset.row), index = Number(card.dataset.index);
     const {rank,price,full,shortfall,available} = itemState(game,row,index);
-    const [name,benefit] = ITEMS[row][index];
+    const [name,benefit] = getShopItems(game.player.def)[row][index];
     card.dataset.rank = rank;
     card.dataset.state = rank === 2 ? 'maxed' : full ? 'full' : shortfall ? 'saving' : 'available';
     card.setAttribute('aria-disabled',String(!available));
@@ -107,7 +108,7 @@ export function openSupply(game, buy) {
   el('shopHero').textContent = hero.name + ' / Loadout';
   const grid = el('supplyGrid');
   grid.replaceChildren();
-  ITEMS.forEach((items,row) => {
+  getShopItems(game.player.def).forEach((items,row) => {
     const section = document.createElement('section');
     section.className = 'supply-row';
     section.style.setProperty('--row-color',colors[row]);

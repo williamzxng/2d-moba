@@ -44,6 +44,111 @@ function ease(value) {
   const t=clamp(value,0,1); return t*t*(3-2*t);
 }
 
+function ringedMoon(c,x,y) {
+  c.save();c.translate(x,y);c.rotate(-.28);
+  oval(c,0,0,118,24,null,'#eecfbb',5.4);
+  oval(c,0,0,109,21,null,'#f8e5c6',2);
+  oval(c,0,0,48,48,'#eed6b7');
+  paint(c,'M-40 -25 Q-21 -37 -2 -35 Q12 -33 25 -39 Q39 -29 44 -16 Q28 -19 11 -13 Q-13 -7 -45 -14Z','#e2bba7',null);
+  paint(c,'M-43 17 Q-17 28 4 21 Q29 13 45 18 Q37 36 19 43 Q0 39 -12 45 Q-33 37 -43 17Z','#d8ab9f',null);
+  c.beginPath();c.ellipse(0,0,118,24,0,0,Math.PI);
+  c.strokeStyle='#f5e0b9';c.lineWidth=6;c.stroke();
+  c.restore();
+}
+
+function relayDishes(c,x,y) {
+  c.save();c.translate(x,y);
+  for(const [dx,dy,size] of [[-147,8,.52],[125,13,.42],[0,0,1]]){
+    c.save();c.translate(dx,dy);c.scale(size,size);
+    paint(c,'M-43 8 L-32 -5 -25 -61 -13 -81 2 -76 7 -9 35 -2 42 8Z','#728f9b',null);
+    paint(c,'M-15 -66 L-47 -111 -43 -117 -3 -75 22 -107 28 -105 8 -58Z','#799a9e',null);
+    c.translate(-4,-89);c.rotate(-.34);
+    paint(c,'M-88 -34 Q-3 8 84 -34 Q63 12 11 25 Q-40 30 -74 -8Z','#79949e',null);
+    paint(c,'M-88 -34 Q-4 -6 84 -34 Q9 13 -63 -18Z','#c9d0bb',null);
+    paint(c,'M-60 -25 L-3 -71 57 -26 M-3 -71 V-15',null,'#8caaa8',3.1);
+    oval(c,-3,-70,5,5,'#e6bb8d');c.restore();
+  }
+  c.restore();
+}
+
+function orbitalDock(c,x,y){
+  c.save();c.translate(x,y);
+  // Civilian tilt-wing freighter moored to an asymmetric elevator gantry.
+  paint(c,'M-37 6 H110 L103 -7 68 -18 59 -85 50 -95 48 -155 37 -165 30 -154 28 -81 10 -65 2 -19 -24 -10Z','#79939e',null);
+  paint(c,'M37 -143 H43 V-107 H37Z M21 -63 L43 -75 47 -43 36 -48 19 -28Z','#a4b4ae',null);
+  paint(c,'M-98 -94 L-75 -96 -56 -106 -37 -107 -19 -134 -8 -139 -12 -108 49 -105 63 -99 88 -94 99 -86 71 -82 51 -84 14 -78 -5 -59 -16 -58 -9 -82 -64 -81 -89 -85Z','#829aa3',null);
+  paint(c,'M-82 -92 L-54 -101 -36 -101 -32 -97 40 -99 57 -95 39 -91 -38 -92 -62 -87Z','#c8c8b1',null);
+  paint(c,'M-60 -84 L-54 -78 -23 -76 -15 -82Z M16 -83 L36 -82 43 -87 22 -87Z','#677f90',null);
+  c.restore();
+}
+
+function skyworks(c,width,camera,y) {
+  const xAt=x=>width*.5+(x-camera.x)*.24;
+  const dishes=xAt(1050),dock=xAt(W-1000);
+  // The stations stand on the far shore, with a shelf of bedrock descending
+  // behind the waterline; the instruments stay grounded as the camera pans.
+  for(const x of [dishes,dock,xAt(W*.5)]){
+    if(x<-310||x>width+310)continue;
+    c.save();c.translate(x,y);
+    paint(c,'M-318 103 L-273 73 -236 66 -211 42 -171 37 -152 14 -92 8 -51 -2 -19 -3 32 2 81 -1 111 6 155 10 189 19 207 43 239 57 269 69 310 102 310 187 H-318Z','#8ea8a6',null);
+    paint(c,'M-276 76 L-231 67 -207 46 -165 43 -147 20 -92 15 -46 5 -22 4 -59 18 -128 27 -156 49 -198 56 -226 74Z','#b5beac',null);
+    paint(c,'M105 12 L148 18 177 28 182 41 212 60 185 55 163 37 129 28Z','#819b9d',null);
+    c.restore();
+  }
+  if(dishes>-260&&dishes<width+260)relayDishes(c,dishes,y);
+  if(dock>-230&&dock<width+230)orbitalDock(c,dock,y-3);
+  const station=xAt(W*.5);
+  if(station>-260&&station<width+260){
+    c.save();c.translate(station,y);
+    // An abandoned accelerator crests the far ridge, seen almost edge-on.
+    paint(c,'M-130 7 L-107 -9 -83 -28 -76 -65 -59 -83 -49 -83 -54 -29 -37 -20 48 -20 66 -41 63 -72 76 -79 94 -67 103 -24 129 3Z','#849a9f',null);
+    c.save();c.translate(5,-94);c.rotate(-.19);
+    oval(c,0,0,131,55,null,'#9caca7',13);
+    c.beginPath();c.ellipse(0,0,131,55,0,3.1,5.95);
+    c.lineWidth=5;c.strokeStyle='#d2d0b4';c.stroke();c.restore();
+    c.restore();
+  }
+}
+
+function cavernPlant(c,width,camera,y) {
+  const place=x=>width*.5+(x-camera.x)*.27;
+  const garden=place(W/2),mine=place(QUARRY.x),pump=place(W-QUARRY.x);
+  if(garden>-240&&garden<width+240){
+    c.save();c.translate(garden,y);
+    paint(c,'M-198 2 L-145 -4 -83 1 -35 -7 91 -5 143 0 209 -2 193 15 148 21 107 47 74 58 62 102 26 128 14 193 -22 222 -34 174 -49 149 -57 105 -86 85 -95 51 -151 31 -180 27Z','#8aa596',null);
+    for(const [x,size] of [[-130,.48],[128,.64],[0,1]]){
+      c.save();c.translate(x,0);c.scale(size,size);
+      // Remnant specimen vaults, glass bells with a suspended seed and gimbal.
+      paint(c,'M-54 -4 V-61 Q-54 -109 -27 -136 L-13 -145 H13 L29 -135 Q54 -104 54 -61 V-4Z','#97b6a5','#819e95',3);
+      paint(c,'M-46 -38 V-56 Q-47 -105 -22 -129 Q-36 -100 -35 -59 V-38Z','#b6cbad',null);
+      paint(c,'M-3 -112 L12 -85 7 -56 -8 -38 -17 -71Z','#78a497',null);
+      paint(c,'M-3 -105 L1 -89 -7 -59 -12 -72Z','#c7d2a4',null);
+      oval(c,0,-74,33,10,null,'#84a397',3);
+      paint(c,'M-58 -17 H58 L64 -8 82 -1 84 8 H-82 L-80 1 -64 -7Z M-16 -144 L-10 -153 H10 L17 -144Z','#768f89',null);
+      c.restore();
+    }
+    c.restore();
+  }
+  if(mine>-220&&mine<width+220){
+    c.save();c.translate(mine,y);
+    paint(c,'M-169 0 L-94 -9 -41 1 65 -13 152 -3 165 3 136 17 100 21 56 53 44 103 29 127 10 131 -8 176 -26 151 -33 110 -59 77 -63 48 -97 36 -145 28Z','#a49a85',null);
+    paint(c,'M-143 6 L-117 -23 -90 -33 -62 -91 -39 -99 -31 -130 -14 -140 8 -132 14 -116 37 -104 67 -48 112 -25 139 5Z','#a39989',null);
+    c.save();c.translate(-18,-93);c.rotate(-.28);
+    oval(c,0,0,39,69,'#afab96','#938f82',7);
+    oval(c,0,0,24,49,'#939387','#c3b397',5);
+    for(let n=0;n<3;n++){paint(c,'M-3 -43 H3 V-15 L-6 -6Z','#bcb095',null);c.rotate(Math.PI*2/3);}
+    c.restore();c.restore();
+  }
+  if(pump>-200&&pump<width+200){
+    c.save();c.translate(pump,y);
+    paint(c,'M-147 6 H138 L124 21 103 25 94 50 101 83 78 121 72 168 52 191 20 182 1 124 -6 97 -31 73 -56 58 -69 36 -123 28Z','#839f96',null);
+    paint(c,'M-126 8 L-126 -52 Q-126 -84 -100 -85 H-62 Q-39 -83 -39 -104 V-136 H-21 V-102 Q-21 -68 -57 -66 H-94 Q-107 -66 -107 -50 V8Z M16 8 V-99 Q16 -127 42 -127 H87 V-107 H48 Q36 -107 36 -92 V8Z','#829f9c',null);
+    paint(c,'M60 8 V-134 L74 -146 H109 L124 -133 V8Z','#89a5a0',null);
+    paint(c,'M63 -125 H120 V-113 H63Z M63 -43 H120 V-34 H63Z','#a9bbb0',null);
+    c.restore();
+  }
+}
+
 // Three distances of scenery move at different rates. The open ends of the
 // valley retain their sky, while the middle altitude enters a vaulted grotto.
 function hollowBackdrop(c,width,camera) {
@@ -52,9 +157,17 @@ function hollowBackdrop(c,width,camera) {
   const copper=ease(1-Math.abs(camera.x-QUARRY.x)/2000);
   const low=ease((camera.y-1120)/365);
   c.save(); c.globalAlpha=enclosure;
-  const air=c.createLinearGradient(0,0,0,760);
-  air.addColorStop(0,palette([65,94,102],[108,100,96],copper));
-  air.addColorStop(.52,palette([157,187,169],[199,178,145],copper));
+  // The roof belongs to an elevation. A wide view can see the sky above it.
+  const roof=clamp(380+(MAP.upper-camera.y)*.43,-105,640);
+  c.beginPath();c.moveTo(0,roof);
+  for(let x=0;x<=width+80;x+=70){
+    const ripple=Math.sin((x+camera.x*.21)*.012)*13+Math.sin((x+camera.x*.21)*.031)*6;
+    c.lineTo(x,roof+ripple);
+  }
+  c.lineTo(width+80,762);c.lineTo(0,762);c.closePath();c.clip();
+  const air=c.createLinearGradient(0,roof,0,760);
+  air.addColorStop(0,palette([70,108,113],[118,104,102],copper));
+  air.addColorStop(.52,palette([150,191,174],[204,174,140],copper));
   air.addColorStop(1,palette([115,152,145],[111,155,162],low));
   c.fillStyle=air;c.fillRect(0,0,width,760);
   const offset=(camera.y-880)*.09;
@@ -65,11 +178,13 @@ function hollowBackdrop(c,width,camera) {
     c.translate(0,y);
     paint(c,'M-3 320 V44 Q48 18 68 -47 L86 -78 91 -136 Q100 -166 122 -176 L151 -167 166 -144 179 -128 194 -56 219 -18 233 -21 253 -65 280 -75 302 -65 332 -21 342 5 385 14 410 5 434 -48 456 -59 478 -35 508 22 557 37 595 24 V320Z',palette([129,158,149],[164,152,131],copper),null);
     paint(c,'M81 -71 L99 -150 121 -167 145 -161 127 -147 113 -121 110 -94 98 -80Z M253 -58 L274 -72 289 -66 282 -60 268 -56 258 -42Z',palette([158,177,153],[186,168,138],copper),null);
+    paint(c,'M147 -153 L165 -138 175 -103 166 -60 174 -27 162 21 168 64 151 108 149 164 134 197 136 149 145 96 141 68 153 22 147 -19 152 -67 147 -90 153 -113Z M307 -52 L329 -15 310 29 316 71 301 121 293 100 301 59 295 32Z',palette([117,149,143],[150,139,125],copper),null);
     c.restore();
   });
+  cavernPlant(c,width,camera,Math.max(roof+205,527-offset));
 
   bands(width,camera.x*.23,760,(i,x)=>{
-    c.save();c.translate(x,-offset*1.7+(i%2)*26);
+    c.save();c.translate(x,roof-70-offset*.35+(i%2)*20);
     const canopy=palette([75,109,109],[109,106,96],copper);
     paint(c,'M-3 -200 H763 V56 Q715 66 691 107 L663 124 648 161 641 122 622 107 607 116 585 105 559 125 537 117 Q505 99 471 119 L450 135 432 131 420 145 398 129 375 125 348 153 338 178 328 156 307 175 290 168 270 192 260 164 242 135 214 144 203 131 174 148 161 134 146 144 125 122 109 129 94 101 70 99 54 80 34 84 17 69 -3 73Z',canopy,null);
     paint(c,'M47 76 Q81 36 105 35 Q141 31 160 5 Q172 -19 186 -34 Q177 0 166 20 Q155 41 118 47 Q85 52 70 87Z M626 110 Q665 72 667 43 Q672 3 696 -22 L682 40 Q681 80 650 119Z',palette([101,132,123],[136,124,107],copper),null);
@@ -87,16 +202,18 @@ function hollowBackdrop(c,width,camera) {
 
 function paintDistantLandscape(c,w,h,camera) {
   const depth=clamp((camera.y-MAP.upper)/(MAP.floor-MAP.upper),0,1);
+  const dusk=ease((camera.x-W*.58)/(W*.36));
   const sky=c.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,palette([46,131,172],[107,168,181],depth));
-  sky.addColorStop(.67,palette([148,212,217],[197,213,194],depth));
-  sky.addColorStop(1,'#eddfbd');
+  sky.addColorStop(0,palette([64+13*depth,126+27*depth,165+11*depth],[116,138,174],dusk));
+  sky.addColorStop(.53,palette([147+19*depth,213-5*depth,214-12*depth],[220,191,170],dusk));
+  sky.addColorStop(.79,'#e7cfad');
+  sky.addColorStop(1,'#f0d1ac');
   c.fillStyle=sky; c.fillRect(0,0,w,h);
   c.save();
   const scale=h/760; c.scale(scale,scale);
   const width=w/scale;
   const horizon=494-depth*170;
-  oval(c,width*.74-camera.x*.009,109-depth*90,38,38,'#ffe6b3');
+  ringedMoon(c,width*.8-camera.x*.022,105-depth*27);
   bands(width,camera.x*.06,630,(i,x)=>{
     c.save(); c.translate(x,145+Math.sin(i*1.7)*55-depth*100);
     paint(c,'M0 0 Q29 -8 58 -7 Q90 -23 118 -16 L145 -20 166 -16 Q191 -16 209 -8 L192 -6 127 -7 83 -2Z','#def0e8',null);
@@ -108,6 +225,7 @@ function paintDistantLandscape(c,w,h,camera) {
     paint(c,peak,'#8faeb0',null); paint(c,litPeak,'#bfccc0',null);
     c.restore();
   });
+  skyworks(c,width,camera,horizon+31);
   const shore=horizon+112;
   c.fillStyle='#88bcb9'; c.fillRect(0,shore,width,760-shore);
   bands(width,camera.x*.19,389,(i,x)=>{
@@ -140,7 +258,7 @@ function createPlate(canvas, width, height) {
 }
 
 export function backdrop(c, width, height, camera) {
-  const plateHeight = 145;
+  const plateHeight = 246;
   const plateWidth = Math.max(1, Math.ceil(width * plateHeight / height));
   let cached = landscapePlates.get(c);
   if (!cached || cached.width !== plateWidth) {
@@ -156,7 +274,7 @@ export function backdrop(c, width, height, camera) {
   // Hysteresis keeps a quiet camera from repeatedly dirtying the plate.
   if (Math.abs(camera.x-cached.x) >= 4 || Math.abs(camera.y-cached.y) >= 3) {
     paintDistantLandscape(cached.brush, plateWidth, plateHeight, camera);
-    cached.brush.fillStyle = 'rgba(211,225,215,.14)';
+    cached.brush.fillStyle = 'rgba(211,225,215,.08)';
     cached.brush.fillRect(0,0,plateWidth,plateHeight);
     cached.x = camera.x;
     cached.y = camera.y;
@@ -387,7 +505,47 @@ function hangingRoots(c,x,y,side) {
   c.restore();
 }
 
+function harborEdge(c,team){
+  const blue=team===0;
+  c.save();c.translate(blue?0:W,MAP.floor);c.scale(blue?1:-1,1);
+  const paintwork=blue?'#70919b':'#aa8b7e';
+  // The bedrock ends in a retaining wall. The exterior berth steps away below
+  // the playable deck, with a broad water channel separating it from the arena.
+  paint(c,'M6 -12 L0 402 H-89 L-106 335 -88 254 -106 218 -90 139 -105 106 -76 64 -63 29 -42 17Z','#6e777a',null);
+  paint(c,'M0 -9 L-34 22 -40 87 -60 116 -50 178 -64 214 -49 266 -65 326 -48 400 H3Z','#8e8881',null);
+  paint(c,'M-12 40 L-29 55 -34 99 -49 119 -36 118 -24 104Z M-32 243 L-43 271 -35 289 -46 340 -32 325 -23 279Z','#a7a69a',null);
+  paint(c,'M-2520 154 H-261 L-231 177 -257 213 -395 223 -475 243 H-2520Z','#7c9598',null);
+  paint(c,'M-2520 151 H-279 L-251 160 -281 172 H-2520Z','#a8b5a7',null);
+  for(const x of [-1640,-1070,-515]){
+    c.save();c.translate(x,0);
+    paint(c,'M-51 199 H62 L42 240 34 263 31 442 H-18 L-20 270 -41 246Z','#708992',null);
+    paint(c,'M-22 242 L11 255 8 421 H-5 L-7 271Z','#9caaa3',null);
+    c.restore();
+  }
+  c.save();c.translate(-675,154);
+  // A moored survey ship seen in profile. Its cockpit and cargo sling sit
+  // below combat at spawn, while the docking arm frames the boundary.
+  paint(c,'M-339 -20 L-319 -42 -276 -58 -244 -66 -237 -99 -252 -134 -233 -136 -165 -96 -65 -98 -16 -146 21 -161 93 -159 135 -131 162 -105 229 -90 293 -65 334 -43 357 -25 354 -14 300 -6 160 -2 -89 -3 -173 -5 -207 -15 -294 -13Z',paintwork,'#607a83',4);
+  paint(c,'M-11 -136 L19 -151 87 -151 115 -132 32 -131 9 -122 -31 -122Z','#c0c9b4',null);
+  paint(c,'M47 -125 H112 L143 -105 76 -106 68 -114 43 -114Z','#4e737f',null);
+  paint(c,'M-285 -50 L-224 -61 -176 -83 -64 -83 -94 -68 -194 -51 -259 -46Z M179 -88 L233 -76 312 -46 218 -66Z','#aab6ac',null);
+  paint(c,'M-227 -40 L-201 -56 -120 -63 -80 -77 -11 -75 -61 -48 -122 -43 -147 -29 -223 -26Z','#8b9d9b','#637d85',3);
+  paint(c,'M-204 -24 L-135 -28 -144 -20 -200 -17Z M-303 -33 L-266 -39 -269 -28 -305 -21Z','#627b83',null);
+  paint(c,'M-93 -15 H185 L167 -5 139 3 29 7 -41 4Z','#64767b',null);
+  paint(c,'M-92 -4 L-72 -7 -81 14 -98 17 -109 14Z M161 -3 L173 -2 186 14 162 14 152 10Z','#607780',null);
+  c.restore();
+  c.save();c.translate(-1080,151);
+  paint(c,'M-68 0 L-60 -21 -28 -38 -22 -199 -41 -222 -30 -257 -7 -274 9 -267 29 -245 25 -205 11 -190 24 -38 66 -10 70 0Z','#738a92',null);
+  paint(c,'M-17 -238 L-20 -259 9 -278 277 -321 302 -311 297 -292 15 -224Z','#82969a','#73878b',3);
+  paint(c,'M11 -261 L47 -269 32 -251Z M65 -270 L106 -278 86 -262Z M121 -279 L164 -287 142 -270Z M180 -289 L229 -297 198 -280Z','#bec3ad',null);
+  paint(c,'M279 -301 V-196 M288 -301 V-196',null,'#819596',3);
+  paint(c,'M269 -199 H299 L302 -186 292 -176 288 -160 276 -156 269 -164 277 -166 280 -177 268 -185Z',paintwork,null);
+  c.restore();c.restore();
+}
+
 export function landmarks(c,g,left,right) {
+  if(left<20) harborEdge(c,0);
+  if(right>W-20) harborEdge(c,1);
   if(QUARRY.x>left-480 && QUARRY.x<right+480){
     shelfFootings(c,QUARRY.x,QUARRY.y,900,1);quarryWorks(c);
   }

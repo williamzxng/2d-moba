@@ -74,19 +74,27 @@ function footInReach(hipX,hipY,stepX,footY,reach) {
   const dy=footY-hipY,spread=Math.sqrt(Math.max(0,reach*reach-dy*dy));
   return Math.max(hipX-spread,Math.min(hipX+spread,stepX));
 }
-function courierLegs(c,m,g,torso) {
+// Solve vertical placement in stage space so a leaning body cannot tip a
+// planted shoe through the floor. Swing feet blend back into the body frame.
+function floorContact(root,x,y,weight) {
+  return y+weight*((y-root[1]*x-root[5])/root[3]-y);
+}
+function courierLegs(c,m,g,torso,root) {
   for(const side of [-1,1]) {
     const phase=g.phase+(side<0?Math.PI:0), dir=m.backwards?-1:1;
     const [hipX,hipY]=socket(torso,-15+side*5,-42);
-    const footY=-4-Math.max(0,Math.cos(phase))*21*g.run-(m.air?(side<0?18:10):0);
-    const stepX=-10+side*11+Math.sin(phase)*26*g.run*dir+(m.air?side*9:0);
-    const footX=footInReach(hipX,hipY,stepX,footY,54.5);
-    const [kneeX,kneeY]=flexJoint(hipX,hipY,footX,footY,26,29,-1);
-    const hockX=kneeX+(footX-kneeX)*.64-4,hockY=kneeY+(footY-kneeY)*.64;
+    const swing=Math.max(0,Math.cos(phase))*g.run;
+    const support=m.air?0:Math.max(0,1-swing*4);
+    const stepY=-3.25-swing*14-(m.air?(side<0?13:7):0);
+    const stepX=-11+side*9+Math.sin(phase)*21*g.run*dir+(m.air?side*7:0);
+    const footX=footInReach(hipX,hipY,stepX,stepY,37.5);
+    const footY=floorContact(root,footX,stepY,support);
+    const [kneeX,kneeY]=flexJoint(hipX,hipY,footX,footY,18,20,-1);
+    const hockX=kneeX+(footX-kneeX)*.65-2.5,hockY=kneeY+(footY-kneeY)*.65;
     muscle(c,hipX,hipY,kneeX,kneeY,7.4,4.3,side<0?'#824854':'#c55d4e',-2);
     muscle(c,kneeX,kneeY,hockX,hockY,4.8,3.3,side<0?'#5c5158':'#627381',1);
     muscle(c,hockX,hockY,footX,footY,3.3,2.4,'#d59763');
-    c.save();c.translate(footX,footY);c.rotate(-Math.cos(phase)*.20*g.run);c.scale(.87,1);
+    c.save();c.translate(footX,footY);c.rotate(-swing*.17-support*Math.atan2(root[1],root[3]));c.scale(.83,1);
     shape(c,'M-6 -9 Q-3 -13 1 -10 L5 -5 Q15 -6 22 -1 Q15 1 7 0 L1 2 -6 1 -11 -2 -6 -3Z',side<0?'#4b5563':'#526f78');
     shape(c,'M11 -3 Q16 -3 21 -1 M-6 -2 L-9 -1',null,'#d9b78a',1.5);c.restore();
   }
@@ -135,24 +143,26 @@ function chassisLegs(c,m,g,torso) {
     shape(c,'M3 1 Q5 -5 8 -5 L12 1Z M11 1 Q13 -5 16 -4 L20 1Z',near?'#d5ca93':'#849485',INK,1.25);c.restore();
   }
 }
-function hareLegs(c,m,g,torso) {
+function hareLegs(c,m,g,torso,root) {
   for(const side of [-1,1]) {
     const u=(g.step+(side<0?.09:0))%1;
     const air=(u>.45?Math.sin((u-.45)/.55*Math.PI):0)*g.run;
-    const travel=u<.45 ? 22-49*u/.45 : -27+49*(u-.45)/.55;
+    const travel=u<.45 ? 17-38*u/.45 : -21+38*(u-.45)/.55;
     const sideX=side*9, dir=m.backwards?-1:1;
     const [hipX,hipY]=socket(torso,-27+sideX*.5,-44);
     const stepX=sideX-19+dir*travel*g.run-(m.air?9:0);
-    const ankleY=-7-air*28-(m.air?(side<0?20:13):0);
-    const ankleX=footInReach(hipX,hipY,stepX,ankleY,62.5);
-    const [kneeX,kneeY]=flexJoint(hipX,hipY,ankleX,ankleY,31,32,-1);
-    muscle(c,hipX,hipY,kneeX,kneeY,side<0?13:16,9,side<0?'#387f83':'#68c8b4',-9);
+    const support=m.air?0:Math.max(0,1-air*4);
+    const stepY=-6.3-air*23-(m.air?(side<0?14:10):0);
+    const ankleX=footInReach(hipX,hipY,stepX,stepY,43.5);
+    const ankleY=floorContact(root,ankleX,stepY,support);
+    const [kneeX,kneeY]=flexJoint(hipX,hipY,ankleX,ankleY,21,23,-1);
+    muscle(c,hipX,hipY,kneeX,kneeY,side<0?11:14,8,side<0?'#387f83':'#68c8b4',-6);
     if(side>0){
       c.save();c.translate(hipX,hipY);c.rotate(Math.atan2(kneeY-hipY,kneeX-hipX));
-      shape(c,'M0 -9 Q12 -12 23 -7 L26 -5 Q15 -8 3 -5Z','#b1e3c8',null);c.restore();
+      shape(c,'M0 -8 Q9 -11 16 -7 L19 -5 Q11 -8 3 -5Z','#b1e3c8',null);c.restore();
     }
     muscle(c,kneeX,kneeY,ankleX,ankleY,7,4,side<0?'#435b6a':'#466879',3);
-    c.save();c.translate(ankleX,ankleY);c.rotate(air*.22-g.run*.06);c.scale(.80,1);
+    c.save();c.translate(ankleX,ankleY);c.rotate(air*.19-support*Math.atan2(root[1],root[3]));c.scale(.73,1);
     shape(c,'M-7 -9 Q-3 -14 3 -11 L6 -5 4 -2 -6 -3Z',side<0?'#558787':'#7fb8ad',INK,1.6);
     shape(c,'M-5 -9 L3 -10 9 -3 28 -2 40 2 41 4 32 5 1 5 -7 2Z',side<0?'#61a99f':'#a3d9c5');
     shape(c,'M5 1 L30 1 36 3 8 3Z','#edf2d4',null);c.restore();
@@ -172,7 +182,8 @@ function zip(c,m,g,w) {
   shape(c,'M-15 -11 L1 -18 12 -14 15 6 7 14 -11 17 -16 11Z','#395c69');
   shape(c,'M-16 -10 L3 -17 12 -13 10 -2 -10 2Z','#839c94');
   shape(c,'M-7 -6 L1 -8 2 -2 -6 0Z','#f9be6f',null);c.restore();
-  c.save();c.translate(12,-99);c.rotate(-.08-g.attack*.12-g.a*.15);
+  const lookUp=Math.max(0,Math.min(1,(-w.angle-.22)/1.04));
+  c.save();c.translate(12-lookUp*8,-99-lookUp*2);c.rotate(-.08-g.attack*.12-g.a*.15-lookUp*.10);
   shape(c,'M-18 0 Q-26 -1 -33 -10 L-24 -11 Q-35 -13 -43 -21 Q-34 -19 -24 -22 Q-31 -26 -36 -35 Q-24 -35 -12 -30 L-20 -44 Q-8 -42 2 -36 Q18 -38 25 -24 Q32 -12 22 -3 Q7 8 -8 5Z','#ec6254');
   shape(c,'M-20 -18 L-8 -17 -13 -25 Q6 -29 23 -22 L22 -9 5 1 -11 1Z','#f5dcb6',null);
   eyes(c,8,-18,m,0);
@@ -240,7 +251,7 @@ function chomp(c,m,g) {
   shape(c,'M-16 -8 L1 -7 M-13 -2 L3 -1',null,'#293b49',2.7);c.restore();
   if(g.b||m.explode)chrome(c,-4,-58,5,'#ffe39a');
 }
-function skip(c,m,g) {
+function skip(c,m,g,w) {
   // Long spine and ears trail a small forward head. The folded haunches supply the mass.
   c.save();c.translate(g.a*5,0);c.rotate(-.045-g.a*.055);
   // The far elbow folds under the chest. The wrist follows the lower hem,
@@ -257,7 +268,8 @@ function skip(c,m,g) {
   shape(c,'M-9 -55 Q6 -61 20 -76 L31 -79 24 -65 9 -52 -8 -46 -18 -47Z','#395968');
   shape(c,'M0 -73 L10 -80 19 -79 8 -69Z','#d6eece',null);
   c.restore();
-  c.save();c.translate(24+g.a*7,-88);c.rotate(-g.a*.19+g.b*.16);
+  const lookUp=Math.max(0,Math.min(1,(-w.angle-.18)/1.12));
+  c.save();c.translate(24+g.a*7-lookUp*9,-88-lookUp*3);c.rotate(-g.a*.19+g.b*.16-lookUp*.13);
   c.save();c.translate(-11,-12);c.rotate(-.20-g.run*.18+Math.cos(g.phase)*g.run*.12);
   shape(c,'M3 4 Q-13 -2 -36 -17 Q-53 -29 -50 -38 Q-43 -40 -30 -32 Q-9 -20 4 -4Z','#399894');
   shape(c,'M-3 -3 Q-27 -18 -44 -31 Q-33 -28 -13 -17Z','#cb9d96',null);c.restore();
@@ -318,9 +330,8 @@ function wick(c,m,g) {
   c.restore();
 }
 function medWing(c,side,m,g) {
-  const beat=Math.sin(m.time*(m.air?8:4)+g.phase*.38);
   c.save();c.translate(-4,-73);c.scale(side,1);
-  c.rotate(-beat*(m.air?.21:.075)-g.a*.30+g.b*.32+(side>0?-.10:.03)+g.attack*(side<0?-.10:.12));
+  c.rotate(-g.beat*(m.air?.21:.075)-g.a*.30+g.b*.32+(side>0?-.10:.03)+g.attack*(side<0?-.10:.12));
   // Arched spars divide large, readable membrane cells. The tips narrow below the elbow.
   shape(c,'M-2 4 Q8 -19 25 -40 Q41 -60 57 -57 L64 -54 Q75 -48 78 -34 L91 -5 Q81 -14 70 -11 Q63 -9 65 -1 Q54 -11 45 -7 Q39 -3 41 9 Q30 1 23 9 L14 21 0 16Z',side<0?'#916577':'#c78786');
   shape(c,'M5 4 Q23 -26 42 -41 Q31 -18 25 -8 L16 6Z',side<0?'#b37e87':'#e0a098',null);
@@ -329,9 +340,9 @@ function medWing(c,side,m,g) {
   shape(c,'M0 9 Q17 -27 43 -49 L55 -55',null,'#ebbaa6',2.3);c.restore();
 }
 function piper(c,m,g) {
+  c.save();c.transform(...g.harness);
   medWing(c,1,m,g);medWing(c,-1,m,g);
   // A slim hanging keel with a split tail replaces the grounded infantry stance.
-  c.save();c.translate(0,g.b*5);c.rotate(.09*Math.sin(m.time*3)+g.run*.12-g.b*.21);
   // The short tail membrane spans the hips. Both feet fold in alongside it,
   // with just their curled toes visible below the jacket.
   shape(c,'M-12 -53 Q-14 -44 -18 -35 Q-10 -38 -4 -29 Q1 -36 7 -33 L11 -45 4 -53Z','#9e7081');
@@ -344,8 +355,8 @@ function piper(c,m,g) {
   shape(c,'M-15 -74 Q-18 -56 -9 -43 L0 -34 11 -45 17 -66 11 -81 -3 -84Z','#526973');
   shape(c,'M-14 -72 L0 -77 13 -71 8 -54 -2 -46 -10 -57Z','#e8b69b');
   shape(c,'M-15 -65 Q-8 -57 6 -57 L9 -53 Q-6 -52 -15 -61Z','#705b67',INK,1.5);
-  shape(c,'M-7 -64 L-3 -65 -3 -70 2 -70 2 -66 7 -66 7 -61 2 -61 1 -56 -3 -56 -3 -61 -7 -60Z','#f1f5df',null);c.restore();
-  c.save();c.translate(2,-85);c.rotate(-.035+g.b*.13);
+  shape(c,'M-7 -64 L-3 -65 -3 -70 2 -70 2 -66 7 -66 7 -61 2 -61 1 -56 -3 -56 -3 -61 -7 -60Z','#f1f5df',null);
+  c.translate(2,-79);c.rotate(-.035-g.beat*.023+g.b*.07);c.translate(0,-6);
   shape(c,'M-17 -3 Q-33 -14 -32 -39 Q-15 -36 -9 -21 Q-2 -24 7 -23 Q14 -38 28 -43 Q32 -26 20 -11 Q25 -5 19 2 Q13 10 4 11 Q-10 11 -17 -3Z','#d99d8d');
   shape(c,'M-27 -32 Q-22 -30 -15 -22 L-16 -15Z M15 -19 Q20 -31 25 -35 L21 -22Z','#986d80',null);
   eyes(c,-1,-11,m,5,'#e9f9d9');
@@ -439,20 +450,22 @@ function drawWeapon(c,m,g,id,weapon) {
   }
   if(m.firing && (id===0||id===2||id===3)){
     c.translate(...weapon.tip);
+    const down=Math.max(0,Math.min(1,(Math.sin(weapon.shotAngle)-.45)/.40));
+    c.scale(1-down*.55,1-down*.16);
     shape(c,'M0 -3 L8 -8 6 -3 20 -1 6 4 10 9 0 5Z',id===3?'#c3fff3':'#ffdd93',null);
   }
   c.restore();
 }
 export function drawToonHero(c,id,pose) {
-  const {m,g,torso,weapon}=pose;
-  if(id===0)courierLegs(c,m,g,torso);
+  const {m,g,torso,root,weapon}=pose;
+  if(id===0)courierLegs(c,m,g,torso,root);
   if(id===1)tentacles(c,m,g,torso);
   if(id===2)chassisLegs(c,m,g,torso);
-  if(id===3)hareLegs(c,m,g,torso);
+  if(id===3)hareLegs(c,m,g,torso,root);
   c.save();c.transform(...torso);
-  const rearWeapon=(id===0||id===3||id===4)&&!m.portrait&&weapon.angle<-.42;
-  if(rearWeapon)drawWeapon(c,m,g,id,weapon);
   drawBody[id](c,m,g,weapon);
-  if(!rearWeapon)drawWeapon(c,m,g,id,weapon);
+  // The trigger wrist is on the near side. Keep its depth stable as the
+  // runner's torso tips beneath the aim line.
+  drawWeapon(c,m,g,id,weapon);
   c.restore();
 }

@@ -54,6 +54,20 @@ export function leadingDroid(g,e,lane){
  return lead;
 }
 
+// Work in distance from the gate so the same formation works for either team.
+export function siegePosition(g,hero,gate,wave){
+ const dir=hero.team?-1:1,range=g.stats(hero).range;
+ const covered=g.hasEscort(hero.team,gate);
+ const waveGap=wave?(gate.x-wave.x)*dir:Infinity;
+ const firingGap=gate.r+hero.r+Math.min(range*.50,190);
+ // A siege droid can tank from farther back than a melee hero can strike.
+ const effectiveReach=hero.def===4?range-24:gate.r+range-24;
+ const gap=covered
+  ? Math.max(firingGap,Math.min(effectiveReach,waveGap+(range<160?26:90)))
+  : Math.max(TURRET_RANGE+95,Math.min(TURRET_RANGE+530,waveGap+78));
+ return {x:gate.x-dir*gap,covered};
+}
+
 export function rotationInput(g,e){
  if(!e.runner||e.human)return null;
  const core=g.entities.find(t=>t.type==='core'&&t.team!==e.team);
@@ -142,9 +156,17 @@ export function rotationInput(g,e){
   const enemyGate=g.entities.filter(t=>t.alive&&t.team!==e.team&&t.type==='turret'&&t.y===laneY).sort((a,b)=>(a.x-b.x)*dir)[0];
   let dest=wave?wave.x-dir*(e.def===1?30:95):(e.lane?MAP.topGates:MAP.outerGates)[e.team];
   if(target)dest=dir>0?Math.min(dest,target.x-80):Math.max(dest,target.x+80);
-  if(enemyGate&&!g.hasEscort(e.team,enemyGate)){
-   const safe=enemyGate.x-dir*(TURRET_RANGE+65);
-   dest=dir>0?Math.min(safe,dest):Math.max(safe,dest);
+  if(enemyGate&&Math.abs(enemyGate.x-e.x)<1700){
+   const siege=siegePosition(g,e,enemyGate,wave);
+   dest=target&&target!==enemyGate?dir*Math.min(dir*dest,dir*siege.x):siege.x;
+   if(!target||target===enemyGate){
+    const aimY=g.targetY(enemyGate,e.y-e.h*.5);
+    input.aim={x:enemyGate.x,y:aimY};
+    input.attack=e.def!==5&&siege.covered&&Math.abs(enemyGate.x-e.x)<(e.def===4?0:enemyGate.r)+g.stats(e).range-8&&
+     !terrainHit(e.x,e.y-e.h*.5,enemyGate.x,aimY);
+    input.skill0&&=e.def!==3||Math.abs(enemyGate.x-e.x)>enemyGate.r+365;
+   }
+   if(!siege.covered&&(e.x-siege.x)*dir>26&&e.def===4)input.attack=false;
   }
   // Hold a formation pocket instead of reversing on each moving droid.
   input.move=Math.abs(dest-e.x)<26?0:moveTo(e,dest);

@@ -1,7 +1,7 @@
 import {drawHero,icon} from './art.js';
 
 // Frame faces at the same apparent size despite the different body plans.
-const faceCenters=[[14,-97],[2,-58],[44,-52],[25,-90],[0,-89],[5,-83]];
+const faceCenters=[[21,-98],[2,-58],[44,-52],[26,-89],[0,-89],[5,-83]];
 export function paintPortrait(canvas,def){
  const c=canvas.getContext('2d'),[x,y]=faceCenters[def],scale=canvas.height/76;
  c.clearRect(0,0,canvas.width,canvas.height);

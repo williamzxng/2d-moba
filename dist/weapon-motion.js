@@ -7,18 +7,18 @@ function gait(m, kind) {
   let x=0, y=0, lean=0, squash=0;
   const breath=Math.sin(m.time*[3.1,2.1,1.65,2.7,4.2,2.8][kind]+kind);
   switch(kind) {
-    case 0: y=-Math.abs(Math.cos(phase))*5*run; lean=.12*run; break;
+    case 0: y=14-Math.abs(Math.cos(phase))*4*run; lean=.12*run; break;
     case 1: x=(Math.sin(phase-.7)*7)*run; y=4+(Math.cos(phase)*3-2)*run; lean=.07*Math.cos(phase)*run; break;
     case 2: y=(Math.abs(Math.sin(phase))*4-1)*run; lean=Math.sin(phase)*.055*run; break;
     case 3: {
       const flight=step<.45 ? 0 : Math.sin(Math.PI*(step-.45)/.55);
       const compression=step<.45 ? Math.sin(Math.PI*step/.45) : 0;
-      y=(compression*7-flight*23)*run; squash=(compression*.09-flight*.038)*run;
+      y=16+(compression*5-flight*20)*run; squash=(compression*.09-flight*.038)*run;
       lean=(compression*.15-flight*.12)*run;
       break;
     }
     case 4: y=-4-breath*(m.flying?3:1.5)-3*run; lean=.125*run; break;
-    case 5: y=-3-breath*(m.air?3:1.7)-3*run; lean=.09*run; break;
+    case 5: y=-3-3*run; lean=.09*run; break;
   }
   if (kind < 4) y+=breath*(1-run)*.8;
   if(m.backwards)lean-=run*[.19,.08,.03,.10,.22,.15][kind];
@@ -38,7 +38,20 @@ function gait(m, kind) {
     y+=brace*[4,4,6,7,-3,-6][kind];
     lean+=brace*[-.08,-.10,-.04,-.14,-.09,-.04][kind];
   }
-  return {phase,step,run,x,y,lean,squash,a,b,attack};
+  const g={phase,step,run,x,y,lean,squash,a,b,attack};
+  if(kind===5){
+    // A downstroke lifts the same shoulder cradle that carries the collar,
+    // head and harness. A slight delay gives the suspended body some weight.
+    const wingPhase=m.time*5.2+phase*.16;
+    g.beat=Math.sin(wingPhase);
+    const lift=Math.sin(wingPhase-.32);
+    g.y+=lift*(m.air?3.8:2.7);
+    const roll=.048*lift+run*.065-b*.14;
+    g.harness=affine(roll,1,1,-4,-73+b*2);
+    g.harness[4]+=4*g.harness[0]+73*g.harness[2];
+    g.harness[5]+=4*g.harness[1]+73*g.harness[3];
+  }
+  return g;
 }
 // Local joint, weapon grip and barrel length for each hero. These points are in
 // the same torso space as the field art, in units relative to the planted feet.
@@ -88,10 +101,9 @@ export function heroPose(e,time=0,portrait=false) {
   torso[4]+=40*torso[2];torso[5]+=40*torso[3];
   const body=compose(root,torso),mount=MOUNTS[e.def];
   let joint=mount.joint,gripX=mount.grip[0],gripY=mount.grip[1]+(air?(m.rising?-2:2):0);
-  // Piper's emitter rides the swinging rescue harness, through both sockets.
+  // Piper's emitter shares the wing-driven ribcage frame used by the art.
   if(e.def===5){
-    const harness=affine(.09*Math.sin(time*3)+g.run*.12-g.b*.21,1,1,0,g.b*5);
-    const socket=project(harness,...joint),swivel=project(harness,...mount.grip);
+    const socket=project(g.harness,...joint),swivel=project(g.harness,...mount.grip);
     joint=[socket.x,socket.y];gripX=swivel.x;gripY=swivel.y;
   }
   // Inside the character, use a short forward ray. It keeps the hand from

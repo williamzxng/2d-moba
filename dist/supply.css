@@ -120,8 +120,19 @@ h1,h2,h3,.show-title h1,.casting h2,.cast-notes h2,.cast-choice strong,.show-act
  #shop .supply-category h3{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#shop{animation:none}}
+/* Leave the match clock and action bar in their usual screen-space bands. */
+@media(min-width:851px) and (max-width:2450px) and (min-height:630px){
+ #shop{top:clamp(58px,7vh,86px);bottom:clamp(118px,15vh,172px)}
+ #shop .supply-header{padding-block:8px}#shop #supplyTitle{font-size:clamp(28px,2.3vw,42px)}
+ #shop footer{padding-block:5px}#supplyScroll{padding-block:7px}#supplyGrid{gap:6px}
+ .supply-shelf{grid-template-rows:16px minmax(0,1fr);gap:3px}
+ .supply-chosen{font-size:12px;padding-block:2px}
+ .category-emblem{width:clamp(45px,7vh,83px);height:clamp(45px,7vh,83px)}
+ .supply-card{gap:1px;padding-block:3px 6px}
+}
+@media(min-height:621px){
+ .supply-card strong{white-space:normal;text-wrap:balance;text-overflow:clip}
+}
 .shopping .map-dock,.shopping .top-tools{visibility:hidden}
 .ability-row .ability kbd{left:50%;right:auto;transform:translateX(-50%);width:max-content;white-space:nowrap}
 #shopButton kbd{display:inline-grid;place-items:center;height:auto;min-width:14px;margin-left:2px;padding:1px 3px}
-@media(min-width:851px){.shopping .ability-dock{left:calc((100vw - var(--supply-width))/2 - 16px)}}
-@media(max-width:1000px){.shopping .ability-dock{visibility:hidden}}

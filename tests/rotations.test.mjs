@@ -29,6 +29,21 @@ test('dynamite bursts at the first enemy, solid wall, floor or descending grate 
  }
 });
 
+test('a gate defender without a wave regroups, then takes a firing position outside the plating',()=>{
+ const g=new Game({hero:1}),p=g.player;
+ const gate=g.entities.find(t=>t.type==='turret'&&t.team===1&&t.x===MAP.outerGates[1]);
+ g.entities=g.entities.filter(e=>e===p||e.type==='core'||e.type==='turret');
+ p.y=gate.y;p.x=gate.x-990;p.lane=0;p.grounded=true;
+ assert.equal(g.botInput(p,1/60).move,-1);
+ p.x-=30;assert.equal(g.botInput(p,1/60).move,-1,'crossing detection range keeps the regroup order');
+ const cover=g.entity('droid',0,gate.x-140,gate.y,400);
+ Object.assign(cover,{lane:0,h:36});
+ assert.equal(g.botInput(p,1/60).move,1);
+ p.x=gate.x-176;const atk=g.botInput(p,1/60);
+ assert.equal(atk.move,0);assert.equal(atk.attack,true);assert.ok(gate.x-p.x>gate.r+p.r);
+ p.x=gate.x-10;assert.equal(g.botInput(p,1/60).move,-1);
+});
+
 test('both runners farm, contest the same boss, return to their droids and threaten a gate',()=>{
  const g=new Game({hero:0,spectate:true,seed:42});
  const farm=new Set(),contest=new Set(),escorts=new Set();

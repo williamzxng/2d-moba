@@ -87,7 +87,7 @@ export function gadget(c,e,t) {
   c.restore();
 }
 function shockWarning(c,e,t) {
-  const r=220*(e.explodeArea||1), progress=clamp(1-e.explodeCharge/1.5,0,1);
+  const r=220*(e.explodeArea||1), progress=clamp(1-e.explodeCharge/(e.explodeStats?.charge||1.5),0,1);
   c.setLineDash([15,10]); ring(c,0,0,r,r,'#cd4444d9',3); c.setLineDash([]);
   for (let i=0;i<6;i++) {
     c.save(); c.rotate(i*tau/6); c.translate(r,0);

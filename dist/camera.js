@@ -1,20 +1,19 @@
-import {W,H,clamp} from './data.js';
-// Bias the player toward their home side, leaving space ahead into the lane.
-// Vertical slack absorbs ordinary jumps; launcher trips still pan smoothly.
+import {H,clamp} from './data.js';
+
+export const WORLD_ZOOM = .5;
+
 export function followCamera(camera,hero,vw,vh,dt){
- const anchorY=hero.y-hero.h*.6;
- const look=vw*.13*(hero.team===1?-1:1),halfX=vw*.055,halfY=vh*.15;
- if(camera.subject!==hero.id||Math.abs(hero.x-camera.x)>vw*1.2||Math.abs(anchorY-camera.y)>vh){
-  camera.x=hero.x+look;camera.y=hero.y-vh*.21;camera.subject=hero.id;
- }
- const dx=hero.x-(camera.x-look),dy=anchorY-(camera.y+vh*.09);
- const targetX=camera.x+(Math.abs(dx)>halfX?dx-Math.sign(dx)*halfX:0);
- const targetY=camera.y+(Math.abs(dy)>halfY?dy-Math.sign(dy)*halfY:0);
- camera.x=clamp(camera.x+(targetX-camera.x)*(1-Math.exp(-dt*9)),vw/2,Math.max(vw/2,W-vw/2));
- // A launch is much faster than an ordinary jump. Catch up at the edge of
- // the safe area while retaining vertical slack during ground combat.
- const easedY=camera.y+(targetY-camera.y)*(1-Math.exp(-dt*7));
- const framedY=clamp(easedY,anchorY-vh*.36,anchorY+vh*.34);
- camera.y=clamp(framedY,vh/2,Math.max(vh/2,H-vh/2));
+ const jumpFrame=vh*WORLD_ZOOM;
+ const anchor=hero.y-hero.h*.6;
+ const cut=camera.subject!==hero.id||Math.abs(hero.x-camera.x)>vw*.5||Math.abs(anchor-camera.y)>jumpFrame;
+ camera.x=hero.x;
+ camera.subject=hero.id;
+ if(cut)camera.y=hero.y-jumpFrame*.21;
+ const delta=anchor-(camera.y+jumpFrame*.09);
+ const slack=jumpFrame*.15;
+ const travel=Math.sign(delta)*Math.max(0,Math.abs(delta)-slack);
+ const eased=camera.y+travel*(1-Math.exp(-dt*7));
+ const framed=clamp(eased,anchor-jumpFrame*.36,anchor+jumpFrame*.34);
+ camera.y=clamp(framed,jumpFrame/2,Math.max(jumpFrame/2,H-vh/2));
  return camera;
 }

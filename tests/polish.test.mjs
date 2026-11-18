@@ -19,12 +19,15 @@ test('a click between simulation frames survives release for one step',()=>{
 test('all six heroes fire and start both skills in the same simulation step',()=>{
  for(let hero=0;hero<6;hero++){const g=new Game({hero}),p=g.player;g.entities=[p];g.waveIn=999;g.creepIn=999;g.step(1/60,{attack:true,skill0:true,skill1:true,aim:{x:p.x+200,y:p.y-30}});assert.ok(p.attackCD>0);assert.ok(p.cd.every(n=>n>0));assert.equal(g.effects.filter(f=>f.type==='cast').length,2);}
 });
-test('camera leaves forward space, holds within its dead zone, eases and snaps after recall',()=>{
- const e={id:1,team:0,x:2500,y:800,h:65},c={x:2656,y:650,subject:1};followCamera(c,e,1200,700,.016);assert.equal(c.x,2656);assert.equal(c.y,650);
- e.x+=50;e.y-=60;followCamera(c,e,1200,700,.016);assert.equal(c.x,2656);assert.equal(c.y,650);
- e.x=2900;for(let i=0;i<100;i++)followCamera(c,e,1200,700,.016);const screenFraction=.5+(e.x-c.x)/1200;assert.ok(screenFraction<.44&&screenFraction>.3);
- e.x=MAP.shops[0];followCamera(c,e,1200,700,.016);assert.equal(c.x,e.x+156);
- e.x=0;c.subject=2;followCamera(c,e,1200,700,.016);assert.equal(c.x,600);
+test('camera centers horizontal motion through both bases and retains jump slack at half zoom',()=>{
+ const e={id:1,team:0,x:2500,y:800,h:65},c={x:2656,y:650,subject:1};
+ for(const x of [2500,2550,2900,MAP.shops[0],0,W]){
+  e.x=x;followCamera(c,e,2400,1400,.016);assert.equal(c.x,e.x);
+ }
+ e.y=735;const before=c.y;followCamera(c,e,2400,1400,.016);assert.equal(c.y,before);
+ e.y=430;followCamera(c,e,2400,1400,.016);assert.ok(c.y<before&&c.y>e.y);
+ e.id=2;e.team=1;e.x=MAP.shops[1];e.y=MAP.floor;followCamera(c,e,2400,1400,.016);
+ assert.equal(c.x,e.x);assert.equal(c.subject,2);
 });
 test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=1000 && MAP.floor-MAP.upper<=1030);});
 test('both reed wells lead into the market and both field branches reconnect to the valley',()=>{
