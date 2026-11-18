@@ -33,29 +33,31 @@ const westPlatforms=[
  {id:'west-service-ramp',x:2920,y:1215,w:390,h:18,kind:'float',drop:true},
  {id:'west-service-upper',x:3180,y:1105,w:440,h:18,kind:'float',drop:true},
  {id:'west-service-gallery',x:2750,y:1000,w:950,h:18,kind:'bridge',drop:true},
- {id:'west-lookout',x:2800,y:880,w:425,h:18,kind:'float',drop:true},
- {id:'west-lookout-turn',x:3080,y:765,w:330,h:18,kind:'float',drop:true},
+ {id:'west-lookout',x:2800,y:880,w:510,h:18,kind:'float',drop:true},
+ {id:'west-lookout-turn',x:3210,y:765,w:280,h:18,kind:'float',drop:true},
  {id:'west-lookout-top',x:3240,y:645,w:310,h:18,kind:'float',drop:true},
- {id:'west-grotto',x:5620,y:1280,w:640,h:70,kind:'garden',solid:true},
+ {id:'west-grotto-landing',x:5440,y:1280,w:285,h:18,kind:'bridge',drop:true},
+ {id:'west-grotto',x:5725,y:1280,w:380,h:27,kind:'garden',solid:true},
+ {id:'west-grotto-rim',x:6105,y:1280,w:155,h:18,kind:'bridge',drop:true},
  {id:'west-pump-step',x:5230,y:1430,w:370,h:18,kind:'float',drop:true},
- {id:'west-lower-step',x:5400,y:1350,w:310,h:18,kind:'float',drop:true},
- {id:'west-middle-step',x:5860,y:1160,w:320,h:18,kind:'float',drop:true},
- {id:'west-high-step',x:5600,y:1050,w:360,h:18,kind:'float',drop:true},
- {id:'west-relay-4',x:5400,y:845,w:285,h:18,kind:'float',drop:true},
- {id:'west-relay-5',x:5230,y:735,w:285,h:18,kind:'float',drop:true},
- {id:'west-relay-6',x:5350,y:630,w:285,h:18,kind:'float',drop:true},
+ {id:'west-lower-step',x:5320,y:1350,w:300,h:18,kind:'float',drop:true},
+ {id:'west-middle-step',x:5365,y:1160,w:240,h:18,kind:'float',drop:true},
+ {id:'west-high-step',x:5425,y:1050,w:195,h:18,kind:'float',drop:true},
+ {id:'west-relay-4',x:5155,y:845,w:255,h:18,kind:'float',drop:true},
+ {id:'west-relay-5',x:5000,y:735,w:280,h:18,kind:'float',drop:true},
+ {id:'west-relay-6',x:5140,y:630,w:270,h:18,kind:'float',drop:true},
  {id:'crown-step-west',x:6030,y:400,w:350,h:18,kind:'float',drop:true}
 ];
 export const PLATFORMS=[{id:'bedrock',x:0,y:MAP.floor,w:W,h:H-MAP.floor,kind:'floor',solid:true},...westPlatforms,...westPlatforms.map(p=>({...p,id:p.id.replace('west','east'),x:W-p.x-p.w})),
  {id:'quarry-pit',x:3700,y:1000,w:900,h:85,kind:'nest',solid:true},
  {id:'quarry-catwalk',x:4600,y:960,w:1065,h:18,kind:'bridge',drop:true},
- {id:'west-reed-camp',x:5665,y:960,w:470,h:65,kind:'garden',solid:true},
+ {id:'west-reed-camp',x:5665,y:960,w:470,h:30,kind:'garden',solid:true},
  {id:'reed-market',x:6135,y:960,w:930,h:18,kind:'bridge',drop:true},
- {id:'east-reed-camp',x:7065,y:960,w:470,h:65,kind:'garden',solid:true},
+ {id:'east-reed-camp',x:7065,y:960,w:470,h:30,kind:'garden',solid:true},
  {id:'waterworks-catwalk',x:7535,y:960,w:1065,h:18,kind:'bridge',drop:true},
  {id:'waterworks-basin',x:8600,y:1000,w:900,h:85,kind:'garden',solid:true},
  {id:'central-crossing',x:6200,y:530,w:800,h:18,kind:'bridge',drop:true},
- {id:'crown',x:6380,y:275,w:440,h:65,kind:'garden',solid:true}
+ {id:'crown',x:6380,y:275,w:440,h:20,kind:'garden',solid:true}
 ];
 export const PADS=[1720,5080,6600,8120,11480];
 export const SHOP_ROWS = ['SKILL I','SKILL II','PRIMARY','UTILITY'];

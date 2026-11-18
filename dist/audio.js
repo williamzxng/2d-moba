@@ -8,12 +8,18 @@ const air = (...args) => layer('noise', ...args);
 
 // Index order follows the six playable kits: Zip, Inky, Chomp, Skip, Wick, Piper.
 const weapons = [
-  [air(3800, 1100, .042, .62), reed(620, 116, .095, .46), sine(115, 58, .075, .35)],
-  [air(720, 4200, .115, .91), reed(1850, 740, .09, .14, .055)],
-  [sine(175, 36, .25, .95), air(530, 1750, .17, .86), buzz(146, 58, .13, .22)],
-  [sine(720, 140, .095, .55), air(2400, 780, .09, .49), sine(1150, 320, .045, .18, .045)],
-  [buzz(128, 124, .15, .16), sine(554, 546, .16, .47), reed(1108, 950, .07, .12)],
-  [sine(660, 740, .22, .31), sine(990, 1110, .22, .22), reed(1320, 1480, .12, .12, .04)]
+  // Courier sidearm: brass report, then the mechanism springs back.
+  [air(4300, 760, .054, .73), reed(710, 105, .089, .55), sine(162, 48, .095, .41), reed(1680, 1460, .047, .18, .091)],
+  // The blade slips free with a suction pop before the edge rings.
+  [sine(82, 375, .063, .50), air(680, 4500, .118, .98, .018), reed(2070, 870, .12, .23, .076)],
+  // Shell-mounted mortar: ignition, launch, and the breech clacking shut.
+  [sine(193, 33, .29, 1.06), air(630, 2040, .18, .90), buzz(155, 55, .16, .29), air(1750, 420, .08, .41, .16)],
+  // A pump valve spits two pitched drops after the pressure release.
+  [air(3130, 780, .085, .59), sine(770, 160, .095, .61), sine(1230, 390, .050, .29, .045), sine(840, 300, .039, .14, .086)],
+  // Closely spaced carriers beat against the laser's lower motor pitch.
+  [buzz(130, 126, .16, .19), sine(552, 548, .155, .35), sine(562, 558, .151, .29), reed(1108, 950, .065, .10)],
+  // The medical emitter answers its first pulse with a softer glass harmonic.
+  [sine(586, 660, .21, .38), sine(880, 990, .20, .24), reed(1318, 1480, .115, .15, .04), sine(1976, 1981, .115, .11, .079)]
 ];
 const skills = [
   // Fuse sputter, then a low mechanical stampede.
@@ -63,6 +69,10 @@ const utility = {
   collapse: [air(1600, 180, .7, 1.4), sine(105, 29, .65, 1)]
 };
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const crew = ['zip','inky','chomp','skip','wick','piper'];
+const mixLevel = .72;
+const scoreLevel = .31;
+const audioRoot = new URL('./assets/audio/', import.meta.url);
 
 function cueFor(event) {
   switch (event.type) {
@@ -81,9 +91,15 @@ export class AudioDirector {
   constructor() {
     this.ctx = null;
     this.muted = false;
-    this.nextBeat = 0;
-    this.beat = 0;
     this.recent = new Map();
+    this.clips = new Map();
+    this.lineVersion = 0;
+    this.lineUntil = 0;
+    this.linePriority = 0;
+    this.voiceTimers = new Map();
+    this.musicPlaying = false;
+    this.musicOffset = 0;
+    this.musicVersion = 0;
   }
 
   start() {
@@ -92,24 +108,122 @@ export class AudioDirector {
       if (!Context) return;
       this.ctx = new Context();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : .43;
+      this.master.gain.value = this.muted ? 0 : mixLevel;
       this.master.connect(this.ctx.destination);
       this.bus = this.ctx.createDynamicsCompressor();
       this.bus.threshold.value = -13;
       this.bus.ratio.value = 4;
       this.bus.connect(this.master);
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = scoreLevel;
+      this.musicGain.connect(this.bus);
       const rate = this.ctx.sampleRate;
       this.noiseBuffer = this.ctx.createBuffer(1, rate * 2, rate);
       const samples = this.noiseBuffer.getChannelData(0);
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-      this.nextBeat = this.ctx.currentTime;
     }
     this.ctx.resume().catch(() => {});
   }
 
   setMuted(value) {
     this.muted = value;
-    if (this.master) this.master.gain.setTargetAtTime(value ? 0 : .43, this.ctx.currentTime, .015);
+    if (this.master) this.master.gain.setTargetAtTime(value ? 0 : mixLevel, this.ctx.currentTime, .009);
+    if (value) this.stopLine();
+  }
+
+  clip(path) {
+    if (!this.clips.has(path)) {
+      const loading = fetch(new URL(path, audioRoot)).then(response => {
+        if (!response.ok) throw new Error('Audio file unavailable');
+        return response.arrayBuffer();
+      }).then(data => this.ctx.decodeAudioData(data)).catch(() => {
+        this.clips.delete(path);
+        return null;
+      });
+      this.clips.set(path, loading);
+    }
+    return this.clips.get(path);
+  }
+
+  previewHero(hero) {
+    this.start();
+    this.stopLine();
+    this.speak(hero, 'intro', 3);
+  }
+
+  beginMatch(hero) {
+    this.start();
+    this.endMatch();
+    this.recent.clear();
+    this.voiceTimers.clear();
+    this.musicOffset = 0;
+    this.speak(hero, 'intro', 3);
+    if (this.ctx && !this.muted && crew[hero]) {
+      for (const take of ['skill-a','skill-b','return']) this.clip('voices/'+crew[hero]+'-'+take+'.mp3');
+    }
+  }
+
+  endMatch() {
+    this.stopLine();
+    this.stopMusic();
+  }
+
+  stopLine() {
+    this.lineVersion++;
+    this.lineUntil = 0;
+    this.linePriority = 0;
+    if (this.lineSource) {
+      this.lineSource.stop();
+      this.lineSource = null;
+    }
+    if (this.musicGain) {
+      const now = this.ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(now);
+      this.musicGain.gain.setTargetAtTime(scoreLevel, now, .14);
+    }
+  }
+
+  async speak(hero, take, priority, volume=1, pan=0) {
+    if (!this.ctx || this.muted || !crew[hero]) return;
+    const now = this.ctx.currentTime;
+    if (now < this.lineUntil && priority <= this.linePriority) return;
+    this.stopLine();
+    const version = this.lineVersion;
+    this.linePriority = priority;
+    this.lineUntil = now + 1.5;
+    const clip = await this.clip('voices/'+crew[hero]+'-'+take+'.mp3');
+    if (!clip || version !== this.lineVersion || this.muted) return;
+    const time = this.ctx.currentTime;
+    const source = this.ctx.createBufferSource();
+    source.buffer = clip;
+    const gain = this.ctx.createGain();
+    gain.gain.value = volume;
+    const stereo = pan && this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+    source.connect(gain);
+    if (stereo) { stereo.pan.value = pan; gain.connect(stereo); stereo.connect(this.bus); }
+    else gain.connect(this.bus);
+    this.lineSource = source;
+    this.lineUntil = time + clip.duration + .18;
+    this.musicGain.gain.cancelScheduledValues(time);
+    this.musicGain.gain.setTargetAtTime(scoreLevel * .50, time, .03);
+    this.musicGain.gain.setTargetAtTime(scoreLevel, time + clip.duration, .27);
+    source.onended = () => {
+      source.disconnect(); gain.disconnect(); stereo?.disconnect();
+      if (this.lineSource === source) this.lineSource = null;
+    };
+    source.start();
+  }
+
+  combatLine(event, own, distance, dx, now) {
+    if (!crew[event.voice] || (event.type !== 'ability' && event.type !== 'respawn')) return;
+    if (!own && (event.type === 'respawn' || distance > 465)) return;
+    const priority = own ? 2 : 1;
+    if (now < this.lineUntil && priority <= this.linePriority) return;
+    const key = own ? 'follow' : 'field';
+    if (now < (this.voiceTimers.get(key) ?? 0)) return;
+    const take = event.type === 'respawn' ? 'return' : event.slot === 0 ? 'skill-a' : 'skill-b';
+    this.voiceTimers.set(key, now + (own ? 4.5 : 10));
+    this.speak(event.voice, take, priority, own ? 1 : .51 * (1 - distance / 750), own ? 0 : clamp(dx / 650, -.6, .6));
   }
 
   playLayer(sound, output, when, level, pitch = 1) {
@@ -156,6 +270,7 @@ export class AudioDirector {
     const distance = Math.hypot(dx, dy);
     if (!own && distance >= radius) return;
     const now = this.ctx.currentTime;
+    this.combatLine(event, own, distance, dx, now);
     // Separate the followed character's channels from the nearby crowd. Dense
     // minion waves can use one firing channel without stealing a hero's cast.
     const group = own ? 'follow' : 'field';
@@ -179,23 +294,36 @@ export class AudioDirector {
     for (const sound of cue) this.playLayer(sound, output, now, volume, pitch);
   }
 
+  async startMusic() {
+    this.musicPlaying = true;
+    const version = ++this.musicVersion;
+    const buffer = await this.clip('current-run.mp3');
+    if (!buffer || version !== this.musicVersion) return;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(this.musicGain);
+    source.onended = () => source.disconnect();
+    this.musicSource = source;
+    this.musicStartedAt = this.ctx.currentTime;
+    source.start(0, this.musicOffset % buffer.duration);
+  }
+
+  stopMusic() {
+    this.musicPlaying = false;
+    this.musicVersion++;
+    if (!this.musicSource) return;
+    this.musicOffset = (this.musicOffset + this.ctx.currentTime - this.musicStartedAt) % this.musicSource.buffer.duration;
+    this.musicSource.stop();
+    this.musicSource = null;
+  }
+
   update(active) {
+    if (this.inPlay && !active) this.stopLine();
+    this.inPlay = active;
     if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    if (!active || this.muted || this.ctx.state !== 'running') { this.nextBeat = now; return; }
-    if (this.nextBeat < now - .5) this.nextBeat = now;
-    const melody = [12,0,7,0,10,0,7,5,0,3,0,5,7,0,3,0,12,0,15,0,10,7,0,5,3,0,5,7,0,3,0,7];
-    while (this.nextBeat < now + .1) {
-      const n = this.beat++, chord = Math.floor(n / 32) % 4;
-      const root = [130.81,103.83,155.56,116.54][chord], step = n % 32;
-      const note = (freq, duration, wave, level, end = freq) =>
-        this.playLayer(layer(wave, freq, end, duration, level), this.bus, this.nextBeat, .22);
-      if (n % 2 === 0) note(root * (n % 8 === 6 ? 1.5 : 1), .19, 'triangle', .17);
-      if (n % 4 === 0) note(130, .12, 'sine', .32, 36);
-      if (n % 4 === 2) note(400, .065, 'triangle', .065, 95);
-      if (n % 2 === 1) note(3300, .025, 'square', .012, 1500);
-      if (melody[step]) note(root * 2 ** (melody[step] / 12), .24, 'sine', .07);
-      this.nextBeat += 60 / 108 / 2;
-    }
+    const shouldPlay = active && !this.muted && this.ctx.state === 'running';
+    if (shouldPlay && !this.musicPlaying) this.startMusic();
+    else if (!shouldPlay && this.musicPlaying) this.stopMusic();
   }
 }

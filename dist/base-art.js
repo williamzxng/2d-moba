@@ -30,7 +30,7 @@ const hull = '#566875';
 const recess = '#293d50';
 const marker = '#f6b463';
 
-export function drawShop(c, x, team, t, label) {
+export function drawShop(c, x, team, t, label, canShop=false) {
   const stripe = TEAM[team];
   c.save();
   c.translate(x, MAP.floor);
@@ -48,8 +48,9 @@ export function drawShop(c, x, team, t, label) {
   paint(c,'M16 -80 H23 V-73 H30 V-66 H23 V-59 H16 V-66 H9 V-73 H16Z','#edfff0',null);
   paint(c,'M-126 -26 L111 -26 131 -13 127 -2 -131 -2Z',hull);
   paint(c,'M-130 -13 H-87 L-92 -7 H-130Z M92 -16 H123 L128 -11 H93Z',marker,null);
-  paint(c,'M-101 -163 L-80 -190 H70 L90 -167 77 -158 H-103Z',ink);
-  label('FIELD SUPPLY',-2,-169,'#edf0d7',14);
+  paint(c,'M-77 -171 V-205 H-68 V-171Z M51 -173 V-204 H61 V-173Z',hull,ink,2);
+  paint(c,'M-101 -201 L-80 -228 H70 L90 -205 77 -196 H-103Z',ink);
+  label(canShop?'[ E ]   SHOP':'SHOP',-2,-204,canShop?'#ffe184':'#edf0d7',19);
   c.fillStyle = Math.sin(t*2)>0 ? '#8effd3':'#5acba3';
   c.fillRect(90,-123,5,19);
   c.restore();

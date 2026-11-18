@@ -21,6 +21,7 @@ function gait(m, kind) {
     case 5: y=-3-breath*(m.air?3:1.7)-3*run; lean=.09*run; break;
   }
   if (kind < 4) y+=breath*(1-run)*.8;
+  if(m.backwards)lean-=run*[.19,.08,.03,.10,.22,.15][kind];
   const attack=m.recoil, a=m.cast*(m.slot===0?1:0), b=m.cast*(m.slot===1?1:0);
   // Each release has a different line of action, including simultaneous primary fire.
   const attacks=[
@@ -32,6 +33,11 @@ function gait(m, kind) {
   lean+=attack*attacks[1]+a*attacks[3]+b*attacks[5];
   y+=m.land*8+(kind===2?b*7:0);
   squash+=m.land*.055;
+  if(m.recall){
+    const brace=Math.min(1,m.recall*4);
+    y+=brace*[4,4,6,7,-3,-6][kind];
+    lean+=brace*[-.08,-.10,-.04,-.14,-.09,-.04][kind];
+  }
   return {phase,step,run,x,y,lean,squash,a,b,attack};
 }
 // Local joint, weapon grip and barrel length for each hero. These points are in
@@ -42,7 +48,7 @@ const MOUNTS = [
   {joint:[-28,-76],grip:[-1,-86],tip:[50,-1],kick:10,carry:-.08},
   {joint:[12,-74],grip:[26,-66],tip:[46,0],kick:5,carry:-.22},
   {joint:[-2,-64],grip:[19,-65],tip:[34,-2],kick:2.5,carry:-.08},
-  {joint:[10,-73],grip:[24,-65],tip:[31,-2],kick:2,carry:-.62}
+  {joint:[4,-47],grip:[24,-54],tip:[31,-2],kick:2,carry:-.62}
 ];
 function affine(angle,sx,sy,x=0,y=0) {
   const co=Math.cos(angle),si=Math.sin(angle);
@@ -70,6 +76,7 @@ export function heroPose(e,time=0,portrait=false) {
   const m={time,portrait,face,backwards:(e.vx||0)*face<0,phase:e.runPhase??time*10,
     pace:clamp(speed/def.speed,0,1),moving:speed>18&&!portrait,air,rising:(e.vy||0)<-80,
     flying:!!e.flying,land,hit,cast:casting?pulse(e.castTime,e.castDuration||.56):0,
+    recall:portrait||e.attackAnim>.04?0:clamp((e.recall||0)/2.4,0,1),
     slot:e.castSlot,recoil,firing:(e.attackAnim||0)>.045,explode:e.explodeCharge||0,
     blink:Math.sin(time*.85+(e.id||0)*1.7)>.997?.16:1};
   const g=gait(m,e.def);
@@ -79,7 +86,14 @@ export function heroPose(e,time=0,portrait=false) {
   root=compose([face,0,0,1,0,0],root);
   const torso=affine(g.lean,1+g.squash,1-g.squash,g.x,g.y-40);
   torso[4]+=40*torso[2];torso[5]+=40*torso[3];
-  const body=compose(root,torso),mount=MOUNTS[e.def],joint=mount.joint;
+  const body=compose(root,torso),mount=MOUNTS[e.def];
+  let joint=mount.joint;
+  // Piper's pelvis swings independently beneath her wings. Her grasping foot
+  // starts at that moving hip even as the other leg trails behind.
+  if(e.def===5){
+    const hip=project(affine(.09*Math.sin(time*3)+g.run*.12-g.b*.21,1,1,0,g.b*5),...joint);
+    joint=[hip.x,hip.y];
+  }
   const gripX=mount.grip[0],gripY=mount.grip[1]+(air?(m.rising?-2:2):0);
   // Inside the character, use a short forward ray. It keeps the hand from
   // turning back through the arm whenever the cursor crosses the muzzle.
@@ -87,7 +101,9 @@ export function heroPose(e,time=0,portrait=false) {
   const dx=target.x-gripX,dy=target.y-gripY;
   const forward=Math.max(9,dx);
   const boreOffset=e.def===1?0:mount.tip[1];
-  const aim=portrait?mount.carry:Math.atan2(dy,forward)-Math.asin(boreOffset/Math.hypot(forward,dy));
+  const aimAt=Math.atan2(dy,forward)-Math.asin(boreOffset/Math.hypot(forward,dy));
+  const holster=Math.min(1,m.recall*3);
+  const aim=portrait?mount.carry:aimAt*(1-holster)+mount.carry*holster;
   // The duelist's wrist carries a diagonal blade. Limit its follow-through
   // below the planted tentacles when the cursor sits underneath the character.
   const tilt=Math.atan2(body[1],face*body[0]);

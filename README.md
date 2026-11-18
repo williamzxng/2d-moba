@@ -4,7 +4,7 @@ An original browser platform MOBA demo: six playable characters, a 13,200-unit t
 
 ## Field operators
 
-Zip the woodpecker, Inky the squid, Chomp the snapping turtle, Skip the river hare, Wick the comet pilot, and Piper the bat each have an original drawing and animated performance. The selector previews each operator’s idle, movement and weapon poses. The river station connects the canyon floor to the antenna deck by launch pads and maintenance platforms. Combat sounds are synthesized per weapon, ability and deployment, with nearby sources prioritized in the mix.
+Zip the woodpecker, Inky the squid, Chomp the snapping turtle, Skip the river hare, Wick the comet pilot, and Piper the bat each have an original drawing and animated performance. The selector previews each operator’s idle, movement and weapon poses. The river station connects the canyon floor to the antenna deck by launch pads and maintenance platforms. Each operator has weapon and ability sounds plus voiced radio lines. An original musical score plays during the match. The speaker button mutes the entire mix.
 
 The pose and color references include [a Pinterest character study](https://www.pinterest.com/pin/wander-over-yonder--506866133044367413/) and [the gesture sketches exhibited by Gallery Nucleus](https://www.gallerynucleus.com/detail/36569/).
 
@@ -14,7 +14,7 @@ Six health caches heal wounded heroes and respawn in 16–20 seconds. Two crown 
 
 The camera biases the controlled blue-team hero left of center, leaving room ahead into the lane, with a horizontal dead zone, generous vertical slack and eased follow. The red spectator view mirrors this. Recall and spectator changes reframe immediately; world edges clamp the camera.
 
-Press M for a paused route map showing terrain rules, launchers, caches, shops and objectives. The compact HUD retains circular illustrated abilities, segmented health, top-center timer and bottom-right minimap. Q opens the left-side shop at base: 24 individual illustrated upgrades, two tiers and three choices per row. The battle continues while shopping.
+Press M for a paused route map showing terrain rules, launchers, caches, shops and objectives. The compact HUD retains circular illustrated abilities, segmented health, top-center timer and bottom-right minimap. E opens Field Supply on the right at base. Its four categories each have six illustrated upgrades. Hover or focus a card to inspect its effect, then click to buy. Choose up to three upgrades per category and buy two tiers of each. The battle continues while shopping.
 
 ## The launch-style kits
 
@@ -52,9 +52,9 @@ Open http://127.0.0.1:4173. The static game is entirely in dist/ and works on a 
 | Mouse | Aim |
 | Left mouse | Hold primary; Piper aims at allies to heal |
 | Right mouse | Skill I |
-| E / middle mouse | Skill II |
+| Middle mouse | Skill II |
 | F | Hold still 2.4 seconds to recall; damage interrupts |
-| Q | Shop at the healing base |
+| E (or Q) | Open or close Field Supply at the healing base |
 | M | Paused route map |
 | Tab | Hold scoreboard |
 | Escape | Pause or close the current panel |

@@ -1,6 +1,23 @@
 import {MAP, W, TEAM, QUARRY, MID_CAMPS, clamp} from './data.js';
 import {ink, paint, oval, panel} from './base-art.js';
 
+export const wayfindingFamily='"Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif';
+
+export function zoneMarker(c,zone) {
+  c.save();
+  c.translate(zone.x,zone.y);
+  c.font='700 15px '+wayfindingFamily;
+  c.letterSpacing='.9px';
+  c.textAlign='center';c.textBaseline='middle';
+  const half=Math.ceil(c.measureText(zone.title).width/2)+11;
+  c.beginPath();c.moveTo(-half,-11);c.lineTo(half-5,-11);c.lineTo(half,-6);
+  c.lineTo(half,10);c.lineTo(-half+5,10);c.lineTo(-half,5);c.closePath();
+  c.fillStyle='rgba(39,57,63,.86)';c.fill();
+  c.fillStyle='#bdc5a7';c.fillRect(-half, -11, Math.min(19,half/2),2);
+  c.fillStyle='#f1e7ca';c.fillText(zone.title,0,0);
+  c.restore();
+}
+
 const peak='M-26 120 L26 81 71 79 107 44 164 29 190 -13 211 -20 251 -75 274 -82 313 -131 354 -132 377 -153 399 -145 436 -64 474 -41 495 5 532 29 579 35 622 78 681 80 698 300 -26 300Z';
 const litPeak='M166 30 L196 -5 218 -7 258 -59 277 -65 319 -120 357 -120 379 -145 347 -89 322 -80 281 -38 251 -33 223 2Z';
 const cliffs='M-8 18 L45 2 122 -3 182 -31 225 -40 280 -45 343 -81 370 -87 432 -81 461 -92 518 -66 558 -44 600 -40 649 -15 665 -8 665 225 -8 225Z';
@@ -383,8 +400,8 @@ export function landmarks(c,g,left,right) {
     const outer=i===0?MID_CAMPS[i]:MID_CAMPS[i+1];
     const x=outer.x-side*165;
     if(x<left-850 || x>right+850) continue;
-    const grotto=side===1?5940:W-5940;
-    shelfFootings(c,grotto,MAP.jungle,640,side);
+    const grotto=side===1?5915:W-5915;
+    shelfFootings(c,grotto,MAP.jungle,380,side);
     hangingRoots(c,grotto-side*235,MAP.upper+82,side);
     reedBed(c,x,outer.y,side,1.06);
     reedBed(c,x+side*87,outer.y,-side,.58);

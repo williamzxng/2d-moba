@@ -102,7 +102,7 @@ export class Game {
   if(e.stun<=0){if(i.attack)this.primary(e);if(i.skill0)this.ability(e,0);if(i.skill1)this.ability(e,1);}
   const atBase=Math.abs(e.x-MAP.shops[e.team])<130&&e.y>MAP.floor-100;e.atBase=atBase;
   if(atBase){e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.25*dt);if(!e.human&&e.solar>110&&this.tick%25===e.id%25)this.botBuy(e);}
-  if(i.recall&&!move&&!i.attack&&e.stun<=0){e.recall+=dt;if(e.recall>=2.4){e.x=MAP.shops[e.team];e.y=MAP.floor;e.vx=0;e.vy=0;e.recall=0;e.retreat=false;this.fx('arrival',e.x,e.y-30,e.team,.8,80);this.emitFrom('recall',e);}}
+  if(i.recall&&!move&&!i.attack&&e.stun<=0){e.recall+=dt;if(e.recall>=2.4){this.fx('recallDepart',e.x,e.y,e.team,.36,80);e.x=MAP.shops[e.team];e.y=MAP.floor;e.vx=0;e.vy=0;e.recall=0;e.retreat=false;this.fx('recallArrive',e.x,e.y,e.team,.55,90);this.emitFrom('recall',e);}}
   else e.recall=0;
  }
  targetY(t,y){return t.type==='turret'||t.type==='core'?clamp(y,t.y-t.h+25,t.y-25):t.y-t.h*.5;}
@@ -184,10 +184,11 @@ export class Game {
  }
  updateShots(dt){for(const s of this.shots){if(s.impact){this.stepDynamite(s,dt);continue;}s.px=s.x;s.py=s.y;const travel=s.remaining===undefined?dt:Math.min(dt,s.remaining/(Math.hypot(s.vx,s.vy)||1));if(s.remaining===undefined)s.life-=dt;else s.remaining=Math.max(0,s.remaining-Math.hypot(s.vx,s.vy)*travel);if(!s.resting){s.vy+=(s.gravity||0)*travel;s.x+=s.vx*travel;s.y+=s.vy*travel;const wall=terrainHit(s.px,s.py,s.x,s.y);if(wall){s.x=wall.x;s.y=wall.y-1;if(s.timed){s.resting=true;s.vx=0;s.vy=0;}else s.life=0;}}
    for(const t of this.entities){if(s.timed||s.life<=0||!t.alive||t.team===s.team||s.hit.has(t.id))continue;const cx=t.x,cy=this.targetY(t,s.y);const dx=s.x-s.px,dy=s.y-s.py,l=dx*dx+dy*dy,q=l?clamp(((cx-s.px)*dx+(cy-s.py)*dy)/l,0,1):0;
-    if(Math.hypot(s.px+dx*q-cx,s.py+dy*q-cy)<t.r+s.r){s.hit.add(t.id);if(s.explode){s.life=0;break;}this.damage(t,s.damage,s.owner,s.primary?'primary':'ability');if(s.knock){t.vx=Math.sign(s.vx)*s.knock;t.vy=-240;t.stun=.35;}if(!s.pierce){s.life=0;break;}}
+    if(Math.hypot(s.px+dx*q-cx,s.py+dy*q-cy)<t.r+s.r){s.hit.add(t.id);if(s.explode){s.life=0;break;}this.damage(t,s.damage,s.owner,s.primary?'primary':'ability');if(s.knock){t.vx=Math.sign(s.vx)*s.knock;t.vy=-240;t.stun=.35;}if(!s.pierce){s.x=s.px+dx*q;s.y=s.py+dy*q;s.life=0;break;}}
    }
    if(s.remaining!==undefined && s.remaining<.001)s.life=0;
    if(s.y>MAP.floor||s.x<0||s.x>W)s.life=0;
+   if(s.life<=0&&!s.explode)this.fx('trailEnd',s.x,s.y,s.team,.16,s.kind==='water'?17:12,{kind:s.kind,angle:Math.atan2(s.vy,s.vx)});
    if(s.life<=0&&s.explode&&!s.exploded){s.exploded=true;this.areaDamage(s.owner,s.x,s.y,s.explode,s.damage);if(s.stun)for(const t of this.enemies(s.owner,1000))if(Math.hypot(t.x-s.x,t.y-t.h*.5-s.y)<s.explode)t.stun=s.stun;this.fx(s.kind==='orb'?'shock':'explosion',s.x,s.y,s.team,.5,s.explode);if(s.cluster)for(let k=-1;k<=1;k++){this.areaDamage(s.owner,s.x+k*60,s.y+10,65,s.damage*.2);this.fx('explosion',s.x+k*60,s.y+10,s.team,.6,45);}this.emit('blast',{x:s.x,y:s.y});}
   }this.shots=this.shots.filter(s=>s.life>0);
  }
