@@ -9,8 +9,8 @@ export class TeamPainter {
   const{body,mask,b,m}=layer,x=128,y=184;
   b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,512,416);b.setTransform(2,0,0,2,0,0);
   drawHero(b,{...e,x,y,aim:{x:(e.aim?.x??e.x+100)-e.x+x,y:(e.aim?.y??e.y-60)-e.y+y}},time);
-  if(!(e.cloak>0&&e.team!==viewerTeam)){
-   m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,512,416);m.globalCompositeOperation='source-over';m.drawImage(body,0,0);m.globalCompositeOperation='source-in';m.fillStyle=TEAM[e.team];m.fillRect(0,0,512,416);m.globalCompositeOperation='source-over';
+  if((e.team===0||e.team===1)&&!(e.cloak>0&&e.team!==viewerTeam)){
+   m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,512,416);m.globalCompositeOperation='source-over';m.drawImage(body,0,0);m.globalCompositeOperation='source-in';m.fillStyle=TEAM[e.team===viewerTeam?0:1];m.fillRect(0,0,512,416);m.globalCompositeOperation='source-over';
    const r=e.player?2.5:2;for(const[dx,dy]of[[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]])c.drawImage(mask,e.x-x+dx,e.y-y+dy,256,208);
   }
   c.drawImage(body,e.x-x,e.y-y,256,208);

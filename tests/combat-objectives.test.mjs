@@ -1,0 +1,69 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Game} from '../dist/engine.js';
+import {MAP, QUARRY, TURRET_RANGE, WEAPON_POSES} from '../dist/data.js';
+
+function arena(hero) {
+ const g=new Game({hero}), p=g.player;
+ const tower=g.entities.find(e=>e.type==='turret' && e.team!==p.team && e.y===MAP.floor);
+ g.entities=[p,tower];
+ p.safe=0;p.face=1;p.y=tower.y;
+ return {g,p,tower};
+}
+
+test('even with both reach upgrades every damaging primary exposes its user to turret fire',()=>{
+ for(let hero=0;hero<6;hero++){
+  const {g,p,tower}=arena(hero);
+  p.upgrades[2][2]=p.upgrades[2][3]=2;
+  const reach=g.stats(p).range,pose=WEAPON_POSES[hero];
+  assert.ok(reach+pose.x+tower.r+12<TURRET_RANGE-60);
+  for(const gap of [TURRET_RANGE+12,Math.round(reach*.85)]){
+   p.x=tower.x-gap;p.attackCD=0;tower.attackCD=0;
+   p.aim={x:tower.x,y:p.y-pose.y};
+   const before=tower.hp;
+   g.primary(p);
+   for(let frame=0;frame<90;frame++)g.updateShots(1/60);
+   if(gap>TURRET_RANGE||hero===5) assert.equal(tower.hp,before);
+   else assert.ok(tower.hp<before,'within weapon range, hero '+hero);
+   g.turretStep(tower,1/60);
+   if(gap<TURRET_RANGE)assert.equal(tower.target,p);
+   g.shots=[];
+  }
+ }
+});
+
+test('turret plating rewards a droid escort and only actual health damage triggers feedback',()=>{
+ const {g,p,tower}=arena(0);
+ p.x=tower.x-300;
+ const start=tower.hp;
+ g.damage(tower,100,p,'primary');
+ assert.equal(start-tower.hp,34);
+ assert.ok(g.impact.outgoing>0);
+ g.entity('droid',p.team,tower.x-250,tower.y,420);
+ const before=tower.hp;
+ g.damage(tower,100,p,'primary');
+ assert.equal(before-tower.hp,100);
+ p.shield=200;g.damage(p,45,tower);
+ assert.equal(g.impact.incoming,0);
+ p.shield=0;g.damage(p,45,tower);
+ assert.ok(g.impact.incoming>0 && g.impact.side===1);
+});
+
+test('boss marks a position before its slam, credits the killing team once, and respawns',()=>{
+ const g=new Game({hero:0}),p=g.player,boss=g.entities.find(e=>e.type==='boss');
+ p.x=QUARRY.x+185;p.y=QUARRY.y;p.safe=0;
+ boss.attackCD=0;
+ g.bossStep(boss,1/60);
+ assert.equal(boss.windup,.8);
+ const hp=p.hp;
+ p.x+=195;g.bossStep(boss,.81);
+ assert.equal(p.hp,hp);
+ boss.attackCD=0;g.bossStep(boss,1/60);g.bossStep(boss,.81);
+ assert.ok(p.hp<hp);
+ const heroes=g.entities.filter(e=>e.type==='hero'),balances=heroes.map(h=>h.solar);
+ g.damage(boss,10000,p);g.damage(boss,10000,p);
+ heroes.forEach((h,i)=>assert.equal(h.solar-balances[i],h===p?QUARRY.reward:h.team===p.team?QUARRY.allyReward:0));
+ assert.equal(g.bossRespawn,g.time+QUARRY.respawn);
+ g.time=g.bossRespawn;g.step(1/60);
+ assert.equal(g.entities.filter(e=>e.type==='boss'&&e.alive).length,1);
+});

@@ -9,6 +9,7 @@ export function paint(c, outline, color, edge = ink, width = 3) {
   const path = shapes.get(outline);
   if (color) { c.fillStyle = color; c.fill(path); }
   if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(path); }
+  return path;
 }
 
 export function oval(c, x, y, rx, ry, fill, edge = null, width = 2) {
@@ -80,10 +81,4 @@ export function drawDroid(c, e, t) {
     paint(c,'M13 -61 L25 -60 26 -54 14 -54Z',marker,null);
   }
   c.restore();
-  if(e.hp<e.maxHp*.95){
-    const y=e.y-(e.siege?87:63);
-    panel(c,e.x-19,y,38,6,1,ink,null);
-    c.fillStyle=team;
-    c.fillRect(e.x-17,y+1,34*Math.max(0,e.hp/e.maxHp),3);
-  }
 }

@@ -62,7 +62,7 @@ Open http://127.0.0.1:4173. The static game is entirely in dist/ and works on a 
 
 Mouse buttons remain independent: holding left fire does not block right/middle skills. Brief clicks survive between simulation frames and focus loss clears held inputs.
 
-Destroy the upper gate or both lower gates, then destroy the exposed core. Droids draw turret fire. Collect crystals and buy upgrades at the Pit Stop.
+Destroy the upper gate or both lower gates, then destroy the exposed core. Droids draw turret fire and strip its unescorted damage reduction. The mid-height Reed Market connects two creep camps. Its western catwalk leads to the Quarry King. Dodge the marked slam for a chance at 180 crystals for the finisher and 60 per teammate. The king returns 90 seconds after defeat. Collect crystals and buy upgrades at the Pit Stop.
 
 ## Recording
 

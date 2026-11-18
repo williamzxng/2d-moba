@@ -1,7 +1,7 @@
 import {drawMapGuide} from './map-guide.js';
 import {standingPlatform} from './collision.js';
 import {Game} from './engine.js';
-import {HEROES,MAP,ITEMS,TEAM,clamp} from './data.js';
+import {HEROES,MAP,ITEMS,TEAM,QUARRY,TURRET_RANGE,clamp} from './data.js';
 import {drawHero,icon} from './art.js';
 import {MouseButtons} from './controls.js';
 import {abilityIcon,itemIcon} from './icons.js';
@@ -15,9 +15,16 @@ let shopSelection=[0,0];
 let storedMute=false;try{storedMute=localStorage.getItem('rift-muted')==='true';}catch{}sound.setMuted(storedMute);
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
 function fmtTime(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
-// Fit the full silhouette, including Skip’s ears and Piper’s raised wand.
-const portraitHeight = [147, 143, 123, 163, 141, 143];
-function heroCanvas(canvas,index,scale=1,x=0,y=0,time=0){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);drawHero(c,{def:index,x:x||canvas.width*.47,y:y||canvas.height*.91,face:1,id:index,vx:0,grounded:true,anim:0},time,scale,true);}
+// Foot-relative extents include the duelist's blade, heavy shell and medic wings.
+const portraitHeight = [144, 111, 113, 151, 138, 145];
+const portraitRadius = [78, 63, 83, 70, 71, 97];
+function heroCanvas(canvas,index,scale,x,y){
+  const ctx=canvas.getContext('2d');
+  const available=Math.min(x,canvas.width-x)-3;
+  const fit=Math.min(scale,available/portraitRadius[index]);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawHero(ctx,{def:index,x,y,face:1,id:index,vx:0,grounded:true,anim:0},0,fit,true);
+}
 let previewPose = 'move';
 const previewControls = document.querySelectorAll('[data-pose]');
 for (const button of previewControls) {
@@ -31,7 +38,8 @@ function drawPreview(time) {
   const canvas = $('heroArt');
   const ctx = canvas.getContext('2d');
   const hero = HEROES[selected];
-  const x = 251, y = 428;
+  const x = canvas.width * .49, y = 428;
+  const scale = Math.min(355 / portraitHeight[selected], (x - 18) / portraitRadius[selected]);
   const moving = previewPose === 'move';
   const firing = previewPose === 'attack';
   const entity = {
@@ -43,9 +51,9 @@ function drawPreview(time) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = 'rgba(29, 50, 61, .19)';
   ctx.beginPath();
-  ctx.ellipse(x, y + 2, 44 * 355 / portraitHeight[selected], 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 2, 44 * scale, 8, 0, 0, Math.PI * 2);
   ctx.fill();
-  drawHero(ctx, entity, time, 355 / portraitHeight[selected], previewPose === 'idle');
+  drawHero(ctx, entity, time, scale, previewPose === 'idle');
 }
 function selectHero(index) {
   selected = index;
@@ -82,12 +90,12 @@ function refreshShopBalance(){const e=game.player;$('shopCurrency').textContent=
 function shopDetail(){const [r,c]=shopSelection,e=game.player,item=ITEMS[r][c],tier=e.upgrades[r][c],maxed=tier===2,locked=tier===0&&e.upgrades[r].filter(n=>n>0).length>=3,cost=game.price(e,r,c);$('itemDetail').innerHTML=`<span class="detail-eyebrow">${r<2?HEROES[e.def].skills[r].name:['','','Primary attack','Hero upgrades'][r]}</span><div class="detail-icon">${itemIcon(r,c)}</div><h3>${item[0]}</h3><p>${item[1]} <span>per tier</span></p><div class="detail-tier">TIER ${tier} / 2 <b>${'▰'.repeat(tier)}${'▱'.repeat(2-tier)}</b></div><strong class="detail-price">${maxed?'FULLY UPGRADED':locked?'ROW COMPLETE':'◈ '+cost}</strong><small>${maxed?'Ready for trouble.':locked?'Three upgrades chosen in this row.':e.solar<cost?'Earn more crystals in the lanes.':'Click this item to purchase.'}</small>`;$('shopRows').querySelectorAll('.item-card').forEach(b=>b.classList.toggle('inspecting',Number(b.dataset.row)===r&&Number(b.dataset.col)===c));}
 function updateHud(){if(mode!=='playing')return;const e=game.follow;if(shopOpen){if(!game.player.alive||!game.player.atBase)closeShop();else refreshShopBalance();}$('clock').textContent=fmtTime(game.time);$('killCount').innerHTML=`${game.teamKills[0]} <i>⚔</i> ${game.teamKills[1]}`;for(let team=0;team<2;team++){const prefix=team?'red':'blue',level=game.level(team);$(prefix+'Level').textContent=level;$(prefix+'Level').title=`${team?'Ember':'Aurora'} team level ${level}`;const start=(level-1)**2*90,end=level**2*90;$(prefix+'XP').style.width=((game.teamXP[team]-start)/(end-start)*100)+'%';}
   for(const h of game.entities.filter(e=>e.type==='hero')){const b=$('chip'+h.id);if(!b)continue;b.classList.toggle('dead',!h.alive);b.classList.toggle('focus',h===e);b.querySelector('.dead-time').classList.toggle('hidden',h.alive);b.querySelector('.dead-time').textContent=Math.ceil(h.respawn);b.setAttribute('aria-label',`${HEROES[h.def].name}, ${h.alive?Math.round(h.hp)+' health':'respawning in '+Math.ceil(h.respawn)+' seconds'}`);}
-  $('currency').textContent=Math.floor(e.solar);$('personalStat').textContent=`${e.kills} / ${e.deaths}`;$('healthFill').style.width=(100*clamp(e.hp/e.maxHp,0,1))+'%';$('healthFill').style.background=e.hp/e.maxHp<.3?'linear-gradient(#ffad79,#d96d67)':'';$('shieldFill').style.width=(100*clamp(e.shield/e.maxHp,0,.5))+'%';$('healthText').textContent=`${Math.ceil(e.hp)} / ${e.maxHp}${e.shield>0?' + '+Math.ceil(e.shield):''}`;
+  $('currency').textContent=Math.floor(e.solar);$('personalStat').textContent=`${e.kills} / ${e.deaths}`;$('healthFill').style.width=(100*clamp(e.hp/e.maxHp,0,1))+'%';$('healthFill').style.background='linear-gradient(#7cdeff,#209ddd)';$('shieldFill').style.width=(100*clamp(e.shield/e.maxHp,0,.5))+'%';$('healthText').textContent=`${Math.ceil(e.hp)} / ${e.maxHp}${e.shield>0?' + '+Math.ceil(e.shield):''}`;
   for(let slot=0;slot<2;slot++){const cd=$('ability'+slot).querySelector('.cooldown');cd.classList.toggle('running',e.cd[slot]>.05||!e.alive);cd.textContent=e.alive?(e.cd[slot]>=1?Math.ceil(e.cd[slot]):e.cd[slot].toFixed(1)):'—';}
   const recall=$('recallButton').querySelector('.cooldown');recall.classList.toggle('running',e.recall>0);recall.textContent=(2.4-e.recall).toFixed(1);$('waveTimer').textContent=`WAVE IN ${String(Math.ceil(game.waveIn)).padStart(2,'0')}s`;
   const an=game.announcement;$('announcement').style.opacity=game.time<an.until?1:0;$('announcement').style.top=game.spectate?'133px':'';$('announcement').querySelector('strong').textContent=an.text;$('announcement').querySelector('span').textContent=an.sub;
   $('killFeed').innerHTML=game.feed.filter(f=>f.until>game.time).slice(0,2).map(f=>`<div class="feed-item"><span style="color:${TEAM[f.team]}">${f.killer}</span><i>✦</i><span>${f.victim}</span></div>`).join('');
-  const context=$('context');let hint='';if(!game.spectate&&e.alive){if(e.atBase)hint='THE PIT STOP · Q to shop · Restoring health';else if(standingPlatform(e)?.drop)hint='TEAL WALKWAY · Hold S to drop · M for routes';else if(e.hp/e.maxHp<.3)hint='LOW HEALTH · Hold F to recall somewhere safe';else if(game.time<16)hint=`A / D move · SPACE ${e.def===4?'toggle flight (hold to rise)':e.def===5?'jump (hold to float)':HEROES[e.def].jumps===2?'double jump':'jump'} · Hold left mouse to fire`;}context.textContent=hint;context.classList.toggle('visible',!!hint);
+  const context=$('context');let hint='';if(!game.spectate&&e.alive){if(e.atBase)hint='THE PIT STOP · Q to shop · Restoring health';else if(Math.abs(e.x-QUARRY.x)<520 && Math.abs(e.y-QUARRY.y)<160)hint=game.time<game.bossRespawn&&Number.isFinite(game.bossRespawn)?'QUARRY · King returns in '+Math.ceil(game.bossRespawn-game.time)+'s':'QUARRY KING · Dodge the marked strike · 180 crystals';else if(game.entities.some(t=>t.type==='turret'&&t.alive&&t.team!==e.team&&Math.abs(e.y-t.y)<160&&Math.abs(t.x-e.x)<TURRET_RANGE+100&&!game.hasEscort(e.team,t)))hint='ARMORED TURRET · Push with a droid wave';else if(standingPlatform(e)?.drop)hint='TEAL WALKWAY · Hold S to drop · M for routes';else if(e.hp/e.maxHp<.3)hint='LOW HEALTH · Hold F to recall somewhere safe';else if(game.time<16)hint=`A / D move · SPACE ${e.def===4?'toggle flight (hold to rise)':e.def===5?'jump (hold to float)':HEROES[e.def].jumps===2?'double jump':'jump'} · Hold left mouse to fire`;}context.textContent=hint;context.classList.toggle('visible',!!hint);
   $('respawn').classList.toggle('hidden',e.alive);$('respawn').querySelector('strong').textContent=Math.max(1,Math.ceil(e.respawn));$('followName').textContent=HEROES[e.def].name;renderer.minimap($('minimap'),game);$('crosshair').style.opacity=!e.alive||paused||shopOpen||game.spectate?'0':'1';$('crosshair').classList.toggle('firing',e.attackAnim>.08);
   if(game.winner!==null&&!resultsShown)showResults();
 }

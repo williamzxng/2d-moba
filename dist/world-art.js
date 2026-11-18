@@ -1,4 +1,4 @@
-import {MAP, W, TEAM, clamp} from './data.js';
+import {MAP, W, TEAM, QUARRY, MID_CAMPS, clamp} from './data.js';
 import {ink, paint, oval, panel} from './base-art.js';
 
 const peak='M-26 120 L26 81 71 79 107 44 164 29 190 -13 211 -20 251 -75 274 -82 313 -131 354 -132 377 -153 399 -145 436 -64 474 -41 495 5 532 29 579 35 622 78 681 80 698 300 -26 300Z';
@@ -23,7 +23,7 @@ function antenna(c,x,y,s,color) {
   c.restore();
 }
 
-export function backdrop(c,w,h,camera) {
+function paintDistantLandscape(c,w,h,camera) {
   const depth=clamp((camera.y-MAP.upper)/(MAP.floor-MAP.upper),0,1);
   const sky=c.createLinearGradient(0,0,0,h);
   sky.addColorStop(0,palette([46,131,172],[107,168,181],depth));
@@ -63,43 +63,151 @@ export function backdrop(c,w,h,camera) {
   c.restore();
 }
 
-function grating(c,w) {
-  panel(c,0,0,w,16,3,'#2b5968',ink,2.5);
-  panel(c,2,1,w-4,4,1,'#80e4d2',null);
-  for(let x=25;x<w-12;x+=76) {
+// Paint distant shapes into a small plate; resampling it softens the far bank
+// while the foreground and characters retain their full device resolution.
+const landscapePlates = new WeakMap();
+
+function createPlate(canvas, width, height) {
+  if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height);
+  const plate = canvas.ownerDocument?.createElement('canvas');
+  if (!plate) return null;
+  plate.width = width;
+  plate.height = height;
+  return plate;
+}
+
+export function backdrop(c, width, height, camera) {
+  const plateHeight = 145;
+  const plateWidth = Math.max(1, Math.ceil(width * plateHeight / height));
+  let cached = landscapePlates.get(c);
+  if (!cached || cached.width !== plateWidth) {
+    const canvas = createPlate(c.canvas, plateWidth, plateHeight);
+    const brush = canvas?.getContext('2d', {alpha:false});
+    if (!brush) {
+      paintDistantLandscape(c, width, height, camera);
+      return;
+    }
+    cached = {canvas, brush, width:plateWidth, x:Infinity, y:Infinity};
+    landscapePlates.set(c, cached);
+  }
+  // Hysteresis keeps a quiet camera from repeatedly dirtying the plate.
+  if (Math.abs(camera.x-cached.x) >= 4 || Math.abs(camera.y-cached.y) >= 3) {
+    paintDistantLandscape(cached.brush, plateWidth, plateHeight, camera);
+    cached.brush.fillStyle = 'rgba(211,225,215,.14)';
+    cached.brush.fillRect(0,0,plateWidth,plateHeight);
+    cached.x = camera.x;
+    cached.y = camera.y;
+  }
+  c.save();
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'medium';
+  c.drawImage(cached.canvas,0,0,width,height);
+  c.restore();
+}
+
+function visibleSpan(c,width) {
+  const transform=c.getTransform();
+  return [
+    clamp(-transform.e/transform.a-30,0,width),
+    clamp((c.canvas.width-transform.e)/transform.a+30,0,width)
+  ];
+}
+
+function grate(c,width) {
+  const rail = 9, back = -6, front = 7;
+  const [left,right] = visibleSpan(c,width);
+  // An open, tilted lattice distinguishes these from the plated solid decks.
+  const top = 'M3 '+front+' L'+rail+' '+back+' H'+(width-3)+' L'+(width-rail)+' '+front+'Z';
+  paint(c,top,'#59b7ae80','#267177',1.5);
+  for(let x=Math.max(14,Math.floor((left-14)/40)*40+14);x<Math.min(width-16,right);x+=40) {
+    c.save(); c.translate(x,0);
+    paint(c,'M0 6 L9 -5 H13 L5 6Z','#9be5cc',null);
+    c.restore();
+  }
+  panel(c,9,-8,width-12,4,1.8,'#b4f5da','#466d73',1);
+  panel(c,1,6,width-9,9,4,'#315e6b',ink,2.2);
+  c.fillStyle='#96f0d8'; c.fillRect(5,7,width-18,2);
+  const cap=(x)=>{
+    oval(c,x,10,5,5,'#91b8a9',ink,1.8);
+    oval(c,x,10,2,2,'#3c6570');
+  };
+  cap(6); cap(width-12);
+  for(let x=Math.max(36,Math.floor((left-36)/106)*106+36);x<Math.min(width-19,right);x+=106) {
     c.save(); c.translate(x,8);
-    paint(c,'M-9 -2 L-5 -2 0 1 5 -2 9 -2 0 5Z','#b2f2df',null);
+    paint(c,'M-9 -1 H-5 L0 2 5 -1 H9 L0 6Z','#ceffdf',null);
     c.restore();
   }
 }
 
-export function terrain(c,p) {
-  c.save(); c.translate(p.x,p.y);
-  if(p.drop) { grating(c,p.w); c.restore(); return; }
-  const floor=p.kind==='floor';
-  const w=p.w,h=p.h;
-  const upland=p.y<=MAP.upper+100;
-  panel(c,0,1,w,h-1,3,upland?'#506677':'#856d69',ink,3.5);
-  const transform=c.getTransform();
-  const left=clamp(-transform.e/transform.a,0,w),right=clamp((c.canvas.width-transform.e)/transform.a,0,w);
-  c.save(); c.beginPath(); c.rect(1,3,w-2,h-4); c.clip();
-  for(let i=Math.floor(left/320);i<=Math.ceil(right/320);i++) {
-    c.save(); c.translate(i*320,0);
-    if(upland){
-      paint(c,'M0 22 H320 V46 H280 L246 75 H68 L38 46 H0Z','#3c5061',null);
-      paint(c,'M30 20 H285 L267 35 H187 L170 49 H67Z','#768e96',null);
-      paint(c,'M22 55 L62 89 H90 M202 92 H265 L297 63',null,'#344956',3);
-      paint(c,'M228 24 H258 L252 28 H222Z','#bad1ca',null);
-    }else{
-      paint(c,'M-1 32 L66 23 107 43 155 46 199 31 253 39 287 24 321 25 321 72 294 69 261 87 204 69 132 83 71 58 -1 74Z','#695d65',null);
-      paint(c,'M42 37 L68 29 96 44 72 40Z M201 42 L237 44 260 55 224 48Z','#c19681',null);
-      if(floor) paint(c,'M0 142 L70 117 131 135 222 125 268 113 320 121 320 155 262 151 221 171 141 174 74 150 0 184Z','#715c61',null);
+function solidTop(c,p,front,back,lip) {
+  const w=p.w;
+  const natural=p.kind==='nest'||p.kind==='garden';
+  const leftCorner=Math.min(lip,w/6);
+  const tint=natural?'#bdac84':p.kind==='floor'?'#afaaa0':'#aec3c5';
+  const top='M0 '+front+' L'+leftCorner+' '+back+' H'+(w-6)+' Q'+w+' '+back+' '+w+' '+(back+4)+' L'+(w-leftCorner)+' '+front+'Z';
+  const topPath=paint(c,top,tint,ink,2.7);
+  c.save(); c.clip(topPath);
+  const [left,right]=visibleSpan(c,w);
+  const interval=p.kind==='floor'?200:154;
+  for(let x=Math.floor(left/interval)*interval;x<right+interval;x+=interval){
+    c.save(); c.translate(x,0);
+    if(natural) {
+      paint(c,'M21 -6 L32 -9 59 -8 47 -4Z M86 4 L101 2 120 5 105 7Z','#d1bc90',null);
+    } else {
+      c.beginPath(); c.moveTo(30+lip,back); c.lineTo(30,front);
+      c.strokeStyle='#798d92'; c.lineWidth=2; c.stroke();
+      c.beginPath(); c.moveTo(33+lip,back); c.lineTo(33,front);
+      c.strokeStyle='#c9dad4'; c.lineWidth=1.3; c.stroke();
+      if(p.kind!=='floor') paint(c,'M70 0 H92 L96 -4 H74Z','#d4dfd6',null);
     }
     c.restore();
   }
   c.restore();
-  panel(c,0,0,w,12,2,upland?'#aec3bd':'#b3b8a0',ink,2);
-  c.fillStyle=upland?'#f3c17f':'#ead1a2'; c.fillRect(2,1,w-4,3);
+  // Pale far lip and dark, projected edge on the viewer's side.
+  c.fillStyle=natural?'#dec895':'#d9dfd0';
+  c.fillRect(leftCorner+1,back+1,w-leftCorner-9,2);
+  panel(c,1,front,w-leftCorner,7,2, natural?'#937b60':'#677a83',ink,1.8);
+  c.fillStyle=natural?'#e3bc86':'#e7c58f';
+  c.fillRect(3,front+1,w-leftCorner-5,2);
+  paint(c,'M'+(w-leftCorner)+' '+front+' L'+w+' '+(back+4)+' V'+(back+13)+' L'+(w-leftCorner)+' '+(front+7)+'Z','#475966',ink,1.5);
+}
+
+export function terrain(c,p) {
+  c.save(); c.translate(p.x,p.y); c.lineJoin='round';
+  if(p.drop){grate(c,p.w);c.restore();return;}
+  const floor=p.kind==='floor', nest=p.kind==='nest'||p.kind==='garden';
+  const metal=!nest && p.y<=MAP.upper+100;
+  const back=floor?-20:nest?-12:-11;
+  const front=floor?17:10;
+  const lip=floor?30:19;
+  const w=p.w,h=p.h;
+  const face='M0 '+front+' H'+(w-lip)+' L'+w+' '+(back+4)+' V'+(h-14)+' L'+(w-14)+' '+h+' H10 L0 '+(h-9)+'Z';
+  const facePath=paint(c,face,metal?'#52697a':nest?'#856b5f':'#826965',ink,3.8);
+  c.save(); c.clip(facePath);
+  const [left,right]=visibleSpan(c,w);
+  for(let i=Math.floor(left/320);i<=Math.ceil(right/320);i++){
+    c.save(); c.translate(i*320,front);
+    if(metal) {
+      paint(c,'M0 3 H320 V24 H273 L242 48 H75 L49 28 H0Z','#30495b',null);
+      paint(c,'M28 15 H280 L256 31 H194 L169 47 H67Z','#799099',null);
+      paint(c,'M10 47 L52 79 H92 M210 79 H266 L301 53',null,'#354c5d',3);
+      paint(c,'M93 22 H130 L124 26 H87Z','#d3c49f',null);
+    } else {
+      paint(c,'M0 23 L58 12 110 33 157 37 201 20 254 29 291 16 321 18 321 55 276 70 237 55 170 63 128 56 86 58 41 48 0 58Z',nest?'#695b52':'#695962',null);
+      paint(c,'M42 30 L66 23 94 38 72 34Z M207 34 L236 34 262 47 225 40Z',nest?'#d5ae78':'#be8e75',null);
+      if(p.kind==='nest'){
+        paint(c,'M118 22 L142 14 170 20 180 31 163 25 146 20 124 25Z M127 31 L146 23 163 30 151 29 135 34Z','#ceaa7e',null);
+      }
+      if(p.kind==='garden'){
+        paint(c,'M-1 6 H320 V13 L281 12 253 18 215 15 181 19 117 13 82 18 42 13 14 17 -1 14Z','#557a68',null);
+        paint(c,'M68 13 Q73 27 68 31 Q61 36 63 42 M76 14 Q83 28 76 40 M222 13 Q227 25 223 30',null,'#628270',2.5);
+      }
+      if(floor) paint(c,'M0 142 L70 117 131 135 222 125 268 113 320 121 320 155 262 151 221 171 141 174 74 150 0 184Z','#705d64',null);
+    }
+    c.restore();
+  }
+  c.restore();
+  solidTop(c,p,front,back,lip);
   c.restore();
 }
 
@@ -139,7 +247,48 @@ function shaft(c,x,t){
   c.restore();
 }
 
+function quarryWorks(c) {
+  c.save(); c.translate(QUARRY.x,QUARRY.y);
+  // Old extraction cuts climb up the far wall. Keep the center low and open.
+  paint(c,'M-450 28 V-105 L-422 -116 -412 -190 -378 -198 -352 -269 -298 -274 -266 -218 -224 -211 -207 -157 -173 -151 -158 -94 -82 -83 -66 -49 82 -47 122 -73 174 -82 195 -147 240 -157 259 -216 295 -222 313 -256 355 -261 378 -218 405 -211 423 -147 450 -138 V33Z','#a4a39a',null);
+  paint(c,'M-412 -179 L-370 -187 -352 -255 -331 -258 -352 -177 -395 -165 -407 -112 -430 -104Z M177 -80 L199 -138 246 -148 265 -203 286 -209 272 -140 216 -129 194 -83Z','#bcbaaa',null);
+  paint(c,'M-440 -63 L-381 -81 -342 -74 -281 -97 -198 -108 -201 -98 -279 -84 -341 -65 -381 -70Z M212 -103 L266 -120 323 -116 379 -138 407 -132 375 -127 323 -106 269 -108Z','#8d918d',null);
+  paint(c,'M290 -71 L302 -88 324 -92 319 -83 310 -81 304 -68Z M330 -99 L338 -110 348 -112 341 -101Z','#c7c59d',null);
+  paint(c,'M299 -77 L305 -87 318 -89 311 -85 305 -83Z M337 -104 L340 -108 345 -110Z','#f2da9b',null);
+  // A braced cable crane and suspended split bucket silhouette the west lip.
+  c.translate(-313,0);
+  paint(c,'M-49 -4 L-45 -32 -26 -39 -18 -223 -27 -233 -18 -249 0 -252 13 -238 3 -221 20 -39 37 -32 43 -4Z','#526f78','#49636d',3);
+  paint(c,'M-15 -194 L-10 -201 -5 -167 -18 -174Z M-15 -164 L-4 -153 -15 -134Z M-13 -122 L-1 -139 3 -107Z M-16 -109 L1 -95 -18 -72Z M-17 -61 L3 -84 7 -48Z','#9eaa9e',null);
+  paint(c,'M-66 -218 L-54 -246 -11 -257 123 -303 140 -298 144 -288 0 -223 -29 -205Z','#5b7580','#4f6870',3);
+  paint(c,'M7 -247 L27 -254 15 -239Z M32 -256 L47 -260 32 -246Z M57 -265 L77 -271 56 -256Z M84 -275 L108 -282 83 -266Z','#aab5aa',null);
+  paint(c,'M-63 -227 L-59 -250 -25 -255 -30 -231Z','#9f8c72','#596d72',3);
+  paint(c,'M-52 -246 L-45 -247 -48 -233 -55 -232Z','#c5b68e',null);
+  oval(c,-10,-238,10,10,'#86958d','#506971',3);
+  paint(c,'M131 -290 V-180 M137 -290 V-180',null,'#5c7479',2);
+  paint(c,'M123 -181 H145 L148 -169 137 -160 155 -146 151 -136 139 -147 132 -152 126 -147 115 -134 110 -142 123 -160 117 -169Z','#748984','#536971',3);
+  c.restore();
+}
+
+function reedBed(c,x,y,side,size) {
+  c.save(); c.translate(x,y); c.scale(side*size,size);
+  paint(c,'M-19 4 Q-56 -33 -67 -79 Q-41 -72 -17 -28 Q-35 -76 -28 -113 Q-5 -73 0 -21 Q1 -90 24 -141 Q26 -91 11 -28 Q33 -70 61 -83 Q52 -49 27 -17 L15 5Z','#73978a',null);
+  paint(c,'M-22 3 Q-41 -55 -57 -116 M-5 2 Q-7 -66 -1 -152 M4 1 Q27 -61 43 -105',null,'#64877d',3);
+  paint(c,'M-61 -115 Q-69 -130 -66 -143 Q-54 -141 -51 -124 Q-49 -113 -53 -107Z M-7 -144 Q-13 -163 -2 -179 Q7 -173 6 -157 L2 -144Z M39 -104 Q42 -123 55 -131 Q60 -119 48 -103Z','#7b8c80',null);
+  paint(c,'M-65 -135 L-60 -136 -55 -124 -58 -124Z M-4 -168 L1 -172 2 -164 -3 -160Z M48 -117 L53 -122 54 -118 48 -112Z','#c2b787',null);
+  paint(c,'M-32 4 Q-44 -14 -49 -36 Q-29 -25 -20 -12 Q-24 -49 -16 -65 Q-3 -34 -3 -10 Q10 -37 29 -53 Q24 -27 10 -10 L27 -15 38 -17 23 3Z','#547e73',null);
+  c.restore();
+}
+
 export function landmarks(c,g,left,right) {
+  if(QUARRY.x>left-480 && QUARRY.x<right+480) quarryWorks(c);
+  for(let i=0;i<MID_CAMPS.length;i+=2) {
+    const side=i===0?1:-1;
+    const outer=i===0?MID_CAMPS[i]:MID_CAMPS[i+1];
+    const x=outer.x-side*165;
+    if(x<left-180 || x>right+180) continue;
+    reedBed(c,x,outer.y,side,1.06);
+    reedBed(c,x+side*87,outer.y,-side,.58);
+  }
   if(W/2>left-510 && W/2<right+510) shaft(c,W/2,g.time);
   for(const x of MAP.topGates) {
     if(x<left-280 || x>right+280) continue;
@@ -197,5 +346,55 @@ export function tower(c,e,g) {
   if(!e.alive) paint(c,'M-83 -1 L-68 -18 -49 -15 -58 -45 -40 -41 -24 -19 9 -27 29 -17 58 -33 68 -23 56 -13 76 -9 85 -1Z','#637079',ink,4);
   else if(e.type==='core') core(c,e,g);
   else railTurret(c,e);
+  c.restore();
+}
+
+function crusherClaw(c, side, charge, slam) {
+  c.save();
+  c.scale(side,1);
+  c.translate(38,-58);
+  c.rotate(.16-charge*.97+slam*.52);
+  paint(c,'M-4 -10 Q8 -19 21 -11 L39 -4 35 10 17 11 -1 5Z','#895342',ink,4);
+  oval(c,24,-3,8,8,'#b58c64',ink,2.5);
+  c.translate(33,1);
+  if(side<0) c.scale(.82,.82);
+  paint(c,'M-10 -11 Q-4 -32 15 -33 Q34 -34 51 -20 L60 -9 38 -12 28 -7 13 0 6 11 -6 8Z','#cf713b',ink,4);
+  paint(c,'M-5 -13 Q2 -31 16 -30 Q33 -30 43 -21 L20 -24 5 -18Z','#ffc071',null);
+  paint(c,'M-9 2 Q-7 18 7 23 Q28 28 50 11 L55 3 32 9 17 6 13 -2Z','#ae5734',ink,4);
+  paint(c,'M14 -2 L27 -10 35 -10 32 -5 26 -4 23 0 19 0Z','#ffe6ad',null);
+  c.restore();
+}
+
+export function drawBoss(c,e,time) {
+  const charge=e.windup>0?1-.8*clamp(e.windup/.8,0,1):0;
+  const slam=clamp((e.anim||0)/.32,0,1);
+  const bob=Math.sin(time*2.8)*1.8;
+  c.save();
+  c.translate(e.x,e.y);
+  c.scale(e.face||1,1);
+  c.lineJoin='round';
+  oval(c,0,0,76,8,'#22303e48');
+  for(const side of [-1,1]){
+    c.save(); c.scale(side,1);
+    for(let i=0;i<3;i++){
+      c.save(); c.translate(14-i*13,0);
+      c.rotate(Math.sin(time*2.8+i*.9)*.022);
+      paint(c,'M22 -53 L46 -47 66 -33 72 -7 70 -1 64 -4 53 -24 34 -29 16 -36Z',i===0?'#755344':'#aa754f',ink,3.3);
+      paint(c,'M49 -40 L61 -32 67 -17 57 -28Z','#d39860',null);
+      c.restore();
+    }
+    c.restore();
+  }
+  c.translate(0,bob-charge*7+slam*14);
+  crusherClaw(c,-1,charge,slam);
+  paint(c,'M-53 -54 Q-58 -70 -40 -83 L-17 -91 19 -89 45 -76 58 -55 42 -30 19 -20 -20 -23 -44 -34Z','#76493e',ink,5);
+  // The shelved plates follow the vaulted shell and cast a dark overhang.
+  paint(c,'M-57 -54 Q-59 -70 -46 -82 L-34 -85 -28 -97 -17 -94 -6 -104 6 -96 21 -98 29 -90 43 -90 46 -79 Q59 -70 61 -54 L45 -49 25 -55 7 -48 -12 -53 -34 -47Z','#db7e42',ink,4);
+  paint(c,'M-46 -73 L-32 -82 -26 -91 -15 -88 -6 -98 8 -89 22 -91 30 -82 41 -83 46 -75 31 -75 18 -80 1 -75 -12 -80 -31 -69Z','#ffc477',null);
+  paint(c,'M-48 -57 L-36 -60 -18 -73 -14 -66 -27 -54 -35 -51Z M14 -55 L27 -66 40 -66 47 -57 35 -55 26 -59Z','#a75b3b',null);
+  paint(c,'M-20 -42 L-6 -45 5 -39 16 -44 31 -44 24 -30 10 -26 -10 -30Z','#3d4144',ink,2.5);
+  paint(c,'M-13 -39 L-5 -41 0 -37 -4 -34Z M11 -36 L17 -41 25 -41 20 -35Z',charge?'#fff4b3':'#ffb34f',null);
+  paint(c,'M-5 -29 L1 -26 4 -19 7 -28 13 -30 10 -18 3 -14 -6 -21Z','#e0ae77',ink,2);
+  crusherClaw(c,1,charge,slam);
   c.restore();
 }
