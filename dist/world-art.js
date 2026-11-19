@@ -1,4 +1,4 @@
-import {MAP, W, TEAM, QUARRY, MID_CAMPS, clamp} from './data.js';
+import {MAP, W, TEAM, PLATFORMS, clamp} from './data.js';
 import {ink, paint, oval, panel, drawSubsurface} from './base-art.js';
 
 export const wayfindingFamily='"Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif';
@@ -258,7 +258,9 @@ export function terrain(c,p) {
   c.save(); c.translate(p.x,p.y); c.lineJoin='round';
   const transform=c.getTransform();
   const h=p.kind==='floor'?Math.max(1500,p.h):p.h;
-  if(transform.f-24*transform.d>c.canvas.height || transform.f+(h+12)*transform.d<0){c.restore();return;}
+  const rootedRoof=p.id==='west-jungle-roof'||p.id==='east-jungle-roof';
+  const fringe=rootedRoof?152:p.kind==='garden'?45:12;
+  if(transform.f-24*transform.d>c.canvas.height || transform.f+(h+fringe)*transform.d<0){c.restore();return;}
   if(p.drop){
     grate(c,p.w);
     if(p.kind==='well'){
@@ -276,6 +278,8 @@ export function terrain(c,p) {
   const front=floor?17:10;
   const lip=floor?30:19;
   const w=p.w;
+  if(rootedRoof)hangingRoots(c,p);
+  if(p.kind==='garden')gardenFringe(c,p);
   const face='M0 '+front+' H'+(w-lip)+' L'+w+' '+(back+4)+' V'+(h-14)+' L'+(w-14)+' '+h+' H10 L0 '+(h-9)+'Z';
   const facePath=paint(c,face,metal?'#52697a':nest?'#856b5f':'#826965',floor?null:ink,3.8);
   c.save(); c.clip(facePath);
@@ -296,7 +300,6 @@ export function terrain(c,p) {
       }
       if(p.kind==='garden'){
         paint(c,'M-1 6 H320 V13 L281 12 253 18 215 15 181 19 117 13 82 18 42 13 14 17 -1 14Z','#557a68',null);
-        paint(c,'M68 13 Q73 27 68 31 Q61 36 63 42 M76 14 Q83 28 76 40 M222 13 Q227 25 223 30',null,'#628270',2.5);
       }
     }
     c.restore();
@@ -342,14 +345,16 @@ function shaft(c,x,t){
   c.restore();
 }
 
-function quarryWorks(c) {
-  c.save(); c.translate(QUARRY.x,QUARRY.y);
+function quarryWorks(c,p) {
+  c.save(); c.translate(p.x+p.w/2,p.y); c.scale(p.w/900,1);
   // Old extraction cuts climb up the far wall. Keep the center low and open.
-  paint(c,'M-450 28 V-105 L-422 -116 -412 -190 -378 -198 -352 -269 -298 -274 -266 -218 -224 -211 -207 -157 -173 -151 -158 -94 -82 -83 -66 -49 82 -47 122 -73 174 -82 195 -147 240 -157 259 -216 295 -222 313 -256 355 -261 378 -218 405 -211 423 -147 450 -138 V33Z','#a4a39a',null);
-  paint(c,'M-412 -179 L-370 -187 -352 -255 -331 -258 -352 -177 -395 -165 -407 -112 -430 -104Z M177 -80 L199 -138 246 -148 265 -203 286 -209 272 -140 216 -129 194 -83Z','#bcbaaa',null);
+  const rock=paint(c,'M-445 19 L-437 -4 -421 -20 -416 -39 -400 -49 -393 -83 -380 -99 -375 -147 -363 -158 -355 -205 -344 -218 -337 -251 -323 -269 -298 -274 -266 -218 -224 -211 -207 -157 -173 -151 -158 -94 -82 -83 -66 -49 82 -47 122 -73 174 -82 195 -147 240 -157 259 -216 295 -222 313 -256 347 -261 356 -243 360 -213 374 -195 379 -166 393 -147 399 -105 411 -93 416 -49 429 -34 433 -12 447 10 443 30 -438 32Z','#a4a39a',null);
+  c.save();c.clip(rock);
+  paint(c,'M-418 -44 L-393 -89 -386 -137 -370 -155 -362 -199 -345 -218 -337 -249 -322 -265 -329 -238 -334 -211 -352 -188 -358 -148 -374 -126 -381 -79 -398 -56Z M177 -80 L199 -138 246 -148 265 -203 286 -209 272 -140 216 -129 194 -83Z','#bcbaaa',null);
   paint(c,'M-440 -63 L-381 -81 -342 -74 -281 -97 -198 -108 -201 -98 -279 -84 -341 -65 -381 -70Z M212 -103 L266 -120 323 -116 379 -138 407 -132 375 -127 323 -106 269 -108Z','#8d918d',null);
   paint(c,'M290 -71 L302 -88 324 -92 319 -83 310 -81 304 -68Z M330 -99 L338 -110 348 -112 341 -101Z','#c7c59d',null);
   paint(c,'M299 -77 L305 -87 318 -89 311 -85 305 -83Z M337 -104 L340 -108 345 -110Z','#f2da9b',null);
+  c.restore();
   // A braced cable crane and suspended split bucket silhouette the west lip.
   c.translate(-313,0);
   paint(c,'M-49 -4 L-45 -32 -26 -39 -18 -223 -27 -233 -18 -249 0 -252 13 -238 3 -221 20 -39 37 -32 43 -4Z','#526f78','#49636d',3);
@@ -366,6 +371,7 @@ function quarryWorks(c) {
 
 function reedBed(c,x,y,side,size) {
   c.save(); c.translate(x,y); c.scale(side*size,size);
+  paint(c,'M-57 1 Q-46 -11 -31 -11 Q-13 -25 3 -20 Q19 -25 33 -15 Q48 -16 58 -6 L62 3Z','#728e71',null);
   paint(c,'M-19 4 Q-56 -33 -67 -79 Q-41 -72 -17 -28 Q-35 -76 -28 -113 Q-5 -73 0 -21 Q1 -90 24 -141 Q26 -91 11 -28 Q33 -70 61 -83 Q52 -49 27 -17 L15 5Z','#73978a',null);
   paint(c,'M-22 3 Q-41 -55 -57 -116 M-5 2 Q-7 -66 -1 -152 M4 1 Q27 -61 43 -105',null,'#64877d',3);
   paint(c,'M-61 -115 Q-69 -130 -66 -143 Q-54 -141 -51 -124 Q-49 -113 -53 -107Z M-7 -144 Q-13 -163 -2 -179 Q7 -173 6 -157 L2 -144Z M39 -104 Q42 -123 55 -131 Q60 -119 48 -103Z','#7b8c80',null);
@@ -386,8 +392,8 @@ function shelfFootings(c,x,y,width,side) {
   c.restore();c.restore();
 }
 
-function waterworks(c) {
-  c.save(); c.translate(W-QUARRY.x,QUARRY.y);
+function waterworks(c,p) {
+  c.save(); c.translate(p.x+p.w/2,p.y);
   // Flood-control sentinels and the curved header pipe frame the treatment bay.
   for(const [x,size] of [[-335,.72],[247,1]]){
     c.save(); c.translate(x,0); c.scale(size,size);
@@ -402,31 +408,46 @@ function waterworks(c) {
   c.restore();
 }
 
-function hangingRoots(c,x,y,side) {
-  c.save(); c.translate(x,y);c.scale(side,1);
+function hangingRoots(c,p) {
+  c.save();
+  if(p.id==='east-jungle-roof'){c.translate(p.w,0);c.scale(-1,1);}
+  // Bury the straight crown of the root mat behind the rock, inset at both
+  // beveled ends so individual fronds alone emerge below the roof.
+  const scaleX=(p.w-30)/434;
+  c.translate(15+290*scaleX,p.h-22);c.scale(scaleX,1);
   paint(c,'M-290 0 H144 L118 30 89 37 61 65 28 76 11 98 5 129 -2 156 -8 136 -1 102 10 78 42 58 57 40 35 43 3 64 -18 69 -44 98 -37 72 -19 52 8 35 -38 43 -63 54 -96 57 -120 73 -132 104 -136 77 -126 58 -108 43 -158 46 -181 61 -212 64 -190 46 -157 30 -226 35 -242 44 -269 40Z','#72958a',null);
   paint(c,'M-226 23 Q-96 25 -29 11 M-77 46 Q-41 26 5 21 M76 31 Q57 57 25 70',null,'#92aa94',3);
   c.restore();
 }
 
+function gardenFringe(c,p){
+  c.save();
+  if(p.x>W/2){c.translate(p.w,0);c.scale(-1,1);}
+  for(let x=62;x<p.w-45;x+=192){
+    c.save();c.translate(x,p.h-8);
+    paint(c,'M-7 -6 Q3 2 1 10 Q-1 18 -7 24 Q-13 31 -11 39 Q-14 34 -13 30 Q-13 23 -8 17 Q-2 9 -5 4Z M5 -7 Q14 5 11 17 Q10 24 6 28 Q10 17 7 9Z','#628270',null);
+    paint(c,'M-8 21 Q-17 14 -23 17 Q-18 23 -11 23Z M9 18 Q17 11 21 13 Q17 20 8 22Z','#73937a',null);
+    c.restore();
+  }
+  c.restore();
+}
+
+const fieldShelves=PLATFORMS.filter(p=>['quarry-pit','waterworks-basin','west-grotto','east-grotto'].includes(p.id));
+const reedGardens=PLATFORMS.filter(p=>p.id==='west-reed-camp'||p.id==='east-reed-camp');
+
 export function landmarks(c,g,left,right) {
-  if(QUARRY.x>left-480 && QUARRY.x<right+480){
-    shelfFootings(c,QUARRY.x,QUARRY.y,900,1);quarryWorks(c);
+  for(const p of fieldShelves){
+    if(p.x+p.w<left||p.x>right)continue;
+    shelfFootings(c,p.x+p.w/2,p.y,p.w,p.x<W/2?1:-1);
+    if(p.id==='quarry-pit')quarryWorks(c,p);
+    if(p.id==='waterworks-basin')waterworks(c,p);
   }
-  const worksX=W-QUARRY.x;
-  if(worksX>left-480 && worksX<right+480){
-    shelfFootings(c,worksX,QUARRY.y,900,-1);waterworks(c);
-  }
-  for(let i=0;i<MID_CAMPS.length;i+=2) {
-    const side=i===0?1:-1;
-    const outer=i===0?MID_CAMPS[i]:MID_CAMPS[i+1];
-    const x=outer.x-side*165;
-    if(x<left-850 || x>right+850) continue;
-    const grotto=side===1?5915:W-5915;
-    shelfFootings(c,grotto,MAP.jungle,380,side);
-    hangingRoots(c,grotto-side*235,MAP.upper+82,side);
-    reedBed(c,x,outer.y,side,1.06);
-    reedBed(c,x+side*87,outer.y,-side,.58);
+  for(const p of reedGardens){
+    if(p.x+p.w<left||p.x>right)continue;
+    const side=p.x<W/2?1:-1;
+    const x=side===1?p.x+80:p.x+p.w-80;
+    reedBed(c,x,p.y,side,1.06);
+    reedBed(c,x+side*87,p.y,-side,.58);
   }
   if(W/2>left-510 && W/2<right+510) shaft(c,W/2,g.time);
   for(const x of MAP.topGates) {

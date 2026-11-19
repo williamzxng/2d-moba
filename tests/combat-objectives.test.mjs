@@ -49,6 +49,28 @@ test('turret plating rewards a droid escort and only actual health damage trigge
  assert.ok(g.impact.incoming>0 && g.impact.side===1);
 });
 
+test('lane turrets release targets on other decks, and missed bolts stay near their lane',()=>{
+ for(const team of [0,1])for(const lane of [MAP.floor,MAP.upper]){
+  const g=new Game(),p=g.player;
+  const gate=g.entities.find(e=>e.team===team&&e.type==='turret'&&e.y===lane);
+  g.entities=[p,gate];p.team=1-team;p.safe=0;p.x=gate.x+45;
+  for(const y of [MAP.jungle,960,lane===MAP.upper?MAP.floor:MAP.upper]){
+   p.y=y;g.turretStep(gate,1/60);
+   assert.equal(gate.target,undefined);assert.equal(g.shots.length,0);
+  }
+  // Fire at a jumping hero, then let it escape while the bolt is in flight.
+  p.y=lane-198;g.turretStep(gate,1/60);
+  assert.equal(gate.target,p);assert.equal(g.shots.length,1);
+  const bolt=g.shots[0],hp=p.hp;
+  p.y=lane-265;
+  for(let n=0;n<60;n++)g.updateShots(1/60);
+  assert.equal(p.hp,hp);assert.equal(g.shots.length,0);
+  assert.ok(bolt.y>=lane-290);
+  p.y=lane;p.x=gate.x+TURRET_RANGE+5;g.turretStep(gate,1/60);
+  assert.equal(gate.target,undefined);
+ }
+});
+
 test('structure fire clears its muzzle at point blank and Inky reaches the outside armor',()=>{
  for(const team of [0,1])for(const type of ['core','turret']){
   const g=new Game({hero:1}),p=g.player;

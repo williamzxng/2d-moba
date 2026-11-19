@@ -1,4 +1,4 @@
-import {HEROES,W,H,PLATFORMS,PADS,MAP,getShopItems,skillStats,TURRET_RANGE,MID_CAMPS,QUARRY,clamp,distance} from './data.js';
+import {HEROES,W,H,PLATFORMS,PADS,MAP,getShopItems,skillStats,TURRET_RANGE,TURRET_LANE_HEIGHT,MID_CAMPS,QUARRY,clamp,distance} from './data.js';
 import {moveBody,standingPlatform,terrainHit,obstacleAhead,projectileEntry} from './collision.js';
 import {primaryAttack,releaseSkill,tickKit,tickGadget,applySlow,onGadgetDestroyed} from './kits.js';
 import {assignRunners,rotationInput,leadingDroid,siegePosition} from './rotations.js';
@@ -243,6 +243,7 @@ export class Game {
   let contacts;
   if(!s.timed)for(const target of this.entities){
    if(!target.alive||target.team===s.team||s.hit.has(target.id))continue;
+   if(s.owner.type==='turret'&&Math.abs(target.y-s.owner.y)>TURRET_LANE_HEIGHT)continue;
    const t=projectileEntry(x,y,dx,dy,target,s.r,motionFraction);
    if(t<limit)(contacts??=[]).push({t,target});
   }
@@ -318,6 +319,7 @@ export class Game {
   const y=e.y-(e.mountHeight??33);
   const targets=this.entities.filter(t=>{
    if(!t.alive||t.team===e.team||t.team===2||t.cloak>0||t.type==='core'||t.type==='turret')return false;
+   if(gate&&Math.abs(t.y-e.y)>TURRET_LANE_HEIGHT)return false;
    const ty=t.y-t.h*.55;
    return Math.hypot(t.x-e.x,ty-y)<range && !terrainHit(e.x,y,t.x,ty);
   });
@@ -330,7 +332,13 @@ export class Game {
   if(e.attackCD>0)return;e.attackCD=gate?.30:e.type==='sentry'?.55:.33;
   const speed=gate?1160:940;
   const muzzleX=e.x+Math.cos(e.aimAngle)*e.barrelReach,muzzleY=y+Math.sin(e.aimAngle)*e.barrelReach;
-  this.projectile(e,muzzleX,muzzleY,e.aimAngle,speed,gate?67:e.type==='sentry'?40*e.power:55,{r:gate?9:7,life:(range+45-e.barrelReach)/speed,kind:'turret'});this.emitFrom('unitFire',e,{kind:e.type});e.anim=.2;}
+  let travel=range+(gate?0:45)-e.barrelReach;
+  if(gate&&dy!==0){
+   // End missed shots at the lane boundary, including steep shots at jumping heroes.
+   const edgeY=e.y+(dy<0?-TURRET_LANE_HEIGHT-64:TURRET_LANE_HEIGHT);
+   travel=Math.min(travel,(edgeY-muzzleY)/Math.sin(e.aimAngle));
+  }
+  this.projectile(e,muzzleX,muzzleY,e.aimAngle,speed,gate?67:e.type==='sentry'?40*e.power:55,{r:gate?9:7,life:travel/speed,kind:'turret'});this.emitFrom('unitFire',e,{kind:e.type});e.anim=.2;}
  creepStep(e,dt){const target=this.entities.find(t=>t.alive&&t.type==='hero'&&distance(e,t)<120);e.vx=clamp((e.home+Math.sin(this.time*1.2+e.id)*23-e.x)*3,-60,60);this.physics(e,dt);if(target&&e.attackCD<=0){e.attackCD=1.3;this.damage(target,25,e);}}
  botInput(e,dt){
   const duel=skirmishInput(this,e);

@@ -12,7 +12,9 @@ export const HEROES = [
 export const WEAPON_POSES=[{x:12,y:87,length:53},{x:12,y:60,length:32},{x:12,y:93,length:48},{x:12,y:78,length:45},{x:12,y:87,length:36},{x:12,y:123,length:31}];
 export const W=13200,H=1935;
 export const TEAM=['#19b8ff','#ff405c'];
-export const TURRET_RANGE=830;
+export const TURRET_RANGE=800;
+// Measure lane height at a unit’s feet so tall heroes and short droids share cover.
+export const TURRET_LANE_HEIGHT=225;
 export const QUARRY={x:4150,y:1000,left:3730,right:4570,hp:3200,reward:180,allyReward:60,respawn:90};
 export const MID_CAMPS=[{x:5910,y:960},{x:6050,y:960},{x:7150,y:960},{x:7290,y:960}];
 export const MAP={name:'MOSSBITE HOLLOW',floor:1545,upper:530,jungle:1280,launchSpeed:2025,shops:[400,12800],creeps:[5810,6030,7170,7390],cores:[900,12300],topGates:[4100,9100],outerGates:[4800,8400],innerGates:[2350,10850],upperExits:[1720,11480],

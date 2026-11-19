@@ -138,7 +138,18 @@ export class Renderer {
  label(text,x,y,color='#fff1ce',size=12){const c=this.c;c.font=`700 ${size+2}px "Barlow Condensed","Bahnschrift",sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle=INK;c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);}
  landmarks(g,left,right){landmarks(this.c,g,left,right);for(const z of MAP.zones)if(z.x>left&&z.x<right)zoneMarker(this.c,z);}
  platform(p){terrain(this.c,p);}
- pad(x,t,central){const c=this.c,y=MAP.floor;rect(c,x-37,y-8,74,14,5,'#2d3e4c',INK,3);poly(c,[[x-25,y-10],[x,y-27],[x+25,y-10]],central?'#ffe386':'#bdcda1',INK,3);const phase=(t*1.4)%1;c.globalAlpha=(1-phase)*.75;poly(c,[[x-13,y-37-phase*40],[x,y-47-phase*40],[x+13,y-37-phase*40]],null,central?'#fff0b2':'#d5e3bc',3);c.globalAlpha=1;}
+ pad(x,t,central){
+  const c=this.c,light=central?'#ffdf80':'#a3f2d5';
+  c.save();c.translate(x,MAP.floor);
+  rect(c,-46,-11,92,16,6,'#304353',INK,3);
+  poly(c,[[-40,-9],[-31,-18],[31,-18],[40,-9]],'#82939a',INK,3);
+  poly(c,[[-29,-17],[0,-32],[29,-17],[20,-15],[0,-24],[-20,-15]],light,INK,2.5);
+  for(const side of [-1,1])rect(c,side*35-4,-6,8,4,2,light,null);
+  const phase=(t*1.4)%1,rise=phase*35;
+  c.globalAlpha=.8*(1-phase);
+  poly(c,[[-15,-41-rise],[0,-51-rise],[15,-41-rise]],null,light,4);
+  c.restore();
+ }
  shop(x,team,t,canShop){drawShop(this.c,x,team,t,(...args)=>this.label(...args),canShop);}
  structure(e,g){tower(this.c,e,g);if(e.alive)this.health(e,e.y-e.h-22,g);}
  health(e,y,g){const c=this.c,hero=e.type==='hero',boss=e.type==='boss',structure=['turret','core'].includes(e.type),friendly=e.team===g.player.team;
