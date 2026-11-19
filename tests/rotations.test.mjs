@@ -57,7 +57,8 @@ test('both runners farm, contest the same boss, return to their droids and threa
   if(source.tactic==='boss'&&target.type==='boss')contest.add(source.team);
   if(source.tactic==='escort'&&target.type==='turret'&&g.hasEscort(source.team,target))waveHit=true;
  };
- for(let i=0;i<60*180&&!waveHit;i++){
+ // Allow for a second escorted wave when the first one is intercepted at midfield.
+ for(let i=0;i<60*210&&!waveHit;i++){
   g.step(1/60);
   if(i%20===0)for(const h of g.entities.filter(t=>t.runner&&t.alive&&t.rotation?.stage==='escort')){
    const droidAhead=g.entities.some(d=>d.type==='droid'&&d.team===h.team&&d.alive&&Math.abs(h.y-d.y)<75&&(d.x-h.x)*(h.team?-1:1)>0&&Math.abs(d.x-h.x)<190);

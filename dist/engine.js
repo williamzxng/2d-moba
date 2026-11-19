@@ -1,5 +1,5 @@
 import {HEROES,W,H,PLATFORMS,PADS,MAP,getShopItems,skillStats,TURRET_RANGE,MID_CAMPS,QUARRY,clamp,distance} from './data.js';
-import {moveBody,standingPlatform,terrainHit,obstacleAhead} from './collision.js';
+import {moveBody,standingPlatform,terrainHit,obstacleAhead,projectileEntry} from './collision.js';
 import {primaryAttack,releaseSkill,tickKit,tickGadget,applySlow,onGadgetDestroyed} from './kits.js';
 import {assignRunners,rotationInput,leadingDroid,siegePosition} from './rotations.js';
 export class Game {
@@ -77,12 +77,17 @@ export class Game {
   if(this.creepIn<=0){for(const camp of this.camps)if(!this.entities.some(e=>e.type==='creep'&&e.alive&&e.home===camp.x&&e.homeY===camp.y))this.spawnCreep(camp.x,camp.y);this.creepIn=18;}
   for(const e of this.entities){if(!e.alive){if(e.type==='hero'){e.respawn-=dt;if(e.respawn<=0)this.revive(e);}continue;}
    e.hpTrail=Math.max(e.hp,(e.hpTrail??e.hp)-e.maxHp*dt*.45);e.landTime=Math.max(0,(e.landTime||0)-dt);e.jumpTime=Math.max(0,(e.jumpTime||0)-dt);e.hitTime=Math.max(0,(e.hitTime||0)-dt);e.castTime=Math.max(0,(e.castTime||0)-dt);e.hurt=Math.max(0,e.hurt-dt);e.slow=Math.max(0,e.slow-dt);if(e.slow<=0)e.slowScale=.6;e.stun=Math.max(0,e.stun-dt);e.shieldTime-=dt;if(e.shieldTime<=0)e.shield=0;e.attackCD=Math.max(0,e.attackCD-dt);e.anim=Math.max(0,e.anim-dt);e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);
+   const startX=e.x,startY=e.y;
    if(e.type==='hero')this.heroStep(e,dt,e.human?input:this.botInput(e,dt));
    else if(e.type==='droid')this.droidStep(e,dt);
    else if(e.type==='turret'||e.type==='core'||e.type==='sentry')this.turretStep(e,dt);
    else if(e.type==='boss')this.bossStep(e,dt);else if(e.type==='creep')this.creepStep(e,dt);else tickGadget(this,e,dt);
+   const dx=e.x-startX,dy=e.y-startY;
+   // Recalls and respawns cut directly to base.
+   const continuous=Math.abs(dx)<150&&Math.abs(dy)<150;
+   e.stepDX=continuous?dx:0;e.stepDY=continuous?dy:0;
   }
-  this.updateShots(dt);this.updateEffects(dt);this.updatePickups(dt);this.updateHealthPacks(dt);
+  this.updateShots(dt,true);this.updateEffects(dt);this.updatePickups(dt);this.updateHealthPacks(dt);
   if(!this.spectate){
    if(this.player.alive)this.follow=this.player;
    else if(!this.follow.alive){
@@ -198,25 +203,67 @@ export class Game {
   this.fx('explosion',s.x,s.y,s.team,.5,s.explode);
   this.emit('blast',{x:s.x,y:s.y});
  }
- updateShots(dt){for(const s of this.shots){if(s.impact){this.stepDynamite(s,dt);continue;}s.px=s.x;s.py=s.y;const travel=s.remaining===undefined?dt:Math.min(dt,s.remaining/(Math.hypot(s.vx,s.vy)||1));if(s.remaining===undefined)s.life-=dt;else s.remaining=Math.max(0,s.remaining-Math.hypot(s.vx,s.vy)*travel);if(!s.resting){s.vy+=(s.gravity||0)*travel;s.x+=s.vx*travel;s.y+=s.vy*travel;const wall=terrainHit(s.px,s.py,s.x,s.y);if(wall){s.x=wall.x;s.y=wall.y-1;if(s.timed){s.resting=true;s.vx=0;s.vy=0;}else s.life=0;}}
-   for(const t of this.entities){if(s.timed||s.life<=0||!t.alive||t.team===s.team||s.hit.has(t.id))continue;const cx=t.x,cy=this.targetY(t,s.y);const dx=s.x-s.px,dy=s.y-s.py,l=dx*dx+dy*dy,q=l?clamp(((cx-s.px)*dx+(cy-s.py)*dy)/l,0,1):0;
-    if(Math.hypot(s.px+dx*q-cx,s.py+dy*q-cy)<t.r+s.r){s.hit.add(t.id);if(s.explode){s.life=0;break;}this.damage(t,s.damage,s.owner,s.primary?'primary':'ability');applySlow(t,s.slow||0);if(s.knock){t.vx=Math.sign(s.vx)*s.knock;t.vy=-240;t.stun=.35;}
-     if(s.flak){
-      const impactX=s.px+dx*q,impactY=s.py+dy*q;
-      for(const other of this.entities){
-       if(other===t||!other.alive||other.team===s.team||this.coreLocked(other))continue;
-       const otherY=this.targetY(other,impactY);
-       if(Math.hypot(other.x-impactX,otherY-impactY)<95&&!terrainHit(impactX,impactY,other.x,otherY))
-        this.damage(other,s.damage*.25*s.flak,s.owner,'primary');
-      }
-      this.fx('explosion',impactX,impactY,s.team,.25,95);
+ // A projectile consumes contacts in travel order, up to the first piece of cover.
+ traceShot(s,endX,endY,motionFraction){
+  const x=s.x,y=s.y,dx=endX-x,dy=endY-y;
+  const wall=terrainHit(x,y,endX,endY,s.r);
+  const limit=wall?.t??Infinity;
+  let contacts;
+  if(!s.timed)for(const target of this.entities){
+   if(!target.alive||target.team===s.team||s.hit.has(target.id))continue;
+   const t=projectileEntry(x,y,dx,dy,target,s.r,motionFraction);
+   if(t<limit)(contacts??=[]).push({t,target});
+  }
+  if(contacts){
+   contacts.sort((a,b)=>a.t-b.t);
+   for(const {t,target} of contacts){
+    if(!target.alive)continue;
+    s.x=x+dx*t;s.y=y+dy*t;s.hit.add(target.id);
+    if(s.explode){s.life=0;return;}
+    this.damage(target,s.damage,s.owner,s.primary?'primary':'ability');
+    applySlow(target,s.slow||0);
+    if(s.knock){target.vx=Math.sign(s.vx)*s.knock;target.vy=-240;target.stun=.35;}
+    if(s.flak){
+     for(const other of this.entities){
+      if(other===target||!other.alive||other.team===s.team||this.coreLocked(other))continue;
+      const otherY=this.targetY(other,s.y);
+      if(Math.hypot(other.x-s.x,otherY-s.y)<95&&!terrainHit(s.x,s.y,other.x,otherY))
+       this.damage(other,s.damage*.25*s.flak,s.owner,'primary');
      }
-     if(s.extraHits>0){s.extraHits--;continue;}
-     if(!s.pierce){s.x=s.px+dx*q;s.y=s.py+dy*q;s.life=0;break;}}
+     this.fx('explosion',s.x,s.y,s.team,.25,95);
+    }
+    this.fx('contactSpark',s.x,s.y,s.team,.16,16,{angle:Math.atan2(s.vy,s.vx)});
+    if(s.extraHits>0)s.extraHits--;
+    else if(!s.pierce){s.life=0;s.endedOnUnit=true;return;}
+   }
+  }
+  s.x=wall?wall.x:endX;s.y=wall?wall.y:endY;
+  if(wall){
+   if(s.timed){s.resting=true;s.vx=0;s.vy=0;}
+   else s.life=0;
+  }
+ }
+ updateShots(dt,movingTargets=false){for(const s of this.shots){
+   if(s.impact){this.stepDynamite(s,dt);continue;}
+   s.px=s.x;s.py=s.y;
+   if(s.barrelStart){
+    const muzzleX=s.x,muzzleY=s.y;
+    s.x=s.barrelStart.x;s.y=s.barrelStart.y;s.barrelStart=null;
+    this.traceShot(s,muzzleX,muzzleY,0);
+   }
+   if(s.life>0){
+    const speed=Math.hypot(s.vx,s.vy);
+    const travel=s.remaining===undefined?Math.min(dt,s.life):Math.min(dt,s.remaining/(speed||1));
+    if(!s.resting){
+     s.vy+=(s.gravity||0)*travel;
+     this.traceShot(s,s.x+s.vx*travel,s.y+s.vy*travel,movingTargets&&dt>0?travel/dt:0);
+    }
+    if(s.remaining===undefined)s.life-=dt;
+    else s.remaining=Math.max(0,s.remaining-speed*travel);
    }
    if(s.remaining!==undefined && s.remaining<.001)s.life=0;
    if(s.y>MAP.floor||s.x<0||s.x>W)s.life=0;
-   if(s.life<=0&&!s.explode)this.fx('trailEnd',s.x,s.y,s.team,.16,s.kind==='water'?17:12,{kind:s.kind,angle:Math.atan2(s.vy,s.vx)});
+   if(s.life<=0&&!s.explode&&!s.endedOnUnit)this.fx('trailEnd',s.x,s.y,s.team,.16,s.kind==='water'?17:12,{kind:s.kind,angle:Math.atan2(s.vy,s.vx)});
    if(s.life<=0&&s.explode&&!s.exploded){s.exploded=true;this.areaDamage(s.owner,s.x,s.y,s.explode,s.damage);if(s.stun)for(const t of this.enemies(s.owner,1000))if(Math.hypot(t.x-s.x,t.y-t.h*.5-s.y)<s.explode)t.stun=s.stun;this.fx(s.kind==='orb'?'shock':'explosion',s.x,s.y,s.team,.5,s.explode);if(s.cluster)for(let k=-1;k<=1;k++){this.areaDamage(s.owner,s.x+k*60,s.y+10,65,s.damage*.2);this.fx('explosion',s.x+k*60,s.y+10,s.team,.6,45);}this.emit('blast',{x:s.x,y:s.y});}
   }this.shots=this.shots.filter(s=>s.life>0);
  }

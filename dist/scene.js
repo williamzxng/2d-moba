@@ -54,7 +54,16 @@ function recallFlash(c,f,p,still) {
 
 export class Renderer {
  constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.width=0;this.height=0;this.scale=1;this.offsetX=0;this.offsetY=0;this.dpr=1;this.teamPainter=new TeamPainter();this.motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');}
- resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(w===this.width&&h===this.height&&dpr===this.dpr)return;this.width=w;this.height=h;this.dpr=dpr;this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.scale=WORLD_ZOOM*Math.max(w/1524,h/852);}
+ resize(){
+  const w=innerWidth,h=innerHeight;
+  // Limit the full-screen world raster on 4K and Retina displays. DOM HUD stays native.
+  const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(4_150_000/Math.max(1,w*h)));
+  if(w===this.width&&h===this.height&&dpr===this.dpr)return;
+  this.width=w;this.height=h;this.dpr=dpr;
+  this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);
+  this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';
+  this.scale=WORLD_ZOOM*Math.max(w/1524,h/852);
+ }
  screenToWorld(x,y){return{x:(x-this.offsetX)/this.scale,y:(y-this.offsetY)/this.scale};}
  background(g){backdrop(this.c,this.width,this.height,g.camera);}
  render(g,dt,menu=false){this.resize();const c=this.c,w=this.width,h=this.height,s=this.scale,t=g.time,e=g.follow,vw=w/s,vh=h/s;
@@ -177,7 +186,15 @@ export class Renderer {
  }
  effect(f,t){const c=this.c,p=clamp(1-f.life/f.maxLife,0,1),fade=Math.min(1,f.life*5),team=TEAM[f.team]||'#eee1b4';c.save();c.globalAlpha=fade;
   if(kitEffect(c,f,t)){c.restore();return;}
-  if(f.type==='trailEnd'){
+  if(f.type==='contactSpark'){
+   c.translate(f.x,f.y);c.rotate(f.angle);c.globalAlpha=1-p;
+   star(c,0,0,15*(1-p*.55),5,'#fff6d3',0,.38,'#e87742',2);
+   for(const angle of [2.45,3.8]){
+    const d=10+11*p;
+    line(c,Math.cos(angle)*d,Math.sin(angle)*d,Math.cos(angle)*(d+6),Math.sin(angle)*(d+6),'#ffd37c',2);
+   }
+  }
+  else if(f.type==='trailEnd'){
    c.translate(f.x,f.y);c.rotate(f.angle);
    const radius=f.r*(.65+Math.sin(p*Math.PI)*.4),water=f.kind==='water';
    const ink=water?'#88efff':f.kind==='star'?'#edc6ff':team;

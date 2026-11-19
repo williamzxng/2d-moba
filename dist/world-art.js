@@ -158,7 +158,7 @@ function hollowBackdrop(c,width,camera) {
   const low=ease((camera.y-1120)/365);
   c.save(); c.globalAlpha=enclosure;
   // The roof belongs to an elevation. A wide view can see the sky above it.
-  const roof=clamp(380+(MAP.upper-camera.y)*.43,-105,640);
+  const roof=clamp(380+(MAP.upper-camera.y)*.59,-220,640);
   c.beginPath();c.moveTo(0,roof);
   for(let x=0;x<=width+80;x+=70){
     const ripple=Math.sin((x+camera.x*.21)*.012)*13+Math.sin((x+camera.x*.21)*.031)*6;
@@ -170,7 +170,7 @@ function hollowBackdrop(c,width,camera) {
   air.addColorStop(.52,palette([150,191,174],[204,174,140],copper));
   air.addColorStop(1,palette([115,152,145],[111,155,162],low));
   c.fillStyle=air;c.fillRect(0,0,width,760);
-  const offset=(camera.y-880)*.09;
+  const offset=(camera.y-880)*.22;
 
   bands(width,camera.x*.14,592,(i,x)=>{
     c.save(); c.translate(x,-offset);
@@ -195,6 +195,41 @@ function hollowBackdrop(c,width,camera) {
   bands(width,camera.x*.34,910,(i,x)=>{
     c.save();c.translate(x,705-offset*2+Math.sin(i*1.4)*18);
     paint(c,'M-3 65 L-3 26 42 36 68 17 76 -5 101 -7 123 -31 142 -35 151 -59 177 -65 198 -81 237 -78 261 -62 286 -59 304 -36 337 -29 360 -11 419 0 446 -11 489 -9 520 -24 546 -18 582 3 618 8 642 3 662 -18 686 -22 705 -44 730 -46 750 -41 769 -48 809 -20 839 -27 875 8 913 19 V200 H-3Z',palette([96,134,128],[139,133,112],copper),null);
+    c.restore();
+  });
+  c.restore();
+}
+
+function lowerChannel(c,width,camera){
+  // The spillway is visible through the jungle long before its water reaches
+  // eye level. Its rear wall, waterfalls and nearer bank rise at different rates.
+  const distance=MAP.floor-camera.y;
+  const waterline=310+distance*.59;
+  if(waterline>995)return;
+  const fade=ease((990-waterline)/204);
+  const copper=ease(1-Math.abs(camera.x-QUARRY.x)/1800);
+  c.save(); c.globalAlpha=fade;
+  const lowAir=c.createLinearGradient(0,waterline-221,0,waterline+14);
+  lowAir.addColorStop(0,'rgba(83,125,134,0)');
+  lowAir.addColorStop(.72,'rgba(105,159,163,.65)');
+  lowAir.addColorStop(1,'rgba(116,176,176,.92)');
+  c.fillStyle=lowAir;c.fillRect(0,waterline-221,width,243);
+  const back=309+distance*.37;
+  bands(width,camera.x*.235,686,(i,x)=>{
+    c.save();c.translate(x,back);
+    paint(c,'M-4 104 V-33 L34 -39 62 -55 103 -58 115 -82 158 -87 183 -110 221 -113 247 -91 274 -84 302 -59 351 -44 374 -48 408 -35 442 -46 471 -39 512 -55 571 -58 583 -81 641 -82 683 -101 689 -102 V110Z',palette([111,147,144],[149,148,133],copper),null);
+    paint(c,'M52 -40 L71 -49 112 -51 126 -74 156 -76 175 -91 186 -92 170 -70 137 -65 125 -44 88 -39Z M413 -25 L444 -34 469 -28 509 -41 543 -43 513 -36 468 -19 445 -24Z','#a3b7a5',null);
+    // Broad cascades sit in recesses, exposing streaks of mineral behind them.
+    paint(c,'M291 -61 L307 -55 310 -22 307 -3 313 38 309 81 288 82 291 49 288 11 293 -17Z','#9ebec0',null);
+    paint(c,'M297 -55 L302 -52 301 -19 298 2 303 40 300 67 298 42 294 6Z','#bbd3ca',null);
+    c.restore();
+  });
+  const water=c.createLinearGradient(0,waterline,0,waterline+140);
+  water.addColorStop(0,'#87c3ba');water.addColorStop(.38,'#6da8af');water.addColorStop(1,'#557e91');
+  c.fillStyle=water;c.fillRect(0,waterline,width,Math.max(2,760-waterline));
+  bands(width,camera.x*.31,538,(i,x)=>{
+    c.save();c.translate(x,waterline);
+    paint(c,'M8 6 L74 4 112 6 69 8Z M160 15 L233 12 253 14 199 16Z M351 9 L394 7 419 8 383 10Z M276 42 L330 40 351 42 306 44Z','#bdd5c7',null);
     c.restore();
   });
   c.restore();
@@ -241,6 +276,7 @@ function paintDistantLandscape(c,w,h,camera) {
     c.restore();
   });
   hollowBackdrop(c,width,camera);
+  lowerChannel(c,width,camera);
   c.restore();
 }
 
@@ -271,8 +307,9 @@ export function backdrop(c, width, height, camera) {
     cached = {canvas, brush, width:plateWidth, x:Infinity, y:Infinity};
     landscapePlates.set(c, cached);
   }
-  // Hysteresis keeps a quiet camera from repeatedly dirtying the plate.
-  if (Math.abs(camera.x-cached.x) >= 4 || Math.abs(camera.y-cached.y) >= 3) {
+  // Between plate paints, translate the overscanned bitmap at an average
+  // parallax speed. The live camera stays smooth even through a rapid descent.
+  if (Math.abs(camera.x-cached.x) >= 32 || Math.abs(camera.y-cached.y) >= 24) {
     paintDistantLandscape(cached.brush, plateWidth, plateHeight, camera);
     cached.brush.fillStyle = 'rgba(211,225,215,.08)';
     cached.brush.fillRect(0,0,plateWidth,plateHeight);
@@ -282,7 +319,9 @@ export function backdrop(c, width, height, camera) {
   c.save();
   c.imageSmoothingEnabled = true;
   c.imageSmoothingQuality = 'medium';
-  c.drawImage(cached.canvas,0,0,width,height);
+  const scale=height/760,overscan=height*.022;
+  const dx=(cached.x-camera.x)*.21*scale,dy=(cached.y-camera.y)*.39*scale;
+  c.drawImage(cached.canvas,-overscan+dx,-overscan+dy,width+2*overscan,height+2*overscan);
   c.restore();
 }
 
@@ -353,8 +392,40 @@ function solidTop(c,p,front,back,lip) {
   paint(c,'M'+(w-leftCorner)+' '+front+' L'+w+' '+(back+4)+' V'+(back+13)+' L'+(w-leftCorner)+' '+(front+7)+'Z','#475966',ink,1.5);
 }
 
+function cutaway(c,left,right){
+  // This is the exposed face beneath the lane. A sealed service main runs
+  // between the clay and slate beds and continues through the retaining walls.
+  const start=Math.floor(left/640),end=Math.ceil(right/640);
+  c.fillStyle='#4d515e';c.fillRect(left,182,right-left,1240);
+  for(let i=start;i<end;i++){
+    c.save();c.translate(i*640,0);
+    if(i%2){c.translate(640,0);c.scale(-1,1);}
+    paint(c,'M-1 148 L70 129 118 133 184 162 244 165 309 146 393 153 443 129 488 115 555 130 603 113 641 117 V234 L578 241 504 229 449 242 407 270 340 267 304 277 245 261 186 265 118 233 61 225 -1 241Z','#685d64',null);
+    paint(c,'M-1 178 L74 153 122 159 183 180 233 181 259 175 239 188 180 194 109 170 75 166 -1 190Z M398 174 L459 145 488 136 534 144 506 147 488 144 456 157 423 177Z','#937569',null);
+    paint(c,'M-1 303 L63 286 108 292 132 278 201 293 262 291 318 304 367 297 401 272 463 256 504 260 551 245 595 258 641 250 V349 L574 362 525 350 455 367 411 386 348 388 298 403 214 381 169 389 88 357 42 358 -1 373Z','#50525d',null);
+    paint(c,'M-1 449 L50 431 118 439 193 420 244 424 294 402 339 415 374 409 416 435 465 440 521 428 584 442 641 427 V1150 H-1Z','#3e4855',null);
+    paint(c,'M-1 488 L79 472 119 483 191 463 244 472 268 461 295 453 315 459 275 480 244 489 189 480 132 500 83 487 -1 508Z M370 446 L405 457 440 455 465 465 438 468 402 468Z','#505663',null);
+    // A few fractured joints break across the bedding rather than tiling as a grid.
+    paint(c,'M130 136 L141 161 133 182 147 209 143 241 M371 298 L346 323 347 338 325 359 M499 442 L516 466 511 486 539 523',null,'#58535b',3);
+    c.restore();
+  }
+  c.fillStyle='#3e4855';c.fillRect(left,1110,right-left,400);
+  c.fillStyle='#434a56';c.fillRect(left,302,right-left,26);
+  c.fillStyle='#737979';c.fillRect(left,307,right-left,10);
+  c.fillStyle='#8b8b80';c.fillRect(left,307,right-left,2);
+  for(let x=Math.floor(left/420)*420;x<right+24;x+=420){
+    c.save();c.translate(x,311);
+    paint(c,'M-12 -8 L10 -8 15 -3 V10 L9 13 H-10 L-15 8 V-3Z','#525e65','#3b444f',2.5);
+    paint(c,'M-7 -5 H7 V-2 H-7Z','#a09c86',null);
+    c.restore();
+  }
+}
+
 export function terrain(c,p) {
   c.save(); c.translate(p.x,p.y); c.lineJoin='round';
+  const transform=c.getTransform();
+  const h=p.kind==='floor'?Math.max(1500,p.h):p.h;
+  if(transform.f-24*transform.d>c.canvas.height || transform.f+(h+12)*transform.d<0){c.restore();return;}
   if(p.drop){
     grate(c,p.w);
     if(p.kind==='well'){
@@ -371,11 +442,12 @@ export function terrain(c,p) {
   const back=floor?-20:nest?-12:-11;
   const front=floor?17:10;
   const lip=floor?30:19;
-  const w=p.w,h=p.h;
+  const w=p.w;
   const face='M0 '+front+' H'+(w-lip)+' L'+w+' '+(back+4)+' V'+(h-14)+' L'+(w-14)+' '+h+' H10 L0 '+(h-9)+'Z';
   const facePath=paint(c,face,metal?'#52697a':nest?'#856b5f':'#826965',ink,3.8);
   c.save(); c.clip(facePath);
   const [left,right]=visibleSpan(c,w);
+  if(floor) cutaway(c,left,right);
   for(let i=Math.floor(left/320);i<=Math.ceil(right/320);i++){
     c.save(); c.translate(i*320,front);
     if(metal) {
@@ -393,7 +465,6 @@ export function terrain(c,p) {
         paint(c,'M-1 6 H320 V13 L281 12 253 18 215 15 181 19 117 13 82 18 42 13 14 17 -1 14Z','#557a68',null);
         paint(c,'M68 13 Q73 27 68 31 Q61 36 63 42 M76 14 Q83 28 76 40 M222 13 Q227 25 223 30',null,'#628270',2.5);
       }
-      if(floor) paint(c,'M0 142 L70 117 131 135 222 125 268 113 320 121 320 155 262 151 221 171 141 174 74 150 0 184Z','#705d64',null);
     }
     c.restore();
   }

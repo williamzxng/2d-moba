@@ -1,19 +1,18 @@
-import {H,clamp} from './data.js';
+import {clamp} from './data.js';
 
-export const WORLD_ZOOM = .5;
+export const WORLD_ZOOM=.75;
 
 export function followCamera(camera,hero,vw,vh,dt){
- const jumpFrame=vh*WORLD_ZOOM;
- const anchor=hero.y-hero.h*.6;
- const cut=camera.subject!==hero.id||Math.abs(hero.x-camera.x)>vw*.5||Math.abs(anchor-camera.y)>jumpFrame;
+ const anchor=hero.y-hero.h*.62;
+ const cut=camera.subject!==hero.id||Math.abs(hero.x-camera.x)>vw*.5||Math.abs(anchor-camera.y)>vh*.7;
  camera.x=hero.x;
  camera.subject=hero.id;
- if(cut)camera.y=hero.y-jumpFrame*.21;
- const delta=anchor-(camera.y+jumpFrame*.09);
- const slack=jumpFrame*.15;
- const travel=Math.sign(delta)*Math.max(0,Math.abs(delta)-slack);
- const eased=camera.y+travel*(1-Math.exp(-dt*7));
- const framed=clamp(eased,anchor-jumpFrame*.36,anchor+jumpFrame*.34);
- camera.y=clamp(framed,jumpFrame/2,Math.max(jumpFrame/2,H-vh/2));
+ if(cut){camera.y=anchor;return camera;}
+ const delta=anchor-camera.y;
+ // Let short airborne movements breathe. On landing, settle onto the body.
+ const slack=hero.grounded?0:vh*.035;
+ const shift=Math.sign(delta)*Math.max(0,Math.abs(delta)-slack);
+ const eased=camera.y+shift*(1-Math.exp(-dt*10));
+ camera.y=clamp(eased,anchor-vh*.12,anchor+vh*.12);
  return camera;
 }

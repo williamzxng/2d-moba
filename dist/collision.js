@@ -17,23 +17,51 @@ export function moveBody(e,dt,drop=false,gravity=1800){
  if(e.y>H+100){e.y=MAP.floor;e.vy=0;}
  if(e.y-e.h<8){e.y=e.h+8;e.vy=Math.max(0,e.vy);}
 }
-// Earliest intersection of a line with solid terrain; thin walkways do not block fire.
-export function terrainHit(x1,y1,x2,y2,radius=0,catchGrates=false){let nearest=null;
+// Entry time along a finite segment, including a start inside the bounds.
+function boxEntry(x,y,dx,dy,left,top,right,bottom){
+ if(Math.max(x,x+dx)<left||Math.min(x,x+dx)>right||
+    Math.max(y,y+dy)<top||Math.min(y,y+dy)>bottom)return Infinity;
+ const nearX=dx===0?-Infinity:((dx>0?left:right)-x)/dx;
+ const farX=dx===0?Infinity:((dx>0?right:left)-x)/dx;
+ const nearY=dy===0?-Infinity:((dy>0?top:bottom)-y)/dy;
+ const farY=dy===0?Infinity:((dy>0?bottom:top)-y)/dy;
+ const entry=Math.max(0,nearX,nearY);
+ return entry<=Math.min(1,farX,farY)?entry:Infinity;
+}
+
+// Each weapon can hit the body from boots to shoulders and the visible head.
+// Wings, ears, tails and held weapons extend beyond these damageable parts.
+const heads=[[21,98,24,23],[2,58,28,32],[44,52,29,23],[26,89,23,24],[0,89,31,29],[5,83,22,22]];
+export function projectileEntry(x,y,dx,dy,target,radius,motionFraction=0){
+ const mx=motionFraction?(target.stepDX||0):0,my=motionFraction?(target.stepDY||0):0;
+ x-=target.x-mx;y-=target.y-my;dx-=mx*motionFraction;dy-=my*motionFraction;
+ let width=target.r,height=target.h;
+ if(target.type==='droid'){
+  width=Math.max(width,target.siege?37:30);
+  height=Math.max(height,target.siege?82:48);
+ }
+ let entry=boxEntry(x,y,dx,dy,-width-radius,-height-radius,width+radius,radius);
+ if((target.type==='hero'||target.type==='decoy')&&heads[target.def]){
+  const [forward,up,rx,ry]=heads[target.def],cx=forward*(target.face||1);
+  entry=Math.min(entry,boxEntry(x,y,dx,dy,cx-rx-radius,-up-ry-radius,cx+rx+radius,-up+ry+radius));
+ }
+ return entry;
+}
+
+export function terrainHit(x,y,x2,y2,radius=0,catchGrates=false){
+ const dx=x2-x,dy=y2-y;
+ let best=Infinity,surface=null;
  for(const p of PLATFORMS){
-  const dx=x2-x1,dy=y2-y1;
-  if(!p.solid){
-   if(catchGrates&&dy>0&&y1+radius<=p.y+.01&&y2+radius>=p.y){
-    const t=Math.max(0,(p.y-radius-y1)/dy),x=x1+dx*t;
-    if(x>=p.x-radius&&x<=p.x+p.w+radius&&(!nearest||t<nearest.t))nearest={x,y:p.y-radius,t,p};
-   }
-   continue;
+  let t;
+  if(p.solid)t=boxEntry(x,y,dx,dy,p.x-radius,p.y-radius,p.x+p.w+radius,p.y+p.h+radius);
+  else{
+   if(!catchGrates||dy<=0||y+radius>p.y+.01||y2+radius<p.y)continue;
+   t=Math.max(0,(p.y-radius-y)/dy);
+   const at=x+dx*t;
+   if(at<p.x-radius||at>p.x+p.w+radius)continue;
   }
-  let lo=0,hi=1;
-  for(const [start,delta,min,max] of [[x1,dx,p.x-radius,p.x+p.w+radius],[y1,dy,p.y-radius,p.y+p.h+radius]]){
-   if(Math.abs(delta)<.00001){if(start<min||start>max){lo=2;break;}}
-   else{let a=(min-start)/delta,b=(max-start)/delta;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);}
-  }
-  if(lo<=hi&&lo>=0&&lo<=1&&(!nearest||lo<nearest.t))nearest={x:x1+dx*lo,y:y1+dy*lo,t:lo,p};
- }return nearest;
+  if(t<best){best=t;surface=p;}
+ }
+ return surface?{x:x+dx*best,y:y+dy*best,t:best,p:surface}:null;
 }
 export function obstacleAhead(e,move){const x=e.x+Math.sign(move)*(e.r*.65+28);return PLATFORMS.some(p=>p.solid&&p.kind!=='floor'&&x>p.x&&x<p.x+p.w&&e.y>p.y+5&&e.y-e.h<p.y+p.h&&e.y-p.y<180);}

@@ -12,7 +12,7 @@ The arena is 13,200 × 1,935 units. Zip travels from the shop to mid in about 20
 
 Six health caches heal wounded heroes and respawn in 16–20 seconds. Two crown caches restore 420 health. Four neutral critters also reward health when defeated. Bots jump and advance when cover blocks their shots, and follow the expanded lane/launcher/drop routes. The fixed-step simulation catches up through ordinary rendering hitches so travel time remains consistent.
 
-The camera centers the followed hero horizontally, including at both bases. The wider view shows twice the previous distance on each axis. Small jumps stay inside the vertical dead zone and launcher trips pan smoothly. The minimap tracks the same frame as the arena.
+The camera centers on the followed hero’s torso, including at both bases. The arena renders at 75% of the original scale. Short jumps have a small vertical dead zone, and the camera eases back to center on landing. The minimap tracks the same frame as the arena.
 
 Press M for a paused route map showing terrain rules, launchers, caches, shops and objectives. The four-button action dock sits above segmented health, with the F recall switch beside it. Hero eliminations appear below the team portraits. While waiting to respawn, use the on-screen arrows or Left / Right to follow a living teammate. E opens Field Supply on the right at base. Each hero has two skill rows and a weapon row of their own, alongside a shared utility row. Hover or focus a card to inspect its effect, then click to buy. Choose up to three upgrades per row and buy two tiers of each. The clock and health bar stay anchored as the battle continues.
 

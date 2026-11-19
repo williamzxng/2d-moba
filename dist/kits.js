@@ -28,7 +28,6 @@ export function primaryAttack(g,e){
   }
   return;
  }
- if(terrainHit(origin.x,origin.y,muzzle.x,muzzle.y))return;
  if(d.id==='mox'||d.id==='luma'){
   const friendly=d.id==='luma';
   const aim={x:muzzle.x+dx*remaining,y:muzzle.y+dy*remaining};
@@ -62,7 +61,7 @@ export function primaryAttack(g,e){
   return;
  }
  const projectile={
-  life:remaining/d.shotSpeed,remaining,r:d.id==='bront'?9:5,
+  life:remaining/d.shotSpeed,remaining,barrelStart:origin,r:d.id==='bront'?9:5,
   kind:d.id==='bront'?'rocket':d.id==='nova'?'water':'bullet',primary:true
  };
  g.projectile(e,muzzle.x,muzzle.y,shotAngle,d.shotSpeed,s.damage,{...projectile,extraHits:d.id==='rook'?pattern:0,flak:d.id==='bront'?pattern:0});
