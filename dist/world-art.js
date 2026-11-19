@@ -33,13 +33,13 @@ function ease(value) {
 
 function ringedMoon(c,x,y) {
   c.save();c.translate(x,y);c.rotate(-.28);
-  oval(c,0,0,118,24,null,'#eecfbb',5.4);
-  oval(c,0,0,109,21,null,'#f8e5c6',2);
-  oval(c,0,0,48,48,'#eed6b7');
-  paint(c,'M-40 -25 Q-21 -37 -2 -35 Q12 -33 25 -39 Q39 -29 44 -16 Q28 -19 11 -13 Q-13 -7 -45 -14Z','#e2bba7',null);
-  paint(c,'M-43 17 Q-17 28 4 21 Q29 13 45 18 Q37 36 19 43 Q0 39 -12 45 Q-33 37 -43 17Z','#d8ab9f',null);
+  oval(c,0,0,118,24,null,'#ffd290',5.4);
+  oval(c,0,0,109,21,null,'#ffe7b1',2);
+  oval(c,0,0,48,48,'#ffe1a4');
+  paint(c,'M-40 -25 Q-21 -37 -2 -35 Q12 -33 25 -39 Q39 -29 44 -16 Q28 -19 11 -13 Q-13 -7 -45 -14Z','#f2ac86',null);
+  paint(c,'M-43 17 Q-17 28 4 21 Q29 13 45 18 Q37 36 19 43 Q0 39 -12 45 Q-33 37 -43 17Z','#d98b88',null);
   c.beginPath();c.ellipse(0,0,118,24,0,0,Math.PI);
-  c.strokeStyle='#f5e0b9';c.lineWidth=6;c.stroke();
+  c.strokeStyle='#fff0bd';c.lineWidth=6;c.stroke();
   c.restore();
 }
 
@@ -47,13 +47,13 @@ function relayDishes(c,x,y) {
   c.save();c.translate(x,y);
   for(const [dx,dy,size] of [[-147,8,.52],[125,13,.42],[0,0,1]]){
     c.save();c.translate(dx,dy);c.scale(size,size);
-    paint(c,'M-43 8 L-32 -5 -25 -61 -13 -81 2 -76 7 -9 35 -2 42 8Z','#728f9b',null);
-    paint(c,'M-15 -66 L-47 -111 -43 -117 -3 -75 22 -107 28 -105 8 -58Z','#799a9e',null);
+    paint(c,'M-43 8 L-32 -5 -25 -61 -13 -81 2 -76 7 -9 35 -2 42 8Z','#7295aa',null);
+    paint(c,'M-15 -66 L-47 -111 -43 -117 -3 -75 22 -107 28 -105 8 -58Z','#78a5ac',null);
     c.translate(-4,-89);c.rotate(-.34);
-    paint(c,'M-88 -34 Q-3 8 84 -34 Q63 12 11 25 Q-40 30 -74 -8Z','#79949e',null);
-    paint(c,'M-88 -34 Q-4 -6 84 -34 Q9 13 -63 -18Z','#c9d0bb',null);
-    paint(c,'M-60 -25 L-3 -71 57 -26 M-3 -71 V-15',null,'#8caaa8',3.1);
-    oval(c,-3,-70,5,5,'#e6bb8d');c.restore();
+    paint(c,'M-88 -34 Q-3 8 84 -34 Q63 12 11 25 Q-40 30 -74 -8Z','#769eae',null);
+    paint(c,'M-88 -34 Q-4 -6 84 -34 Q9 13 -63 -18Z','#dce5bc',null);
+    paint(c,'M-60 -25 L-3 -71 57 -26 M-3 -71 V-15',null,'#8ebbb8',3.1);
+    oval(c,-3,-70,5,5,'#ffcd83');c.restore();
   }
   c.restore();
 }
@@ -61,11 +61,11 @@ function relayDishes(c,x,y) {
 function orbitalDock(c,x,y){
   c.save();c.translate(x,y);
   // Civilian tilt-wing freighter moored to an asymmetric elevator gantry.
-  paint(c,'M-37 6 H110 L103 -7 68 -18 59 -85 50 -95 48 -155 37 -165 30 -154 28 -81 10 -65 2 -19 -24 -10Z','#79939e',null);
-  paint(c,'M37 -143 H43 V-107 H37Z M21 -63 L43 -75 47 -43 36 -48 19 -28Z','#a4b4ae',null);
-  paint(c,'M-98 -94 L-75 -96 -56 -106 -37 -107 -19 -134 -8 -139 -12 -108 49 -105 63 -99 88 -94 99 -86 71 -82 51 -84 14 -78 -5 -59 -16 -58 -9 -82 -64 -81 -89 -85Z','#829aa3',null);
-  paint(c,'M-82 -92 L-54 -101 -36 -101 -32 -97 40 -99 57 -95 39 -91 -38 -92 -62 -87Z','#c8c8b1',null);
-  paint(c,'M-60 -84 L-54 -78 -23 -76 -15 -82Z M16 -83 L36 -82 43 -87 22 -87Z','#677f90',null);
+  paint(c,'M-37 6 H110 L103 -7 68 -18 59 -85 50 -95 48 -155 37 -165 30 -154 28 -81 10 -65 2 -19 -24 -10Z','#7497ac',null);
+  paint(c,'M37 -143 H43 V-107 H37Z M21 -63 L43 -75 47 -43 36 -48 19 -28Z','#afc9bb',null);
+  paint(c,'M-98 -94 L-75 -96 -56 -106 -37 -107 -19 -134 -8 -139 -12 -108 49 -105 63 -99 88 -94 99 -86 71 -82 51 -84 14 -78 -5 -59 -16 -58 -9 -82 -64 -81 -89 -85Z','#83a9b4',null);
+  paint(c,'M-82 -92 L-54 -101 -36 -101 -32 -97 40 -99 57 -95 39 -91 -38 -92 -62 -87Z','#f0d69f',null);
+  paint(c,'M-60 -84 L-54 -78 -23 -76 -15 -82Z M16 -83 L36 -82 43 -87 22 -87Z','#66879d',null);
   c.restore();
 }
 
@@ -76,9 +76,9 @@ function skyworks(c,width,y) {
   for(const x of [dishes,dock,station]){
     if(x<-310||x>width+310)continue;
     c.save();c.translate(x,y);
-    paint(c,'M-318 103 L-273 73 -236 66 -211 42 -171 37 -152 14 -92 8 -51 -2 -19 -3 32 2 81 -1 111 6 155 10 189 19 207 43 239 57 269 69 310 102 310 187 H-318Z','#8ea8a6',null);
-    paint(c,'M-276 76 L-231 67 -207 46 -165 43 -147 20 -92 15 -46 5 -22 4 -59 18 -128 27 -156 49 -198 56 -226 74Z','#b5beac',null);
-    paint(c,'M105 12 L148 18 177 28 182 41 212 60 185 55 163 37 129 28Z','#819b9d',null);
+    paint(c,'M-318 103 L-273 73 -236 66 -211 42 -171 37 -152 14 -92 8 -51 -2 -19 -3 32 2 81 -1 111 6 155 10 189 19 207 43 239 57 269 69 310 102 310 187 H-318Z','#91b8a8',null);
+    paint(c,'M-276 76 L-231 67 -207 46 -165 43 -147 20 -92 15 -46 5 -22 4 -59 18 -128 27 -156 49 -198 56 -226 74Z','#d0d8ab',null);
+    paint(c,'M105 12 L148 18 177 28 182 41 212 60 185 55 163 37 129 28Z','#79a4a6',null);
     c.restore();
   }
   if(dishes>-260&&dishes<width+260)relayDishes(c,dishes,y);
@@ -87,11 +87,11 @@ function skyworks(c,width,y) {
   if(station>-260&&station<width+260){
     c.save();c.translate(station,y);
     // An abandoned accelerator crests the far ridge, seen almost edge-on.
-    paint(c,'M-130 7 L-107 -9 -83 -28 -76 -65 -59 -83 -49 -83 -54 -29 -37 -20 48 -20 66 -41 63 -72 76 -79 94 -67 103 -24 129 3Z','#849a9f',null);
+    paint(c,'M-130 7 L-107 -9 -83 -28 -76 -65 -59 -83 -49 -83 -54 -29 -37 -20 48 -20 66 -41 63 -72 76 -79 94 -67 103 -24 129 3Z','#7fa2ad',null);
     c.save();c.translate(5,-94);c.rotate(-.19);
-    oval(c,0,0,131,55,null,'#9caca7',13);
+    oval(c,0,0,131,55,null,'#a8bdae',13);
     c.beginPath();c.ellipse(0,0,131,55,0,3.1,5.95);
-    c.lineWidth=5;c.strokeStyle='#d2d0b4';c.stroke();c.restore();
+    c.lineWidth=5;c.strokeStyle='#f4d99b';c.stroke();c.restore();
     c.restore();
   }
 }
@@ -107,15 +107,21 @@ function gradientSky(c,stops) {
 }
 
 function openSky(c) {
-  gradientSky(c,[[0,'#528ba9'],[.51,'#a3cdd0'],[.80,'#e9d1ad'],[1,'#a5c3b8']]);
+  gradientSky(c,[[0,'#51abd7'],[.51,'#a2e2df'],[.80,'#ffdda8'],[1,'#a8d7bd']]);
   ringedMoon(c,1030,130);
-  paint(c,'M-20 177 Q21 166 61 169 Q111 146 158 155 Q187 148 226 158 Q252 158 277 165 L225 169 139 166 72 175Z M556 95 Q588 88 614 90 Q650 77 676 84 L708 84 733 90 663 93 629 92Z','#e0e4cc',null);
-  paint(c,'M-8 361 L64 344 101 315 144 306 183 275 212 266 256 220 292 212 325 185 350 194 375 236 416 267 447 309 486 319 533 354 601 371 679 345 715 347 765 322 802 318 840 286 898 267 943 224 978 207 1006 214 1031 241 1076 255 1104 288 1145 303 1191 342 1239 346 1304 318 1360 301 1408 310 V559 H-8Z','#95b3b3',null);
-  paint(c,'M101 315 L144 307 182 280 215 270 259 225 292 217 325 190 306 216 279 227 250 258 221 274 198 288 153 308Z M793 326 L843 290 902 272 948 229 977 212 961 237 924 266 905 282 857 298Z','#c6cabb',null);
+  const alpine=c.createLinearGradient(0,184,0,485);
+  alpine.addColorStop(0,'#a99fb8');alpine.addColorStop(.48,'#aaaec6');alpine.addColorStop(1,'#bbcdc5');
+  paint(c,'M-20 177 Q21 166 61 169 Q111 146 158 155 Q187 148 226 158 Q252 158 277 165 L225 169 139 166 72 175Z M556 95 Q588 88 614 90 Q650 77 676 84 L708 84 733 90 663 93 629 92Z','#fff1cf',null);
+  paint(c,'M-8 361 L64 344 101 315 144 306 183 275 212 266 256 220 292 212 325 185 350 194 375 236 416 267 447 309 486 319 533 354 601 371 679 345 715 347 765 322 802 318 840 286 898 267 943 224 978 207 1006 214 1031 241 1076 255 1104 288 1145 303 1191 342 1239 346 1304 318 1360 301 1408 310 V559 H-8Z',alpine,null);
+  paint(c,'M101 315 L144 307 182 280 215 270 259 225 292 217 325 190 306 216 279 227 250 258 221 274 198 288 153 308Z M793 326 L843 290 902 272 948 229 977 212 961 237 924 266 905 282 857 298Z','#f9dbac',null);
   skyworks(c,muralWidth,446);
-  c.fillStyle='#8db8b4';c.fillRect(0,516,muralWidth,244);
-  paint(c,'M25 545 L168 542 246 545 156 548Z M390 527 L507 525 567 527 491 529Z M821 554 L964 550 1013 553 932 557Z M1180 539 L1295 536 1334 538 1248 541Z','#c1d3bd',null);
-  paint(c,'M-3 633 L54 613 115 610 174 579 211 575 252 558 309 561 353 582 414 600 449 624 530 638 623 627 671 608 731 606 806 620 848 611 914 579 965 568 1012 572 1050 549 1118 535 1166 541 1226 567 1278 578 1311 574 1365 550 1403 552 V763 H-3Z','#749895',null);
+  const inlet=c.createLinearGradient(0,516,0,760);
+  inlet.addColorStop(0,'#98dbc9');inlet.addColorStop(.55,'#6dbdbb');inlet.addColorStop(1,'#61a3ae');
+  c.fillStyle=inlet;c.fillRect(0,516,muralWidth,244);
+  paint(c,'M25 545 L168 542 246 545 156 548Z M390 527 L507 525 567 527 491 529Z M821 554 L964 550 1013 553 932 557Z M1180 539 L1295 536 1334 538 1248 541Z','#c8f0cb',null);
+  const foothills=c.createLinearGradient(0,535,0,760);
+  foothills.addColorStop(0,'#a0c79e');foothills.addColorStop(.42,'#8bbfa6');foothills.addColorStop(1,'#73a9a2');
+  paint(c,'M-3 633 L54 613 115 610 174 579 211 575 252 558 309 561 353 582 414 600 449 624 530 638 623 627 671 608 731 606 806 620 848 611 914 579 965 568 1012 572 1050 549 1118 535 1166 541 1226 567 1278 578 1311 574 1365 550 1403 552 V763 H-3Z',foothills,null);
 }
 
 function lowerSpillway(c) {

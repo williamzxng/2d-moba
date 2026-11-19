@@ -4,6 +4,24 @@ import {Game} from '../dist/engine.js';
 import {MAP,PADS} from '../dist/data.js';
 import {planCombat} from '../dist/bot-combat.js';
 
+test('each lower-lane kit deliberately hops an unwanted pad and lands on the far side',()=>{
+ for(let def=0;def<6;def++)for(const dir of [-1,1]){
+  const g=new Game({hero:def}),p=g.player;
+  g.entities=g.entities.filter(t=>t===p||t.type==='turret'||t.type==='core');
+  g.waveIn=g.creepIn=1e5;
+  const pad=PADS[dir===1?0:4];
+  Object.assign(p,{team:dir===1?0:1,human:false,runner:false,lane:0,x:pad-dir*145,grounded:true});
+  let clearance=0;
+  for(let frame=0;frame<150&&(p.x-pad)*dir<125;frame++){
+   g.step(1/60);
+   if(Math.abs(p.x-pad)<30)clearance=Math.max(clearance,MAP.floor-p.y);
+   assert.ok(p.padCD<=0);
+  }
+  assert.ok(clearance>22,'kit '+def+' clears the pad');
+  assert.ok((p.x-pad)*dir>=125&&p.grounded);
+ }
+});
+
 function lowerLaneDuel(def){
  const g=new Game({hero:[0,2,5].includes(def)?1:0}),player=g.player;
  const bot=g.entities.find(unit=>unit.def===def);

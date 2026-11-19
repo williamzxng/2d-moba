@@ -32,7 +32,18 @@ test('75% camera centers the body at every lane, eases through jumps and cuts on
  e.id=2;e.y=MAP.floor;e.x=MAP.shops[0];followCamera(c,e,width,height,1/60);
  assert.equal(c.y,e.y-e.h*.62);assert.equal(c.x,e.x);
 });
-test('base to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.shops[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=1000 && MAP.floor-MAP.upper<=1030);});
+test('core to midfield takes twenty seconds at base Rook speed',()=>{assert.equal(W,13200);assert.equal((W/2-MAP.cores[0])/HEROES[0].speed,20);assert.ok(MAP.floor-MAP.upper>=1000 && MAP.floor-MAP.upper<=1030);});
+test('on both sides the shop and every respawn sit behind the core',()=>{
+ const g=new Game();
+ for(const hero of g.entities.filter(t=>t.type==='hero')){
+  const dir=hero.team?-1:1;
+  const core=g.entities.find(t=>t.type==='core'&&t.team===hero.team);
+  assert.ok((core.x-hero.x)*dir>core.r);
+  g.revive(hero);
+  assert.equal(hero.x,MAP.shops[hero.team]);
+  assert.ok((core.x-hero.x)*dir>core.r);
+ }
+});
 test('both reed wells lead into the market and both field branches reconnect to the valley',()=>{
  for(const side of [-1,1]){
   const g=new Game(),p=g.player;g.entities=[p];g.waveIn=g.creepIn=1e6;
@@ -61,4 +72,4 @@ test('upper-lane bots continue flanking after a core opens and descend at the ex
  assert.equal(g.botInput(p,1/60).drop,false);p.x=MAP.upperExits[1]+30;assert.equal(g.botInput(p,1/60).drop,true);
 });
 
-test('the lower-lane run reaches mid in about twenty seconds including solid cover',()=>{const g=new Game(),p=g.player;g.entities=[p];g.waveIn=g.creepIn=99999;while(p.x<W/2&&g.time<25){g.step(1/60,{move:1,drop:true,jump:p.grounded&&obstacleAhead(p,1),aim:{x:W,y:MAP.floor-80}});}assert.ok(g.time>=19.8&&g.time<=21.2, 'mid reached at '+g.time);assert.ok(p.x>=W/2);const ceiling=PLATFORMS.filter(p=>p.y===MAP.upper&&p.solid).reduce((n,p)=>n+p.w,0);assert.ok(ceiling<W*.45);});
+test('the run from the rear shop reaches mid on time including solid cover',()=>{const g=new Game(),p=g.player;g.entities=[p];g.waveIn=g.creepIn=99999;while(p.x<W/2&&g.time<25){g.step(1/60,{move:1,drop:true,jump:p.grounded&&obstacleAhead(p,1),aim:{x:W,y:MAP.floor-80}});}const travel=(W/2-MAP.shops[0])/HEROES[p.def].speed;assert.ok(g.time>=travel-.2&&g.time<=travel+1.2, 'mid reached at '+g.time);assert.ok(p.x>=W/2);const ceiling=PLATFORMS.filter(p=>p.y===MAP.upper&&p.solid).reduce((n,p)=>n+p.w,0);assert.ok(ceiling<W*.45);});

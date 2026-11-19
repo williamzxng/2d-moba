@@ -93,6 +93,7 @@ export function rotationInput(g,e){
   else if(e.grounded&&Math.abs(e.y-camp.y)<15&&Math.abs(e.x-camp.x)<2200)stage(e,'farm',g.time);
   else{
    const input=travel(e,pad);
+   input.launchPad=pad;
    if(e.grounded&&e.y<MAP.floor-120)input.drop=true;
    if(Math.abs(e.x-pad)<28)input.move=dir;
    return input;
@@ -145,6 +146,7 @@ export function rotationInput(g,e){
   else if(!r.pushLane&&e.grounded&&e.y>=MAP.floor-95){e.lane=0;stage(e,'escort',g.time);}
   else{
    const shaft=PADS[e.team?3:1],input=travel(e,shaft,Math.abs(e.x-shaft)<70);
+   if(r.pushLane)input.launchPad=shaft;
    if(r.pushLane&&e.y>=MAP.floor-40){input.drop=false;input.move=Math.sign(shaft-e.x)||dir;}
    if(r.pushLane&&e.padCD>0&&e.vy<0)return travel(e,shaft+dir*430);
    // Step up from the quarry's recessed floor onto the escape grating.

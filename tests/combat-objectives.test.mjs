@@ -81,6 +81,26 @@ test('boss marks a position before its slam, credits the killing team once, and 
  g.damage(boss,10000,p);g.damage(boss,10000,p);
  heroes.forEach((h,i)=>assert.equal(h.solar-balances[i],h===p?QUARRY.reward:h.team===p.team?QUARRY.allyReward:0));
  assert.equal(g.bossRespawn,g.time+QUARRY.respawn);
+ const marker=g.effects.find(f=>f.type==='bounty');
+ assert.equal(marker.amount,QUARRY.reward);assert.equal(marker.x,boss.x);
  g.time=g.bossRespawn;g.step(1/60);
  assert.equal(g.entities.filter(e=>e.type==='boss'&&e.alive).length,1);
+});
+
+test('last hits pay the hero at the defeated unit, including a summoned attacker',()=>{
+ const g=new Game(),p=g.player,drone=g.entity('drone',p.team,p.x,p.y,100);
+ drone.owner=p;
+ for(const [type,props,payout] of [['droid',{},12],['droid',{siege:true},22],['creep',{},18],['creep',{elite:true},32],['hero',{},80]]){
+  const victim=type==='hero'?g.entities.find(t=>t.type==='hero'&&t.team!==p.team):g.entity(type,1,p.x+360,p.y,10);
+  Object.assign(victim,props,{safe:0});
+  const before=p.solar;
+  g.damage(victim,5000,drone);g.damage(victim,5000,drone);
+  assert.equal(p.solar-before,payout);
+  const marker=g.effects.filter(f=>f.type==='bounty').at(-1);
+  assert.equal(marker.recipient,p);assert.equal(marker.x,victim.x);
+  assert.equal(marker.amount,payout);assert.equal(g.pickups.length,0);
+ }
+ const droid=g.entity('droid',0,p.x,p.y,400);
+ g.kill(g.entity('droid',1,p.x+80,p.y,10),droid);
+ assert.equal(g.pickups[0].value,12);
 });

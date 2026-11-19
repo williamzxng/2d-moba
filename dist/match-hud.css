@@ -1,4 +1,11 @@
 /* The four kit controls sit on the rail. Recall has its own base-return switch. */
+.crystal-balance{display:inline-flex;align-items:center;gap:7px;flex:none;padding:4px 11px 5px 8px;border:2px solid #efc46a;border-radius:7px;background:#172c39;box-shadow:0 2px 0 #0b1c27;color:#ffe49a;text-shadow:none}
+.crystal-balance.paid{background:#62451b;border-color:#fff1a0;box-shadow:0 0 8px #ffcc6890,0 2px 0 #0b1c27}
+.crystal-balance>span:last-child{display:grid;gap:1px}
+.crystal-balance small{color:#f2cb78;font:700 10px/1 var(--display);letter-spacing:.09em;text-transform:uppercase}
+#hud .crystal-balance strong{color:#fff1be;font:700 clamp(20px,1.8vw,29px)/1 var(--display);font-variant-numeric:tabular-nums}
+#hud .crystal-balance svg{display:block;width:23px;height:23px;color:#ffd264}
+@media(max-width:760px){.crystal-balance{padding:3px 6px;gap:4px}#hud .crystal-balance svg{width:17px;height:17px}}
 #hud .ability-dock{left:50%;width:clamp(332px,29vw,480px);transform:translateX(-50%);filter:drop-shadow(0 3px 2px #132c3699)}
 #hud .ability-row{justify-content:center;align-items:flex-end;gap:clamp(9px,1.1vw,19px);padding:0 16px 11px}
 #hud .ability-row .ability{width:clamp(58px,5.1vw,85px);height:clamp(58px,5.1vw,85px);flex:0 0 auto;border:3px solid #b5c8bd;border-radius:50%;background:radial-gradient(at 34% 24%,#63899a,#314b62 65%,#162f40);box-shadow:0 0 0 3px #213744,inset 0 2px #fff0c3a6}

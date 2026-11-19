@@ -222,6 +222,17 @@ export class Renderer {
    for(const side of[-1,1]){const xx=f.x+side*(r+30-closing*26);line(c,xx,f.y-13,xx-side*8,f.y-3,'#ffe6aa',3);line(c,xx-side*8,f.y-3,xx,f.y+7,'#ffe6aa',3);}
    this.label('JUMP / DODGE',f.x,f.y-27,'#ffe1a0',10);
   }
+  else if(f.type==='bounty'){
+   const rise=44*(1-Math.pow(1-p,2));
+   c.translate(f.x,f.y-rise);const scale=1+.18*Math.sin(Math.PI*Math.min(1,p*4));c.scale(scale,scale);
+   const digits='+'+f.amount;
+   c.font='700 22px "Barlow Condensed",sans-serif';const w=c.measureText(digits).width;
+   const x=-w/2-8;
+   poly(c,[[x,-16],[x+7,-10],[x,-1],[x-7,-10]],'#ffc344','#332537',2.6);
+   line(c,x-3,-10,x,-14,'#fff4b2',2);
+   this.label(digits,9,0,'#ffdc6a',20);
+   if(!f.recipient?.human)this.label(f.recipient?HEROES[f.recipient.def].name:'TEAM',1,14,f.team===0?'#aeeaff':'#ffc4c7',11);
+  }
   else if(f.type==='number'){this.label(String(f.text),f.x,f.y-p*32,f.solar?'#ffe58f':f.team===1?'#ffb79b':'#fff4cf',f.crit?17:13);}
   else if(f.type==='afterimage'){c.globalAlpha=(1-p)*.3;drawHero(c,{...f,x:f.x,y:f.y,id:0,vx:600,dash:1,grounded:false,aim:{x:f.x+f.face*100,y:f.y-30}},t);}
   else if(f.type==='heal'){const r=f.r;ell(c,f.x,f.y,r,r*.45,'#b8ff8b0b','#bdf99b80',3);for(let k=0;k<4;k++){const phase=(t*.6+k*.25)%1,xx=f.x+(k-1.5)*r*.36,yy=f.y+15-phase*80;c.globalAlpha=fade*(1-phase)*.9;cross(c,xx,yy,6,'#c2ff9d');}c.globalAlpha=fade;for(const side of[-1,1]){poly(c,[[f.x+side*r*.8,f.y+30],[f.x+side*r*.92,f.y+8],[f.x+side*r*.64,f.y+17]],'#8ac686',INK,2);}}
