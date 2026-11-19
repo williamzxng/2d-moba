@@ -53,7 +53,13 @@ h1,h2,h3,.show-title h1,.casting h2,.cast-notes h2,.cast-choice strong,.show-act
 .gear-art svg{display:block;width:100%;height:100%;max-width:90px;max-height:90px;opacity:1;filter:drop-shadow(0 2px 0 #132c3970)}
 .supply-card strong{display:block;flex:none;box-sizing:border-box;width:100%;max-width:100%;min-height:1em;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(11px,1.05vw,17px)/1.05 var(--display);text-align:center;color:#f6edd8}
 .gear-cost{flex:none;font:700 clamp(14px,1.25vw,21px)/1 var(--display);font-variant-numeric:tabular-nums;color:#ffdc78;margin:0}
-/* A saving or capped item keeps its full-color art. Only its purchase state changes. */
+.supply-card[aria-disabled="true"]{
+ filter:grayscale(1);
+ background:#343a3e;
+ cursor:not-allowed;
+}
+.supply-card[aria-disabled="true"] .gear-art{opacity:.53}
+.supply-card[aria-disabled="true"]:hover,.supply-card[aria-disabled="true"]:focus-visible{outline-color:#b6babc}
 .supply-card[data-state=saving] .gear-cost{color:#aabec2}
 .supply-card[data-state=full] .gear-cost{color:#aabec2;font-size:13px;letter-spacing:.08em}
 .supply-card[data-state=maxed] .gear-cost{color:#daf0ac;font-size:13px;letter-spacing:.08em}

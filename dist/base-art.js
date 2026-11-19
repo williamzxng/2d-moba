@@ -30,6 +30,46 @@ const hull = '#566875';
 const recess = '#293d50';
 const marker = '#f6b463';
 
+// The collision boundary is the inner face of each base's retaining wall.
+// Mirror the same cross-section at the far base, including the buried conduit.
+export function drawBaseBoundary(c, edge, team, extent) {
+  if (extent <= 0) return;
+  c.save();
+  c.translate(edge, MAP.floor);
+  c.scale(team === 0 ? 1 : -1, 1);
+  const span = Math.max(240, extent + 40);
+  // Behind the gate the quarry rises in terraces, closing the horizon.
+  paint(c,'M-1350 -1760 H-697 L-637 -1708 -601 -1447 -520 -1390 -507 -1154 -402 -1114 -375 -852 -298 -804 -264 -560 -168 -512 -143 -320 -86 -286 -67 -118 H-1350Z','#78888a',null);
+  paint(c,'M-635 -1652 L-611 -1435 -535 -1374 -526 -1112 -469 -1098 -540 -1075 -563 -1314 -630 -1377Z M-367 -815 L-314 -790 -292 -530 -195 -493 -178 -347 -229 -456 -320 -490Z','#93a29a',null);
+  c.fillStyle = '#465464';
+  c.fillRect(-span, -124, span + 2, 1680);
+  c.fillStyle = '#363f4c';
+  c.fillRect(-span, 336, span + 2, 1220);
+  for (let x = -4; x > -span - 180; x -= 168) {
+    c.save(); c.translate(x, 0);
+    paint(c,'M-168 -123 H0 V10 L-22 32 H-154 L-168 21Z','#72828a',ink,3);
+    paint(c,'M-165 -119 H-6 L-16 -109 H-165Z','#a6b9b8',null);
+    paint(c,'M-144 -87 H-39 L-26 -75 V-30 L-37 -20 H-145Z','#4d616e','#394c59',3);
+    for (let y=-74;y<=-43;y+=14) {
+      c.fillStyle='#324653';c.fillRect(-130,y,83,6);
+    }
+    paint(c,'M-167 45 H-24 L-9 62 V280 L-25 297 H-167Z','#525f69','#394551',3);
+    c.restore();
+  }
+  c.fillStyle='#737979';c.fillRect(-span,307,span+4,10);
+  // The armored gatepost seals the deck seam and marks the playable limit.
+  paint(c,'M-100 -143 H-68 V-263 L-54 -282 H-18 L-3 -265 V-32 L10 -10 V25 H-102Z',hull,ink,4);
+  paint(c,'M-58 -257 L-49 -269 H-23 L-14 -257 V-47 H-58Z','#354956',ink,3);
+  paint(c,'M-46 -248 H-24 V-210 H-46Z',TEAM[team],null);
+  paint(c,'M-43 -242 H-37 V-216 H-43Z','#d9f5df',null);
+  for (let y=-176;y<=-96;y+=28) {
+    c.fillStyle='#798b90';c.fillRect(-47,y,23,4);
+  }
+  paint(c,'M-85 -47 H-58 L-46 -23 H-17 L2 -7 V7 H-85Z','#a8b9b3',ink,3);
+  paint(c,'M-80 33 H0 V305 H-27 L-48 284 V68 L-80 57Z','#64717a','#35424f',3);
+  c.restore();
+}
+
 export function drawShop(c, x, team, t, label, canShop=false) {
   const stripe = TEAM[team];
   c.save();

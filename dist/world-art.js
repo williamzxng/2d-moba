@@ -18,20 +18,7 @@ export function zoneMarker(c,zone) {
   c.restore();
 }
 
-const peak='M-26 120 L26 81 71 79 107 44 164 29 190 -13 211 -20 251 -75 274 -82 313 -131 354 -132 377 -153 399 -145 436 -64 474 -41 495 5 532 29 579 35 622 78 681 80 698 300 -26 300Z';
-const litPeak='M166 30 L196 -5 218 -7 258 -59 277 -65 319 -120 357 -120 379 -145 347 -89 322 -80 281 -38 251 -33 223 2Z';
-const cliffs='M-8 18 L45 2 122 -3 182 -31 225 -40 280 -45 343 -81 370 -87 432 -81 461 -92 518 -66 558 -44 600 -40 649 -15 665 -8 665 225 -8 225Z';
 const blade='M-9 -12 L1 -79 9 -94 29 -91 32 -75 15 -19 6 -8Z';
-
-function bands(width,scroll,spacing,draw){
-  const start=Math.floor(scroll/spacing)-1;
-  for(let i=start;i<=Math.ceil((scroll+width)/spacing);i++) draw(i,i*spacing-scroll);
-}
-
-function palette(high,low,t) {
-  const rgb=high.map((value,i)=>Math.round(value+(low[i]-value)*t));
-  return 'rgb('+rgb.join(',')+')';
-}
 
 function antenna(c,x,y,s,color) {
   c.save(); c.translate(x,y); c.scale(s,s);
@@ -82,12 +69,11 @@ function orbitalDock(c,x,y){
   c.restore();
 }
 
-function skyworks(c,width,camera,y) {
-  const xAt=x=>width*.5+(x-camera.x)*.24;
-  const dishes=xAt(1050),dock=xAt(W-1000);
+function skyworks(c,width,y) {
+  const dishes=width*.12,dock=width*.91,station=width*.52;
   // The stations stand on the far shore, with a shelf of bedrock descending
   // behind the waterline; the instruments stay grounded as the camera pans.
-  for(const x of [dishes,dock,xAt(W*.5)]){
+  for(const x of [dishes,dock,station]){
     if(x<-310||x>width+310)continue;
     c.save();c.translate(x,y);
     paint(c,'M-318 103 L-273 73 -236 66 -211 42 -171 37 -152 14 -92 8 -51 -2 -19 -3 32 2 81 -1 111 6 155 10 189 19 207 43 239 57 269 69 310 102 310 187 H-318Z','#8ea8a6',null);
@@ -97,7 +83,7 @@ function skyworks(c,width,camera,y) {
   }
   if(dishes>-260&&dishes<width+260)relayDishes(c,dishes,y);
   if(dock>-230&&dock<width+230)orbitalDock(c,dock,y-3);
-  const station=xAt(W*.5);
+
   if(station>-260&&station<width+260){
     c.save();c.translate(station,y);
     // An abandoned accelerator crests the far ridge, seen almost edge-on.
@@ -110,9 +96,8 @@ function skyworks(c,width,camera,y) {
   }
 }
 
-function cavernPlant(c,width,camera,y) {
-  const place=x=>width*.5+(x-camera.x)*.27;
-  const garden=place(W/2),mine=place(QUARRY.x),pump=place(W-QUARRY.x);
+function cavernPlant(c,width,y) {
+  const garden=width*.62,mine=width*.07,pump=width*.94;
   if(garden>-240&&garden<width+240){
     c.save();c.translate(garden,y);
     paint(c,'M-198 2 L-145 -4 -83 1 -35 -7 91 -5 143 0 209 -2 193 15 148 21 107 47 74 58 62 102 26 128 14 193 -22 222 -34 174 -49 149 -57 105 -86 85 -95 51 -151 31 -180 27Z','#8aa596',null);
@@ -149,179 +134,99 @@ function cavernPlant(c,width,camera,y) {
   }
 }
 
-// Three distances of scenery move at different rates. The open ends of the
-// valley retain their sky, while the middle altitude enters a vaulted grotto.
-function hollowBackdrop(c,width,camera) {
-  const enclosure=ease((camera.y-390)/375)*ease((camera.x-1750)/1200)*ease((W-1750-camera.x)/1200);
-  if(enclosure<.005)return;
-  const copper=ease(1-Math.abs(camera.x-QUARRY.x)/2000);
-  const low=ease((camera.y-1120)/365);
-  c.save(); c.globalAlpha=enclosure;
-  // The roof belongs to an elevation. A wide view can see the sky above it.
-  const roof=clamp(380+(MAP.upper-camera.y)*.59,-220,640);
-  c.beginPath();c.moveTo(0,roof);
-  for(let x=0;x<=width+80;x+=70){
-    const ripple=Math.sin((x+camera.x*.21)*.012)*13+Math.sin((x+camera.x*.21)*.031)*6;
-    c.lineTo(x,roof+ripple);
+// Each mural has a fixed composition. Travel only changes the mix of the
+// three paintings; no silhouettes or lights shift position with the camera.
+const muralWidth=1400,muralHeight=760;
+
+function gradientSky(c,stops) {
+  const sky=c.createLinearGradient(0,0,0,muralHeight);
+  for(const [position,color] of stops)sky.addColorStop(position,color);
+  c.fillStyle=sky;c.fillRect(0,0,muralWidth,muralHeight);
+}
+
+function openSky(c) {
+  gradientSky(c,[[0,'#528ba9'],[.51,'#a3cdd0'],[.80,'#e9d1ad'],[1,'#a5c3b8']]);
+  ringedMoon(c,1030,130);
+  paint(c,'M-20 177 Q21 166 61 169 Q111 146 158 155 Q187 148 226 158 Q252 158 277 165 L225 169 139 166 72 175Z M556 95 Q588 88 614 90 Q650 77 676 84 L708 84 733 90 663 93 629 92Z','#e0e4cc',null);
+  paint(c,'M-8 361 L64 344 101 315 144 306 183 275 212 266 256 220 292 212 325 185 350 194 375 236 416 267 447 309 486 319 533 354 601 371 679 345 715 347 765 322 802 318 840 286 898 267 943 224 978 207 1006 214 1031 241 1076 255 1104 288 1145 303 1191 342 1239 346 1304 318 1360 301 1408 310 V559 H-8Z','#95b3b3',null);
+  paint(c,'M101 315 L144 307 182 280 215 270 259 225 292 217 325 190 306 216 279 227 250 258 221 274 198 288 153 308Z M793 326 L843 290 902 272 948 229 977 212 961 237 924 266 905 282 857 298Z','#c6cabb',null);
+  skyworks(c,muralWidth,446);
+  c.fillStyle='#8db8b4';c.fillRect(0,516,muralWidth,244);
+  paint(c,'M25 545 L168 542 246 545 156 548Z M390 527 L507 525 567 527 491 529Z M821 554 L964 550 1013 553 932 557Z M1180 539 L1295 536 1334 538 1248 541Z','#c1d3bd',null);
+  paint(c,'M-3 633 L54 613 115 610 174 579 211 575 252 558 309 561 353 582 414 600 449 624 530 638 623 627 671 608 731 606 806 620 848 611 914 579 965 568 1012 572 1050 549 1118 535 1166 541 1226 567 1278 578 1311 574 1365 550 1403 552 V763 H-3Z','#749895',null);
+}
+
+function greenVault(c) {
+  gradientSky(c,[[0,'#688e94'],[.42,'#b6c7a9'],[1,'#779e96']]);
+  // Wide windows of light interrupt the mineral columns behind the jungle.
+  paint(c,'M0 0 H180 L170 89 133 159 119 248 83 298 68 383 30 418 0 430Z M455 0 H600 L585 92 566 126 550 208 513 240 502 201 481 168 474 85Z M1117 0 H1400 V338 L1353 299 1327 247 1281 239 1255 187 1194 155 1185 105 1145 79Z','#8fa99a',null);
+  paint(c,'M0 552 L65 512 102 473 149 468 188 423 211 420 230 439 248 493 285 517 315 495 330 450 370 435 396 452 424 509 471 525 518 508 562 450 601 432 638 454 676 492 741 511 788 499 835 465 900 451 957 469 1002 453 1045 407 1076 392 1115 416 1148 466 1212 486 1260 478 1315 425 1353 416 1400 426 V760 H0Z','#98ad98',null);
+  cavernPlant(c,muralWidth,531);
+  // Dark canopy frames the upper edge, leaving a broad middle value for combat.
+  paint(c,'M0 0 H1400 V73 L1362 85 1332 112 1306 109 1270 157 1247 147 1228 171 1214 127 1182 109 1149 120 1110 95 1063 107 1038 96 1004 117 985 103 949 110 916 88 873 92 841 79 785 94 752 83 715 99 676 95 636 109 602 101 576 128 548 140 538 169 524 147 499 155 477 128 441 131 409 109 376 112 351 91 311 104 286 131 247 141 229 162 217 144 193 154 167 126 134 132 103 108 61 112 26 97 0 105Z','#698b82',null);
+  paint(c,'M121 107 Q158 82 198 83 Q240 83 267 57 M496 125 Q529 108 539 84 M1151 102 Q1196 89 1208 67',null,'#84a088',5);
+  paint(c,'M189 132 Q205 198 219 183 Q236 170 244 138 M544 138 Q557 181 571 162 Q578 152 583 124 M1266 145 Q1284 184 1293 156',null,'#769688',3);
+  paint(c,'M0 663 Q72 646 143 667 L237 637 331 654 407 634 497 656 584 647 665 683 726 675 830 693 878 671 941 676 1019 639 1083 632 1176 649 1276 621 1347 627 1400 608 V760 H0Z','#77988a',null);
+}
+
+function lowerSpillway(c) {
+  gradientSky(c,[[0,'#688b96'],[.42,'#a4bfba'],[.78,'#c2cdb3'],[1,'#749eaa']]);
+  paint(c,'M0 0 H1400 V61 L1321 61 1286 88 1231 81 1184 94 1133 73 1058 96 1024 89 966 130 913 135 855 113 791 123 745 100 690 111 625 87 556 103 491 98 432 126 390 119 342 140 277 131 217 155 172 142 123 173 57 160 0 179Z','#7e9d9b',null);
+  paint(c,'M0 385 L63 369 106 324 151 311 180 272 225 257 278 271 312 313 375 324 395 347 471 361 511 349 577 361 640 342 697 352 760 320 811 322 849 290 920 285 957 308 1021 298 1054 321 1122 336 1162 302 1233 296 1272 263 1336 251 1400 258 V545 H0Z','#839e97',null);
+  paint(c,'M81 354 L113 322 151 315 188 276 226 263 205 280 175 291 158 323 118 332Z M768 324 L808 324 852 294 914 291 891 298 862 300 817 335Z','#afba9f',null);
+  for(const [x,y,h] of [[315,317,170],[1067,322,165]]){
+    c.save();c.translate(x,y);c.scale(1,h/170);
+    paint(c,'M0 0 L23 7 20 38 25 72 20 108 25 163 29 171 H-9 L-3 149 0 115 -3 78 2 48Z','#acccc1',null);
+    paint(c,'M7 6 L11 8 8 51 10 86 7 127 9 159 4 162 3 120 6 81 4 49Z','#d1dcc7',null);c.restore();
   }
-  c.lineTo(width+80,762);c.lineTo(0,762);c.closePath();c.clip();
-  const air=c.createLinearGradient(0,roof,0,760);
-  air.addColorStop(0,palette([70,108,113],[118,104,102],copper));
-  air.addColorStop(.52,palette([150,191,174],[204,174,140],copper));
-  air.addColorStop(1,palette([115,152,145],[111,155,162],low));
-  c.fillStyle=air;c.fillRect(0,0,width,760);
-  const offset=(camera.y-880)*.22;
-
-  bands(width,camera.x*.14,592,(i,x)=>{
-    c.save(); c.translate(x,-offset);
-    const y=440+Math.sin(i*2)*55;
-    c.translate(0,y);
-    paint(c,'M-3 320 V44 Q48 18 68 -47 L86 -78 91 -136 Q100 -166 122 -176 L151 -167 166 -144 179 -128 194 -56 219 -18 233 -21 253 -65 280 -75 302 -65 332 -21 342 5 385 14 410 5 434 -48 456 -59 478 -35 508 22 557 37 595 24 V320Z',palette([129,158,149],[164,152,131],copper),null);
-    paint(c,'M81 -71 L99 -150 121 -167 145 -161 127 -147 113 -121 110 -94 98 -80Z M253 -58 L274 -72 289 -66 282 -60 268 -56 258 -42Z',palette([158,177,153],[186,168,138],copper),null);
-    paint(c,'M147 -153 L165 -138 175 -103 166 -60 174 -27 162 21 168 64 151 108 149 164 134 197 136 149 145 96 141 68 153 22 147 -19 152 -67 147 -90 153 -113Z M307 -52 L329 -15 310 29 316 71 301 121 293 100 301 59 295 32Z',palette([117,149,143],[150,139,125],copper),null);
-    c.restore();
-  });
-  cavernPlant(c,width,camera,Math.max(roof+205,527-offset));
-
-  bands(width,camera.x*.23,760,(i,x)=>{
-    c.save();c.translate(x,roof-70-offset*.35+(i%2)*20);
-    const canopy=palette([75,109,109],[109,106,96],copper);
-    paint(c,'M-3 -200 H763 V56 Q715 66 691 107 L663 124 648 161 641 122 622 107 607 116 585 105 559 125 537 117 Q505 99 471 119 L450 135 432 131 420 145 398 129 375 125 348 153 338 178 328 156 307 175 290 168 270 192 260 164 242 135 214 144 203 131 174 148 161 134 146 144 125 122 109 129 94 101 70 99 54 80 34 84 17 69 -3 73Z',canopy,null);
-    paint(c,'M47 76 Q81 36 105 35 Q141 31 160 5 Q172 -19 186 -34 Q177 0 166 20 Q155 41 118 47 Q85 52 70 87Z M626 110 Q665 72 667 43 Q672 3 696 -22 L682 40 Q681 80 650 119Z',palette([101,132,123],[136,124,107],copper),null);
-    // Slack lianas end above the middle of the fighting space.
-    paint(c,'M184 129 Q191 203 211 206 Q232 206 237 137 M238 126 Q241 187 251 201',null,'#729284',3.3);
-    c.restore();
-  });
-  bands(width,camera.x*.34,910,(i,x)=>{
-    c.save();c.translate(x,705-offset*2+Math.sin(i*1.4)*18);
-    paint(c,'M-3 65 L-3 26 42 36 68 17 76 -5 101 -7 123 -31 142 -35 151 -59 177 -65 198 -81 237 -78 261 -62 286 -59 304 -36 337 -29 360 -11 419 0 446 -11 489 -9 520 -24 546 -18 582 3 618 8 642 3 662 -18 686 -22 705 -44 730 -46 750 -41 769 -48 809 -20 839 -27 875 8 913 19 V200 H-3Z',palette([96,134,128],[139,133,112],copper),null);
-    c.restore();
-  });
-  c.restore();
+  const stream=c.createLinearGradient(0,486,0,760);
+  stream.addColorStop(0,'#9dc8bd');stream.addColorStop(.26,'#73acac');stream.addColorStop(1,'#577e92');
+  c.fillStyle=stream;c.fillRect(0,486,muralWidth,274);
+  paint(c,'M196 494 L318 490 379 493 321 495Z M924 504 L1030 500 1199 504 1033 507Z M34 552 L117 549 175 551 106 554Z M490 564 L643 559 685 562 571 566Z M822 620 L933 616 1005 619 911 622Z','#bfcec0',null);
 }
 
-function lowerChannel(c,width,camera){
-  // The spillway is visible through the jungle long before its water reaches
-  // eye level. Its rear wall, waterfalls and nearer bank rise at different rates.
-  const distance=MAP.floor-camera.y;
-  const waterline=310+distance*.59;
-  if(waterline>995)return;
-  const fade=ease((990-waterline)/204);
-  const copper=ease(1-Math.abs(camera.x-QUARRY.x)/1800);
-  c.save(); c.globalAlpha=fade;
-  const lowAir=c.createLinearGradient(0,waterline-221,0,waterline+14);
-  lowAir.addColorStop(0,'rgba(83,125,134,0)');
-  lowAir.addColorStop(.72,'rgba(105,159,163,.65)');
-  lowAir.addColorStop(1,'rgba(116,176,176,.92)');
-  c.fillStyle=lowAir;c.fillRect(0,waterline-221,width,243);
-  const back=309+distance*.37;
-  bands(width,camera.x*.235,686,(i,x)=>{
-    c.save();c.translate(x,back);
-    paint(c,'M-4 104 V-33 L34 -39 62 -55 103 -58 115 -82 158 -87 183 -110 221 -113 247 -91 274 -84 302 -59 351 -44 374 -48 408 -35 442 -46 471 -39 512 -55 571 -58 583 -81 641 -82 683 -101 689 -102 V110Z',palette([111,147,144],[149,148,133],copper),null);
-    paint(c,'M52 -40 L71 -49 112 -51 126 -74 156 -76 175 -91 186 -92 170 -70 137 -65 125 -44 88 -39Z M413 -25 L444 -34 469 -28 509 -41 543 -43 513 -36 468 -19 445 -24Z','#a3b7a5',null);
-    // Broad cascades sit in recesses, exposing streaks of mineral behind them.
-    paint(c,'M291 -61 L307 -55 310 -22 307 -3 313 38 309 81 288 82 291 49 288 11 293 -17Z','#9ebec0',null);
-    paint(c,'M297 -55 L302 -52 301 -19 298 2 303 40 300 67 298 42 294 6Z','#bbd3ca',null);
-    c.restore();
-  });
-  const water=c.createLinearGradient(0,waterline,0,waterline+140);
-  water.addColorStop(0,'#87c3ba');water.addColorStop(.38,'#6da8af');water.addColorStop(1,'#557e91');
-  c.fillStyle=water;c.fillRect(0,waterline,width,Math.max(2,760-waterline));
-  bands(width,camera.x*.31,538,(i,x)=>{
-    c.save();c.translate(x,waterline);
-    paint(c,'M8 6 L74 4 112 6 69 8Z M160 15 L233 12 253 14 199 16Z M351 9 L394 7 419 8 383 10Z M276 42 L330 40 351 42 306 44Z','#bdd5c7',null);
-    c.restore();
-  });
-  c.restore();
-}
+const murals=[openSky,greenVault,lowerSpillway];
+const muralCaches=new WeakMap();
 
-function paintDistantLandscape(c,w,h,camera) {
-  const depth=clamp((camera.y-MAP.upper)/(MAP.floor-MAP.upper),0,1);
-  const dusk=ease((camera.x-W*.58)/(W*.36));
-  const sky=c.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,palette([64+13*depth,126+27*depth,165+11*depth],[116,138,174],dusk));
-  sky.addColorStop(.53,palette([147+19*depth,213-5*depth,214-12*depth],[220,191,170],dusk));
-  sky.addColorStop(.79,'#e7cfad');
-  sky.addColorStop(1,'#f0d1ac');
-  c.fillStyle=sky; c.fillRect(0,0,w,h);
-  c.save();
-  const scale=h/760; c.scale(scale,scale);
-  const width=w/scale;
-  const horizon=494-depth*170;
-  ringedMoon(c,width*.8-camera.x*.022,105-depth*27);
-  bands(width,camera.x*.06,630,(i,x)=>{
-    c.save(); c.translate(x,145+Math.sin(i*1.7)*55-depth*100);
-    paint(c,'M0 0 Q29 -8 58 -7 Q90 -23 118 -16 L145 -20 166 -16 Q191 -16 209 -8 L192 -6 127 -7 83 -2Z','#def0e8',null);
-    paint(c,'M-29 10 L8 5 58 6 38 10Z','#d5e8de',null);
-    c.restore();
-  });
-  bands(width,camera.x*.14,676,(i,x)=>{
-    c.save(); c.translate(x,horizon+Math.sin(i*1.9)*23);
-    paint(c,peak,'#8faeb0',null); paint(c,litPeak,'#bfccc0',null);
-    c.restore();
-  });
-  skyworks(c,width,camera,horizon+31);
-  const shore=horizon+112;
-  c.fillStyle='#88bcb9'; c.fillRect(0,shore,width,760-shore);
-  bands(width,camera.x*.19,389,(i,x)=>{
-    c.save(); c.translate(x,shore+17+(i%3+3)%3*13);
-    paint(c,'M12 0 L84 -2 111 0 58 3Z M144 11 L179 9 198 11Z','#c4dace',null);
-    c.restore();
-  });
-  bands(width,camera.x*.26,648,(i,x)=>{
-    c.save(); c.translate(x,shore+137-depth*30);
-    paint(c,cliffs,'#789b97',null);
-    paint(c,'M130 1 L183 -26 226 -35 276 -40 344 -75 373 -80 432 -74 461 -87 474 -79 434 -68 374 -72 349 -63 277 -32 228 -27 183 -19Z','#a7bba7',null);
-    if(i%2===0) antenna(c,367,-84,.78,'#799a9c');
-    c.restore();
-  });
-  hollowBackdrop(c,width,camera);
-  lowerChannel(c,width,camera);
-  c.restore();
-}
-
-// Paint distant shapes into a small plate; resampling it softens the far bank
-// while the foreground and characters retain their full device resolution.
-const landscapePlates = new WeakMap();
-
-function createPlate(canvas, width, height) {
-  if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height);
-  const plate = canvas.ownerDocument?.createElement('canvas');
-  if (!plate) return null;
-  plate.width = width;
-  plate.height = height;
+function createMural(surface,width,height,draw) {
+  const plate=typeof OffscreenCanvas==='function'?new OffscreenCanvas(width,height):surface.ownerDocument?.createElement('canvas');
+  if(!plate)return null;
+  if(plate.width!==width)plate.width=width;
+  if(plate.height!==height)plate.height=height;
+  const c=plate.getContext('2d',{alpha:false});
+  if(!c)return null;
+  const scale=Math.max(width/muralWidth,height/muralHeight);
+  c.setTransform(scale,0,0,scale,(width-muralWidth*scale)/2,(height-muralHeight*scale)/2);
+  draw(c);
   return plate;
 }
 
-export function backdrop(c, width, height, camera) {
-  const plateHeight = 246;
-  const plateWidth = Math.max(1, Math.ceil(width * plateHeight / height));
-  let cached = landscapePlates.get(c);
-  if (!cached || cached.width !== plateWidth) {
-    const canvas = createPlate(c.canvas, plateWidth, plateHeight);
-    const brush = canvas?.getContext('2d', {alpha:false});
-    if (!brush) {
-      paintDistantLandscape(c, width, height, camera);
-      return;
+export function backdrop(c,width,height,camera) {
+  const pw=c.canvas.width,ph=c.canvas.height;
+  if(!pw||!ph)return;
+  let cached=muralCaches.get(c);
+  if(!cached||cached.width!==pw||cached.height!==ph){
+    cached={width:pw,height:ph,plates:murals.map(draw=>createMural(c.canvas,pw,ph,draw))};
+    muralCaches.set(c,cached);
+  }
+  const interior=ease((camera.x-1600)/1600)*ease((W-1600-camera.x)/1600);
+  const underground=ease((camera.y-MAP.upper+75)/500)*interior;
+  const river=ease((camera.y-MAP.jungle+210)/398)*underground;
+  // Source-over composition of three opaque plates, using interpolation
+  // weights that preserve the outdoor view at either end of the map.
+  const jungleAlpha=river<1?(underground-river)/(1-river):0;
+  const alpha=[underground<1?1:0,jungleAlpha,river];
+  c.save();c.setTransform(1,0,0,1,0,0);
+  for(let i=0;i<3;i++){
+    if(alpha[i]<=0)continue;
+    c.globalAlpha=alpha[i];
+    if(cached.plates[i])c.drawImage(cached.plates[i],0,0);
+    else {
+      const scale=Math.max(pw/muralWidth,ph/muralHeight);
+      c.save();c.setTransform(scale,0,0,scale,(pw-muralWidth*scale)/2,(ph-muralHeight*scale)/2);
+      murals[i](c);c.restore();
     }
-    cached = {canvas, brush, width:plateWidth, x:Infinity, y:Infinity};
-    landscapePlates.set(c, cached);
   }
-  // Between plate paints, translate the overscanned bitmap at an average
-  // parallax speed. The live camera stays smooth even through a rapid descent.
-  if (Math.abs(camera.x-cached.x) >= 32 || Math.abs(camera.y-cached.y) >= 24) {
-    paintDistantLandscape(cached.brush, plateWidth, plateHeight, camera);
-    cached.brush.fillStyle = 'rgba(211,225,215,.08)';
-    cached.brush.fillRect(0,0,plateWidth,plateHeight);
-    cached.x = camera.x;
-    cached.y = camera.y;
-  }
-  c.save();
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = 'medium';
-  const scale=height/760,overscan=height*.022;
-  const dx=(cached.x-camera.x)*.21*scale,dy=(cached.y-camera.y)*.39*scale;
-  c.drawImage(cached.canvas,-overscan+dx,-overscan+dy,width+2*overscan,height+2*overscan);
   c.restore();
 }
 

@@ -155,7 +155,7 @@ export class Game {
   if(amount>12&&(hero?.player||t.player)){const number=this.effects.find(f=>f.type==='number'&&f.target===t.id&&!f.solar&&f.life>.38);if(number){number.text+=Math.round(amount);number.life=.65;}else this.fx('number',t.x,t.y-t.h-25,source.team,.65,0,{text:Math.round(amount),crit:kind!=='primary',target:t.id});}
   if(t.hp<=0)this.kill(t,source);
  }
- kill(t,source){t.alive=false;t.hp=0;onGadgetDestroyed(this,t);const hero=source.type==='hero'?source:source.owner;this.fx('explosion',t.x,t.y-t.h*.4,t.team,.65,t.type==='hero'?85:t.type==='turret'?150:45);this.emitFrom('kill',t,{kind:t.type});
+ kill(t,source){t.alive=false;t.hp=0;onGadgetDestroyed(this,t);const hero=source.type==='hero'?source:source.owner;if(t.type!=='bull')this.fx('explosion',t.x,t.y-t.h*.4,t.team,.65,t.type==='hero'?85:t.type==='turret'?150:45);this.emitFrom('kill',t,{kind:t.type});
   if(t.type==='hero'){t.deaths++;t.respawn=6+Math.min(18,this.time/35);t.solar=Math.max(0,t.solar-25);if(source.team<2)this.teamKills[source.team]++;if(hero){hero.kills++;hero.solar+=80;}if(source.team<2)this.teamXP[source.team]+=85;this.feed.unshift({id:++this.killSequence,killerDef:hero?.def,sourceType:source.type,victimDef:t.def,victimTeam:t.team,time:this.time,killer:hero?HEROES[hero.def].name:(source.type==='boss'?'QUARRY KING':source.type.toUpperCase()),victim:HEROES[t.def].name,team:source.team,until:this.time+7});this.feed=this.feed.slice(0,4);}
   else if(t.type==='boss'){
    this.bossRespawn=this.time+QUARRY.respawn;

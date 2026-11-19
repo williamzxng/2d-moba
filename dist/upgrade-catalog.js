@@ -2,7 +2,7 @@
 // A rank-zero profile is the launch kit; buying an upgrade only changes its
 // named skill. Weapon/utility rows stay separate in data.js.
 export const SKILL_BASE = [
- [{damage:100,radius:105,count:3,speed:580,slow:0}, {damage:95,hp:480,duration:2.4,speed:580,shield:0}],
+ [{damage:100,radius:105,count:3,speed:580,slow:0}, {damage:95,hp:480,duration:1.6,speed:580,shield:0}],
  [{damage:100,range:430,width:20,stun:.3,slow:0}, {hp:300,duration:7,cloakSpeed:0,ambush:0,burst:0,regen:0}],
  [{damage:210,range:155,healRatio:1,healCap:380,shield:0,slow:0}, {damage:450,radius:220,charge:1.5,selfCost:180,shield:0,launch:0}],
  [{damage:160,duration:.24,stun:.6,shield:0,radius:95}, {damage:43,radius:105,duration:1.6,mitigation:0,pull:0,moveBonus:0}],

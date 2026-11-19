@@ -19,6 +19,26 @@ test('a running hero clears every launch shaft from either approach',()=>{
  }
 });
 function dummy(g,x=4000,team=1){const t=g.entity('droid',team,x,MAP.floor,4000,25);Object.assign(t,{speed:0,lane:0,h:65,attackCD:1e6});return t;}
+test('Zip’s bull detonates once at its endpoint on expiry or destruction',()=>{
+ for(const destroyed of [false,true]){
+  const {g,p}=arena();
+  g.releaseAbility(p,1,p.aim);
+  const bull=g.entities.find(e=>e.type==='bull');
+  assert.equal(bull.life,1.6);
+  advance(g,destroyed?.25:1.59);
+  assert.ok(bull.alive);
+  const enemy=dummy(g,bull.x+70),ally=dummy(g,bull.x+60,0),outside=dummy(g,bull.x+230);
+  if(destroyed)g.damage(bull,5000,enemy);
+  advance(g,.08);
+  assert.equal(bull.alive,false);
+  assert.equal(enemy.hp,3920);
+  assert.equal(ally.hp,4000);
+  assert.equal(outside.hp,4000);
+  const blasts=g.effects.filter(f=>f.type==='explosion'&&f.r===128);
+  assert.equal(blasts.length,1);
+  assert.equal(blasts[0].x,bull.x);
+ }
+});
 test('solid land blocks dropping, side movement, head bumps and fire; grates pass upward',()=>{const{g,p}=arena(),rock=PLATFORMS.find(p=>p.id==='west-base-island');p.x=rock.x+150;p.y=rock.y;p.grounded=true;advance(g,.5,{drop:true});assert.equal(p.y,rock.y);p.x=rock.x-30;p.y=rock.y+90;p.vx=400;p.vy=0;g.physics(p,.05);assert.ok(p.x<=rock.x-p.r*.65+.01);p.x=rock.x+150;p.y=rock.y+rock.h+p.h+25;p.vy=-700;g.physics(p,.05);assert.equal(p.y,rock.y+rock.h+p.h);assert.equal(p.vy,0);p.x=PADS[0];p.y=MAP.upper+100;p.vy=-900;for(let n=0;n<10;n++)g.physics(p,.016);assert.ok(p.y<MAP.upper);assert.ok(terrainHit(rock.x+150,MAP.upper+300,rock.x+150,MAP.upper-200));assert.equal(terrainHit(PADS[0],MAP.upper+300,PADS[0],MAP.upper-200),null);});
 test('health caches heal once, respawn, and remain available to full-health heroes',()=>{const{g,p}=arena();const h=g.healthPacks[0];p.x=h.x;p.y=275;p.hp=p.maxHp;g.updateHealthPacks(.1);assert.equal(h.cooldown,0);p.hp-=600;g.updateHealthPacks(.1);assert.equal(p.hp,p.maxHp-180);assert.equal(h.cooldown,20);g.updateHealthPacks(1);assert.equal(p.hp,p.maxHp-180);g.updateHealthPacks(20);assert.equal(p.hp,p.maxHp);assert.equal(h.cooldown,20);assert.equal(MAP.health.length,6);});
 test('Rook throws three impact dynamites and the bull damages, pushes and absorbs fire',()=>{const{g,p}=arena();g.releaseAbility(p,0,p.aim);assert.equal(g.shots.length,3);assert.ok(g.shots.every(s=>s.impact&&s.explode>0));advance(g,1.2);assert.equal(g.shots.length,0);const target=dummy(g,3940);g.releaseAbility(p,1,p.aim);const bull=g.entities.find(e=>e.type==='bull');advance(g,.2);assert.ok(target.hp<4000);assert.ok(target.x>3940);const hp=bull.hp;g.damage(bull,50,target,'primary');assert.ok(bull.hp<hp);});

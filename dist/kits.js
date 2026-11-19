@@ -173,11 +173,19 @@ export function tickKit(g,e,dt,input){
  if(e.def===4&&input.jump&&e.stun<=0){e.flying=!e.flying;e.jumpTime=.22;g.emitFrom(e.flying?'jump':'land',e);}
 }
 export function onGadgetDestroyed(g,e){
+ if(e.type==='bull'&&!e.burstDone){
+  e.burstDone=true;
+  const {x,y}=middle(e);
+  blast(g,e.owner,x,y,128,80);
+  g.fx('explosion',x,y,e.team,.42,128);
+  g.emit('blast',{x,y});
+  return;
+ }
  if(e.type!=='decoy'||e.burstDone||!e.owner?.alive||!e.burst)return;
  e.burstDone=true;blast(g,e.owner,e.x,e.y-40,120,e.burst);g.fx('explosion',e.x,e.y-40,e.team,.45,120);g.emit('blast',{x:e.x,y:e.y});
 }
 export function tickGadget(g,e,dt){
- e.life-=dt;if(e.life<=0||!e.owner.alive){if(e.owner.alive)onGadgetDestroyed(g,e);e.alive=false;return;}const o=middle(e);
+ e.life-=dt;if(e.life<=0||!e.owner.alive){e.alive=false;onGadgetDestroyed(g,e);return;}const o=middle(e);
  if(e.type==='bull'){
   e.vx=e.face*e.speed*(e.slow>0?(e.slowScale??.6):1);if(e.grounded&&obstacleAhead(e,e.face))e.vy=-620;g.physics(e,dt);
   for(const target of g.enemies(e,118))if(!e.hit.has(target.id)&&Math.abs(g.targetY(target,o.y)-o.y)<90){

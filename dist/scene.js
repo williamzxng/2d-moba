@@ -1,4 +1,4 @@
-import {drawShop,drawDroid} from './base-art.js';
+import {drawShop,drawDroid,drawBaseBoundary} from './base-art.js';
 import {HEROES,TEAM,W,H,MAP,PLATFORMS,PADS,clamp} from './data.js';
 import {TeamPainter} from './team-art.js';
 import {followCamera,WORLD_ZOOM} from './camera.js';
@@ -73,6 +73,8 @@ export class Renderer {
   const shake=this.impactOffset(g);
   c.setTransform(this.dpr,0,0,this.dpr,0,0);this.background(g);c.save();c.translate(this.offsetX+shake.x,this.offsetY+shake.y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';const left=g.camera.x-vw/2-250,right=g.camera.x+vw/2+250;
   this.landmarks(g,left,right);
+  drawBaseBoundary(c,0,0,-left);
+  drawBaseBoundary(c,W,1,right-W);
   for(const p of PLATFORMS)if(p.x+p.w>left&&p.x<right)this.platform(p);
   for(const x of PADS)if(x>left&&x<right)this.pad(x,t,x===W/2);
   for(let team=0;team<2;team++)if(MAP.shops[team]>left&&MAP.shops[team]<right)this.shop(MAP.shops[team],team,t,!g.spectate&&g.player.team===team&&g.player.alive&&g.player.atBase);

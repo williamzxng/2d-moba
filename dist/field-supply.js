@@ -71,7 +71,7 @@ function makeCard(game, buy, row, index, name) {
   card.onblur = () => { if (inspected === card) closeTip(); };
   card.onclick = () => {
     // Funds, rank limits and three distinct upgrades remain engine-validated.
-    if (buy(row,index)) refreshSupply(game);
+    if (itemState(game,row,index).available && buy(row,index)) refreshSupply(game);
     showTip(game,card);
   };
   return card;
