@@ -1,5 +1,6 @@
 import {MAP,MID_CAMPS,PADS,QUARRY,TURRET_RANGE} from './data.js';
 import {obstacleAhead,terrainHit} from './collision.js';
+import {planCombat} from './bot-combat.js';
 
 // Assign a damage dealer to rotate while two teammates keep lane pressure.
 export function assignRunners(heroes){
@@ -36,9 +37,6 @@ function fight(g,e,target,holdDistance){
  if(visible&&gap<holdDistance)input.move=0;
  input.aim={x:target.x,y};
  input.attack=visible&&gap<stats.range-5;
- const cast=visible&&gap<360;
- input.skill0=cast && (e.def!==2||gap<145);
- input.skill1=cast && (e.def===0||e.def===4||e.def===1&&e.hp<e.maxHp*.5||e.def===2&&gap<190||e.def===3&&gap<125);
  if(target.type==='boss'&&target.windup>0&&target.windup<.37&&Math.abs(e.x-target.strike.x)<130){
   input.jump=e.grounded;input.jumpHeld=true;
  }
@@ -110,7 +108,7 @@ export function rotationInput(g,e){
   const creeps=g.entities.filter(t=>t.alive&&t.type==='creep'&&t.homeY===camp.y&&Math.abs(t.home-camp.x)<320);
   if(creeps.length&&g.time-r.since<14&&r.farmed<(e.team?1:2)){
    creeps.sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x));
-   return fight(g,e,creeps[0],Math.min(105,g.stats(e).range*.7));
+   return planCombat(g,e,creeps[0],fight(g,e,creeps[0],Math.min(105,g.stats(e).range*.7)));
   }
   stage(e,'quarry',g.time);
  }
@@ -120,7 +118,17 @@ export function rotationInput(g,e){
   else{
    const rival=Math.abs(e.x-QUARRY.x)<440&&g.entities.find(t=>t.alive&&t.team!==e.team&&t.type==='hero'&&!t.cloak&&Math.abs(t.y-QUARRY.y)<80&&Math.abs(t.x-e.x)<220);
    const target=rival&&boss.hp>boss.maxHp*.32?rival:boss;
-   return fight(g,e,target,Math.min(g.stats(e).range*.7,235));
+   const input=fight(g,e,target,Math.min(g.stats(e).range*.7,235));
+   // Skip can clear the long market bridge in a burst en route to the pit.
+   // Keep the dash for combat once within striking distance, or near a drop.
+   if(e.def===3&&e.grounded&&e.cd[0]<=0&&Math.abs(boss.x-e.x)>650){
+    const landing=e.x+Math.sign(boss.x-e.x)*290;
+    const floor=terrainHit(landing,e.y-10,landing,e.y+65,0,true);
+    if(floor&&!terrainHit(e.x,e.y-55,landing,e.y-55)){
+     input.skill0=true;input.skillAim={x:landing,y:e.y-e.h*.55};return input;
+    }
+   }
+   return planCombat(g,e,target,input);
   }
  }
  if(r.stage==='exit'){
@@ -154,17 +162,19 @@ export function rotationInput(g,e){
   const input=target?fight(g,e,target,g.stats(e).range*.65):travel(e,home);
   const laneY=e.lane?MAP.upper:MAP.floor;
   const enemyGate=g.entities.filter(t=>t.alive&&t.team!==e.team&&t.type==='turret'&&t.y===laneY).sort((a,b)=>(a.x-b.x)*dir)[0];
+  let combatTarget=target,holdFormation=false;
   let dest=wave?wave.x-dir*(e.def===1?30:95):(e.lane?MAP.topGates:MAP.outerGates)[e.team];
   if(target)dest=dir>0?Math.min(dest,target.x-80):Math.max(dest,target.x+80);
   if(enemyGate&&Math.abs(enemyGate.x-e.x)<1700){
    const siege=siegePosition(g,e,enemyGate,wave);
+   holdFormation=true;
    dest=target&&target!==enemyGate?dir*Math.min(dir*dest,dir*siege.x):siege.x;
    if(!target||target===enemyGate){
     const aimY=g.targetY(enemyGate,e.y-e.h*.5);
     input.aim={x:enemyGate.x,y:aimY};
     input.attack=e.def!==5&&siege.covered&&Math.abs(enemyGate.x-e.x)<(e.def===4?0:enemyGate.r)+g.stats(e).range-8&&
      !terrainHit(e.x,e.y-e.h*.5,enemyGate.x,aimY);
-    input.skill0&&=e.def!==3||Math.abs(enemyGate.x-e.x)>enemyGate.r+365;
+    combatTarget=siege.covered?enemyGate:null;
    }
    if(!siege.covered&&(e.x-siege.x)*dir>26&&e.def===4)input.attack=false;
   }
@@ -173,7 +183,7 @@ export function rotationInput(g,e){
   input.jump=e.grounded&&input.move!==0&&obstacleAhead(e,input.move);
   input.drop=!e.lane;
   if(e.def===4&&e.flying)input.jump=true;
-  return input;
+  return planCombat(g,e,combatTarget,input,holdFormation);
  }
  return null;
 }

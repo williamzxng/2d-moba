@@ -30,43 +30,70 @@ const hull = '#566875';
 const recess = '#293d50';
 const marker = '#f6b463';
 
-// The collision boundary is the inner face of each base's retaining wall.
-// Mirror the same cross-section at the far base, including the buried conduit.
-export function drawBaseBoundary(c, edge, team, extent) {
-  if (extent <= 0) return;
-  c.save();
-  c.translate(edge, MAP.floor);
-  c.scale(team === 0 ? 1 : -1, 1);
-  const span = Math.max(240, extent + 40);
-  // Behind the gate the quarry rises in terraces, closing the horizon.
-  paint(c,'M-1350 -1760 H-697 L-637 -1708 -601 -1447 -520 -1390 -507 -1154 -402 -1114 -375 -852 -298 -804 -264 -560 -168 -512 -143 -320 -86 -286 -67 -118 H-1350Z','#78888a',null);
-  paint(c,'M-635 -1652 L-611 -1435 -535 -1374 -526 -1112 -469 -1098 -540 -1075 -563 -1314 -630 -1377Z M-367 -815 L-314 -790 -292 -530 -195 -493 -178 -347 -229 -456 -320 -490Z','#93a29a',null);
-  c.fillStyle = '#465464';
-  c.fillRect(-span, -124, span + 2, 1680);
-  c.fillStyle = '#363f4c';
-  c.fillRect(-span, 336, span + 2, 1220);
-  for (let x = -4; x > -span - 180; x -= 168) {
-    c.save(); c.translate(x, 0);
-    paint(c,'M-168 -123 H0 V10 L-22 32 H-154 L-168 21Z','#72828a',ink,3);
-    paint(c,'M-165 -119 H-6 L-16 -109 H-165Z','#a6b9b8',null);
-    paint(c,'M-144 -87 H-39 L-26 -75 V-30 L-37 -20 H-145Z','#4d616e','#394c59',3);
-    for (let y=-74;y<=-43;y+=14) {
-      c.fillStyle='#324653';c.fillRect(-130,y,83,6);
-    }
-    paint(c,'M-167 45 H-24 L-9 62 V280 L-25 297 H-167Z','#525f69','#394551',3);
+export function drawSubsurface(c,left,right){
+  // This is the exposed face beneath the lane. A sealed service main runs
+  // between the clay and slate beds and continues through the retaining walls.
+  c.fillStyle='#826965';c.fillRect(left,17,right-left,1490);
+  for(let x=Math.floor(left/320)*320;x<right;x+=320){
+    c.save();c.translate(x,17);
+    paint(c,'M0 23 L58 12 110 33 157 37 201 20 254 29 291 16 321 18 321 55 276 70 237 55 170 63 128 56 86 58 41 48 0 58Z','#695962',null);
+    paint(c,'M42 30 L66 23 94 38 72 34Z M207 34 L236 34 262 47 225 40Z','#be8e75',null);
     c.restore();
   }
-  c.fillStyle='#737979';c.fillRect(-span,307,span+4,10);
-  // The armored gatepost seals the deck seam and marks the playable limit.
-  paint(c,'M-100 -143 H-68 V-263 L-54 -282 H-18 L-3 -265 V-32 L10 -10 V25 H-102Z',hull,ink,4);
-  paint(c,'M-58 -257 L-49 -269 H-23 L-14 -257 V-47 H-58Z','#354956',ink,3);
-  paint(c,'M-46 -248 H-24 V-210 H-46Z',TEAM[team],null);
-  paint(c,'M-43 -242 H-37 V-216 H-43Z','#d9f5df',null);
-  for (let y=-176;y<=-96;y+=28) {
-    c.fillStyle='#798b90';c.fillRect(-47,y,23,4);
+  const start=Math.floor(left/640),end=Math.ceil(right/640);
+  c.fillStyle='#4d515e';c.fillRect(left,182,right-left,1240);
+  for(let i=start;i<end;i++){
+    c.save();c.translate(i*640,0);
+    if(i%2){c.translate(640,0);c.scale(-1,1);}
+    paint(c,'M-1 148 L70 129 118 133 184 162 244 165 309 146 393 153 443 129 488 115 555 130 603 113 641 117 V234 L578 241 504 229 449 242 407 270 340 267 304 277 245 261 186 265 118 233 61 225 -1 241Z','#685d64',null);
+    paint(c,'M-1 178 L74 153 122 159 183 180 233 181 259 175 239 188 180 194 109 170 75 166 -1 190Z M398 174 L459 145 488 136 534 144 506 147 488 144 456 157 423 177Z','#937569',null);
+    paint(c,'M-1 303 L63 286 108 292 132 278 201 293 262 291 318 304 367 297 401 272 463 256 504 260 551 245 595 258 641 250 V349 L574 362 525 350 455 367 411 386 348 388 298 403 214 381 169 389 88 357 42 358 -1 373Z','#50525d',null);
+    paint(c,'M-1 449 L50 431 118 439 193 420 244 424 294 402 339 415 374 409 416 435 465 440 521 428 584 442 641 427 V1150 H-1Z','#3e4855',null);
+    paint(c,'M-1 488 L79 472 119 483 191 463 244 472 268 461 295 453 315 459 275 480 244 489 189 480 132 500 83 487 -1 508Z M370 446 L405 457 440 455 465 465 438 468 402 468Z','#505663',null);
+    // A few fractured joints break across the bedding rather than tiling as a grid.
+    paint(c,'M130 136 L141 161 133 182 147 209 143 241 M371 298 L346 323 347 338 325 359 M499 442 L516 466 511 486 539 523',null,'#58535b',3);
+    c.restore();
   }
-  paint(c,'M-85 -47 H-58 L-46 -23 H-17 L2 -7 V7 H-85Z','#a8b9b3',ink,3);
-  paint(c,'M-80 33 H0 V305 H-27 L-48 284 V68 L-80 57Z','#64717a','#35424f',3);
+  c.fillStyle='#3e4855';c.fillRect(left,1110,right-left,400);
+  c.fillStyle='#434a56';c.fillRect(left,302,right-left,26);
+  c.fillStyle='#737979';c.fillRect(left,307,right-left,10);
+  c.fillStyle='#8b8b80';c.fillRect(left,307,right-left,2);
+  for(let x=Math.floor(left/420)*420;x<right+24;x+=420){
+    c.save();c.translate(x,311);
+    paint(c,'M-12 -8 L10 -8 15 -3 V10 L9 13 H-10 L-15 8 V-3Z','#525e65','#3b444f',2.5);
+    paint(c,'M-7 -5 H7 V-2 H-7Z','#a09c86',null);
+    c.restore();
+  }
+}
+
+// The playable limit is marked by one gatepost against a natural earth bank.
+export function drawBaseBoundary(c,edge,team,extent) {
+  if(extent<=0)return;
+  const span=Math.max(240,extent+40),left=team?edge-3:edge-span,right=team?edge+span:edge+3;
+  c.save();c.translate(0,MAP.floor);
+  c.save();c.translate(edge,0);c.scale(team?-1:1,1);
+  // The bank grows out of the deck level and rises away from the arena.
+  // Its three shoulders have independent silhouettes and warm mineral faces.
+  c.fillStyle='#b39b85';c.fillRect(-span,-650,Math.max(0,span-1500),690);
+  paint(c,'M-1510 -654 L-1374 -671 -1311 -632 -1234 -619 -1178 -552 -1124 -540 -1043 -467 -984 -451 -947 -407 -875 -399 -825 -351 -754 -329 -687 -265 -603 -249 -549 -199 -502 -196 -427 -130 -350 -104 -273 -59 -213 -41 -139 -3 -82 12 H-1510Z','#b39b85',null);
+  paint(c,'M-1365 -640 L-1317 -612 -1256 -602 -1212 -558 -1195 -526 -1237 -550 -1266 -581 -1333 -595Z M-1031 -445 L-974 -420 -946 -384 -889 -378 -927 -365 -967 -381 -995 -411Z','#c9ae91',null);
+  c.fillStyle='#997d6e';c.fillRect(-span,-371,Math.max(0,span-1300),410);
+  paint(c,'M-1310 -375 L-1170 -389 -1120 -355 -1042 -330 -990 -290 -941 -283 -890 -241 -831 -229 -778 -191 -699 -177 -629 -137 -565 -132 -489 -99 -418 -92 -352 -65 -260 -54 -184 -18 -91 5 V32 H-1310Z','#997d6e',null);
+  paint(c,'M-1010 -307 L-990 -292 -942 -281 -908 -258 -952 -265 -982 -271Z M-791 -192 L-715 -176 -674 -157 -627 -143 -570 -138 -612 -131 -675 -146 -727 -166Z','#b59a80',null);
+  c.fillStyle='#826965';c.fillRect(-span,-204,Math.max(0,span-1150),240);
+  paint(c,'M-1160 -209 L-1029 -216 -948 -199 -866 -199 -789 -171 -714 -167 -658 -143 -581 -143 -507 -120 -418 -116 -334 -83 -273 -84 -212 -62 -143 -58 -107 -36 -67 -34 -40 -18 -23 -15 2 -5 V40 H-1160Z','#826965',null);
+  paint(c,'M-1144 -188 L-1011 -199 -950 -186 -868 -186 -794 -159 -713 -155 -658 -131 -578 -131 -512 -113 -442 -107 -500 -105 -588 -119 -666 -121 -728 -143 -809 -148 -884 -171 -955 -174 -1023 -185Z M-403 -98 L-330 -75 -272 -74 -207 -53 -146 -50 -111 -32 -156 -39 -219 -43 -278 -63 -337 -64Z','#b18b78',null);
+  paint(c,'M-1001 -117 L-928 -138 -849 -120 -804 -124 -729 -102 -657 -105 -581 -85 -530 -85 -487 -68 -541 -72 -594 -69 -666 -86 -735 -82 -811 -103 -858 -99 -929 -117Z M-398 -48 L-344 -57 -284 -38 -242 -42 -183 -25 -153 -26 -117 -9 -171 -13 -191 -11 -250 -26 -293 -23Z','#705b5d',null);
+  c.restore();
+  // Use the lane's world-space geology on both sides of the joins, including
+  // its pipe and slate bed. The outside banks have no separate vertical face.
+  c.save();c.beginPath();c.rect(left,17,right-left,1483);c.clip();
+  drawSubsurface(c,left,right);c.restore();
+  c.translate(edge,0);c.scale(team?-1:1,1);
+  paint(c,'M-43 0 L-39 -22 -30 -29 -30 -115 -21 -130 -9 -129 -3 -119 -3 -21 3 -10 3 3Z','#655c58',ink,3);
+  paint(c,'M-24 -110 L-19 -119 -10 -118 V-77 H-24Z',TEAM[team],ink,2);
+  paint(c,'M-21 -108 H-18 V-84 H-21Z','#e2ead5',null);
+  paint(c,'M-36 -16 L-25 -26 -10 -25 -3 -12 -9 -11 -16 -17Z','#af947b',null);
   c.restore();
 }
 

@@ -1,5 +1,5 @@
 import {MAP, W, TEAM, QUARRY, MID_CAMPS, clamp} from './data.js';
-import {ink, paint, oval, panel} from './base-art.js';
+import {ink, paint, oval, panel, drawSubsurface} from './base-art.js';
 
 export const wayfindingFamily='"Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif';
 
@@ -96,46 +96,8 @@ function skyworks(c,width,y) {
   }
 }
 
-function cavernPlant(c,width,y) {
-  const garden=width*.62,mine=width*.07,pump=width*.94;
-  if(garden>-240&&garden<width+240){
-    c.save();c.translate(garden,y);
-    paint(c,'M-198 2 L-145 -4 -83 1 -35 -7 91 -5 143 0 209 -2 193 15 148 21 107 47 74 58 62 102 26 128 14 193 -22 222 -34 174 -49 149 -57 105 -86 85 -95 51 -151 31 -180 27Z','#8aa596',null);
-    for(const [x,size] of [[-130,.48],[128,.64],[0,1]]){
-      c.save();c.translate(x,0);c.scale(size,size);
-      // Remnant specimen vaults, glass bells with a suspended seed and gimbal.
-      paint(c,'M-54 -4 V-61 Q-54 -109 -27 -136 L-13 -145 H13 L29 -135 Q54 -104 54 -61 V-4Z','#97b6a5','#819e95',3);
-      paint(c,'M-46 -38 V-56 Q-47 -105 -22 -129 Q-36 -100 -35 -59 V-38Z','#b6cbad',null);
-      paint(c,'M-3 -112 L12 -85 7 -56 -8 -38 -17 -71Z','#78a497',null);
-      paint(c,'M-3 -105 L1 -89 -7 -59 -12 -72Z','#c7d2a4',null);
-      oval(c,0,-74,33,10,null,'#84a397',3);
-      paint(c,'M-58 -17 H58 L64 -8 82 -1 84 8 H-82 L-80 1 -64 -7Z M-16 -144 L-10 -153 H10 L17 -144Z','#768f89',null);
-      c.restore();
-    }
-    c.restore();
-  }
-  if(mine>-220&&mine<width+220){
-    c.save();c.translate(mine,y);
-    paint(c,'M-169 0 L-94 -9 -41 1 65 -13 152 -3 165 3 136 17 100 21 56 53 44 103 29 127 10 131 -8 176 -26 151 -33 110 -59 77 -63 48 -97 36 -145 28Z','#a49a85',null);
-    paint(c,'M-143 6 L-117 -23 -90 -33 -62 -91 -39 -99 -31 -130 -14 -140 8 -132 14 -116 37 -104 67 -48 112 -25 139 5Z','#a39989',null);
-    c.save();c.translate(-18,-93);c.rotate(-.28);
-    oval(c,0,0,39,69,'#afab96','#938f82',7);
-    oval(c,0,0,24,49,'#939387','#c3b397',5);
-    for(let n=0;n<3;n++){paint(c,'M-3 -43 H3 V-15 L-6 -6Z','#bcb095',null);c.rotate(Math.PI*2/3);}
-    c.restore();c.restore();
-  }
-  if(pump>-200&&pump<width+200){
-    c.save();c.translate(pump,y);
-    paint(c,'M-147 6 H138 L124 21 103 25 94 50 101 83 78 121 72 168 52 191 20 182 1 124 -6 97 -31 73 -56 58 -69 36 -123 28Z','#839f96',null);
-    paint(c,'M-126 8 L-126 -52 Q-126 -84 -100 -85 H-62 Q-39 -83 -39 -104 V-136 H-21 V-102 Q-21 -68 -57 -66 H-94 Q-107 -66 -107 -50 V8Z M16 8 V-99 Q16 -127 42 -127 H87 V-107 H48 Q36 -107 36 -92 V8Z','#829f9c',null);
-    paint(c,'M60 8 V-134 L74 -146 H109 L124 -133 V8Z','#89a5a0',null);
-    paint(c,'M63 -125 H120 V-113 H63Z M63 -43 H120 V-34 H63Z','#a9bbb0',null);
-    c.restore();
-  }
-}
-
 // Each mural has a fixed composition. Travel only changes the mix of the
-// three paintings; no silhouettes or lights shift position with the camera.
+// two paintings; no silhouettes or lights shift position with the camera.
 const muralWidth=1400,muralHeight=760;
 
 function gradientSky(c,stops) {
@@ -156,19 +118,6 @@ function openSky(c) {
   paint(c,'M-3 633 L54 613 115 610 174 579 211 575 252 558 309 561 353 582 414 600 449 624 530 638 623 627 671 608 731 606 806 620 848 611 914 579 965 568 1012 572 1050 549 1118 535 1166 541 1226 567 1278 578 1311 574 1365 550 1403 552 V763 H-3Z','#749895',null);
 }
 
-function greenVault(c) {
-  gradientSky(c,[[0,'#688e94'],[.42,'#b6c7a9'],[1,'#779e96']]);
-  // Wide windows of light interrupt the mineral columns behind the jungle.
-  paint(c,'M0 0 H180 L170 89 133 159 119 248 83 298 68 383 30 418 0 430Z M455 0 H600 L585 92 566 126 550 208 513 240 502 201 481 168 474 85Z M1117 0 H1400 V338 L1353 299 1327 247 1281 239 1255 187 1194 155 1185 105 1145 79Z','#8fa99a',null);
-  paint(c,'M0 552 L65 512 102 473 149 468 188 423 211 420 230 439 248 493 285 517 315 495 330 450 370 435 396 452 424 509 471 525 518 508 562 450 601 432 638 454 676 492 741 511 788 499 835 465 900 451 957 469 1002 453 1045 407 1076 392 1115 416 1148 466 1212 486 1260 478 1315 425 1353 416 1400 426 V760 H0Z','#98ad98',null);
-  cavernPlant(c,muralWidth,531);
-  // Dark canopy frames the upper edge, leaving a broad middle value for combat.
-  paint(c,'M0 0 H1400 V73 L1362 85 1332 112 1306 109 1270 157 1247 147 1228 171 1214 127 1182 109 1149 120 1110 95 1063 107 1038 96 1004 117 985 103 949 110 916 88 873 92 841 79 785 94 752 83 715 99 676 95 636 109 602 101 576 128 548 140 538 169 524 147 499 155 477 128 441 131 409 109 376 112 351 91 311 104 286 131 247 141 229 162 217 144 193 154 167 126 134 132 103 108 61 112 26 97 0 105Z','#698b82',null);
-  paint(c,'M121 107 Q158 82 198 83 Q240 83 267 57 M496 125 Q529 108 539 84 M1151 102 Q1196 89 1208 67',null,'#84a088',5);
-  paint(c,'M189 132 Q205 198 219 183 Q236 170 244 138 M544 138 Q557 181 571 162 Q578 152 583 124 M1266 145 Q1284 184 1293 156',null,'#769688',3);
-  paint(c,'M0 663 Q72 646 143 667 L237 637 331 654 407 634 497 656 584 647 665 683 726 675 830 693 878 671 941 676 1019 639 1083 632 1176 649 1276 621 1347 627 1400 608 V760 H0Z','#77988a',null);
-}
-
 function lowerSpillway(c) {
   gradientSky(c,[[0,'#688b96'],[.42,'#a4bfba'],[.78,'#c2cdb3'],[1,'#749eaa']]);
   paint(c,'M0 0 H1400 V61 L1321 61 1286 88 1231 81 1184 94 1133 73 1058 96 1024 89 966 130 913 135 855 113 791 123 745 100 690 111 625 87 556 103 491 98 432 126 390 119 342 140 277 131 217 155 172 142 123 173 57 160 0 179Z','#7e9d9b',null);
@@ -185,7 +134,7 @@ function lowerSpillway(c) {
   paint(c,'M196 494 L318 490 379 493 321 495Z M924 504 L1030 500 1199 504 1033 507Z M34 552 L117 549 175 551 106 554Z M490 564 L643 559 685 562 571 566Z M822 620 L933 616 1005 619 911 622Z','#bfcec0',null);
 }
 
-const murals=[openSky,greenVault,lowerSpillway];
+const murals=[openSky,lowerSpillway];
 const muralCaches=new WeakMap();
 
 function createMural(surface,width,height,draw) {
@@ -209,15 +158,12 @@ export function backdrop(c,width,height,camera) {
     cached={width:pw,height:ph,plates:murals.map(draw=>createMural(c.canvas,pw,ph,draw))};
     muralCaches.set(c,cached);
   }
-  const interior=ease((camera.x-1600)/1600)*ease((W-1600-camera.x)/1600);
-  const underground=ease((camera.y-MAP.upper+75)/500)*interior;
-  const river=ease((camera.y-MAP.jungle+210)/398)*underground;
-  // Source-over composition of three opaque plates, using interpolation
-  // weights that preserve the outdoor view at either end of the map.
-  const jungleAlpha=river<1?(underground-river)/(1-river):0;
-  const alpha=[underground<1?1:0,jungleAlpha,river];
+  // Camera coordinates refer to the hero's torso, above the standing surface.
+  // The same elevation yields the same mix all the way across the arena.
+  const lower=ease((camera.y-(MAP.upper-54))/(MAP.floor-MAP.upper));
+  const alpha=[lower<1?1:0,lower];
   c.save();c.setTransform(1,0,0,1,0,0);
-  for(let i=0;i<3;i++){
+  for(let i=0;i<murals.length;i++){
     if(alpha[i]<=0)continue;
     c.globalAlpha=alpha[i];
     if(cached.plates[i])c.drawImage(cached.plates[i],0,0);
@@ -297,35 +243,6 @@ function solidTop(c,p,front,back,lip) {
   paint(c,'M'+(w-leftCorner)+' '+front+' L'+w+' '+(back+4)+' V'+(back+13)+' L'+(w-leftCorner)+' '+(front+7)+'Z','#475966',ink,1.5);
 }
 
-function cutaway(c,left,right){
-  // This is the exposed face beneath the lane. A sealed service main runs
-  // between the clay and slate beds and continues through the retaining walls.
-  const start=Math.floor(left/640),end=Math.ceil(right/640);
-  c.fillStyle='#4d515e';c.fillRect(left,182,right-left,1240);
-  for(let i=start;i<end;i++){
-    c.save();c.translate(i*640,0);
-    if(i%2){c.translate(640,0);c.scale(-1,1);}
-    paint(c,'M-1 148 L70 129 118 133 184 162 244 165 309 146 393 153 443 129 488 115 555 130 603 113 641 117 V234 L578 241 504 229 449 242 407 270 340 267 304 277 245 261 186 265 118 233 61 225 -1 241Z','#685d64',null);
-    paint(c,'M-1 178 L74 153 122 159 183 180 233 181 259 175 239 188 180 194 109 170 75 166 -1 190Z M398 174 L459 145 488 136 534 144 506 147 488 144 456 157 423 177Z','#937569',null);
-    paint(c,'M-1 303 L63 286 108 292 132 278 201 293 262 291 318 304 367 297 401 272 463 256 504 260 551 245 595 258 641 250 V349 L574 362 525 350 455 367 411 386 348 388 298 403 214 381 169 389 88 357 42 358 -1 373Z','#50525d',null);
-    paint(c,'M-1 449 L50 431 118 439 193 420 244 424 294 402 339 415 374 409 416 435 465 440 521 428 584 442 641 427 V1150 H-1Z','#3e4855',null);
-    paint(c,'M-1 488 L79 472 119 483 191 463 244 472 268 461 295 453 315 459 275 480 244 489 189 480 132 500 83 487 -1 508Z M370 446 L405 457 440 455 465 465 438 468 402 468Z','#505663',null);
-    // A few fractured joints break across the bedding rather than tiling as a grid.
-    paint(c,'M130 136 L141 161 133 182 147 209 143 241 M371 298 L346 323 347 338 325 359 M499 442 L516 466 511 486 539 523',null,'#58535b',3);
-    c.restore();
-  }
-  c.fillStyle='#3e4855';c.fillRect(left,1110,right-left,400);
-  c.fillStyle='#434a56';c.fillRect(left,302,right-left,26);
-  c.fillStyle='#737979';c.fillRect(left,307,right-left,10);
-  c.fillStyle='#8b8b80';c.fillRect(left,307,right-left,2);
-  for(let x=Math.floor(left/420)*420;x<right+24;x+=420){
-    c.save();c.translate(x,311);
-    paint(c,'M-12 -8 L10 -8 15 -3 V10 L9 13 H-10 L-15 8 V-3Z','#525e65','#3b444f',2.5);
-    paint(c,'M-7 -5 H7 V-2 H-7Z','#a09c86',null);
-    c.restore();
-  }
-}
-
 export function terrain(c,p) {
   c.save(); c.translate(p.x,p.y); c.lineJoin='round';
   const transform=c.getTransform();
@@ -349,11 +266,11 @@ export function terrain(c,p) {
   const lip=floor?30:19;
   const w=p.w;
   const face='M0 '+front+' H'+(w-lip)+' L'+w+' '+(back+4)+' V'+(h-14)+' L'+(w-14)+' '+h+' H10 L0 '+(h-9)+'Z';
-  const facePath=paint(c,face,metal?'#52697a':nest?'#856b5f':'#826965',ink,3.8);
+  const facePath=paint(c,face,metal?'#52697a':nest?'#856b5f':'#826965',floor?null:ink,3.8);
   c.save(); c.clip(facePath);
   const [left,right]=visibleSpan(c,w);
-  if(floor) cutaway(c,left,right);
-  for(let i=Math.floor(left/320);i<=Math.ceil(right/320);i++){
+  if(floor)drawSubsurface(c,left,right);
+  else for(let i=Math.floor(left/320);i<=Math.ceil(right/320);i++){
     c.save(); c.translate(i*320,front);
     if(metal) {
       paint(c,'M0 3 H320 V24 H273 L242 48 H75 L49 28 H0Z','#30495b',null);
@@ -481,47 +398,7 @@ function hangingRoots(c,x,y,side) {
   c.restore();
 }
 
-function harborEdge(c,team){
-  const blue=team===0;
-  c.save();c.translate(blue?0:W,MAP.floor);c.scale(blue?1:-1,1);
-  const paintwork=blue?'#70919b':'#aa8b7e';
-  // The bedrock ends in a retaining wall. The exterior berth steps away below
-  // the playable deck, with a broad water channel separating it from the arena.
-  paint(c,'M6 -12 L0 402 H-89 L-106 335 -88 254 -106 218 -90 139 -105 106 -76 64 -63 29 -42 17Z','#6e777a',null);
-  paint(c,'M0 -9 L-34 22 -40 87 -60 116 -50 178 -64 214 -49 266 -65 326 -48 400 H3Z','#8e8881',null);
-  paint(c,'M-12 40 L-29 55 -34 99 -49 119 -36 118 -24 104Z M-32 243 L-43 271 -35 289 -46 340 -32 325 -23 279Z','#a7a69a',null);
-  paint(c,'M-2520 154 H-261 L-231 177 -257 213 -395 223 -475 243 H-2520Z','#7c9598',null);
-  paint(c,'M-2520 151 H-279 L-251 160 -281 172 H-2520Z','#a8b5a7',null);
-  for(const x of [-1640,-1070,-515]){
-    c.save();c.translate(x,0);
-    paint(c,'M-51 199 H62 L42 240 34 263 31 442 H-18 L-20 270 -41 246Z','#708992',null);
-    paint(c,'M-22 242 L11 255 8 421 H-5 L-7 271Z','#9caaa3',null);
-    c.restore();
-  }
-  c.save();c.translate(-675,154);
-  // A moored survey ship seen in profile. Its cockpit and cargo sling sit
-  // below combat at spawn, while the docking arm frames the boundary.
-  paint(c,'M-339 -20 L-319 -42 -276 -58 -244 -66 -237 -99 -252 -134 -233 -136 -165 -96 -65 -98 -16 -146 21 -161 93 -159 135 -131 162 -105 229 -90 293 -65 334 -43 357 -25 354 -14 300 -6 160 -2 -89 -3 -173 -5 -207 -15 -294 -13Z',paintwork,'#607a83',4);
-  paint(c,'M-11 -136 L19 -151 87 -151 115 -132 32 -131 9 -122 -31 -122Z','#c0c9b4',null);
-  paint(c,'M47 -125 H112 L143 -105 76 -106 68 -114 43 -114Z','#4e737f',null);
-  paint(c,'M-285 -50 L-224 -61 -176 -83 -64 -83 -94 -68 -194 -51 -259 -46Z M179 -88 L233 -76 312 -46 218 -66Z','#aab6ac',null);
-  paint(c,'M-227 -40 L-201 -56 -120 -63 -80 -77 -11 -75 -61 -48 -122 -43 -147 -29 -223 -26Z','#8b9d9b','#637d85',3);
-  paint(c,'M-204 -24 L-135 -28 -144 -20 -200 -17Z M-303 -33 L-266 -39 -269 -28 -305 -21Z','#627b83',null);
-  paint(c,'M-93 -15 H185 L167 -5 139 3 29 7 -41 4Z','#64767b',null);
-  paint(c,'M-92 -4 L-72 -7 -81 14 -98 17 -109 14Z M161 -3 L173 -2 186 14 162 14 152 10Z','#607780',null);
-  c.restore();
-  c.save();c.translate(-1080,151);
-  paint(c,'M-68 0 L-60 -21 -28 -38 -22 -199 -41 -222 -30 -257 -7 -274 9 -267 29 -245 25 -205 11 -190 24 -38 66 -10 70 0Z','#738a92',null);
-  paint(c,'M-17 -238 L-20 -259 9 -278 277 -321 302 -311 297 -292 15 -224Z','#82969a','#73878b',3);
-  paint(c,'M11 -261 L47 -269 32 -251Z M65 -270 L106 -278 86 -262Z M121 -279 L164 -287 142 -270Z M180 -289 L229 -297 198 -280Z','#bec3ad',null);
-  paint(c,'M279 -301 V-196 M288 -301 V-196',null,'#819596',3);
-  paint(c,'M269 -199 H299 L302 -186 292 -176 288 -160 276 -156 269 -164 277 -166 280 -177 268 -185Z',paintwork,null);
-  c.restore();c.restore();
-}
-
 export function landmarks(c,g,left,right) {
-  if(left<20) harborEdge(c,0);
-  if(right>W-20) harborEdge(c,1);
   if(QUARRY.x>left-480 && QUARRY.x<right+480){
     shelfFootings(c,QUARRY.x,QUARRY.y,900,1);quarryWorks(c);
   }

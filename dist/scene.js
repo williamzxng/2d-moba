@@ -14,12 +14,25 @@ function star(c,x,y,r,points,col,phase=0,inner=.48,stroke=INK,lw=2){const pts=[]
 function cross(c,x,y,size,col){line(c,x-size,y,x+size,y,col,4);line(c,x,y-size,x,y+size,col,4);}
 
 function recallChannel(c,e,time,still) {
- const progress=clamp(e.recall/2.4,0,1),rise=32+progress*113;
+ const progress=clamp(e.recall/2.4,0,1),rise=e.h+38+progress*90;
  const radius=45,turn=still?0:time*1.65;
  c.save();c.translate(e.x,e.y-2);
+ const halo=c.createRadialGradient(0,-e.h*.55,4,0,-e.h*.55,e.h*.92);
+ halo.addColorStop(0,'rgba(65,196,255,'+(.32+.25*progress)+')');
+ halo.addColorStop(.55,'rgba(37,153,254,.23)');halo.addColorStop(1,'rgba(25,129,255,0)');
+ c.fillStyle=halo;c.fillRect(-e.h,-e.h*1.55,e.h*2,e.h*2);
  const light=c.createLinearGradient(0,0,0,-rise);
  light.addColorStop(0,'#24a9ff42');light.addColorStop(.76,'#51ceff14');light.addColorStop(1,'#78dbff00');
  c.fillStyle=light;c.fillRect(-radius,-rise,radius*2,rise);
+ // Rising tapered streaks converge above the head as the teleport charges.
+ for(let i=0;i<7;i++){
+  const phase=still?(i+.5)/7:(e.recall*.94+i*.382)%1;
+  const side=i%2===0?1:-1,base=side*(24+(i*13)%28);
+  const x=base*(1-phase*.34),y=-phase*rise,length=16+progress*36;
+  c.save();c.globalAlpha=.25+.72*Math.sin(Math.PI*phase);
+  poly(c,[[x-2,y],[x,y+6],[x+2,y],[x-side*3,y-length]],'#a0f7ff',null);
+  c.restore();
+ }
  ell(c,0,0,radius,10,'#145f9755','#196eae',4);
  c.beginPath();c.ellipse(0,0,radius,10,0,-Math.PI/2,-Math.PI/2+TAU*progress);
  c.strokeStyle='#9cf4ff';c.lineWidth=3.5;c.stroke();
