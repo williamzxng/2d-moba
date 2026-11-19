@@ -4,6 +4,57 @@ import {Game} from '../dist/engine.js';
 import {MAP,PADS} from '../dist/data.js';
 import {planCombat} from '../dist/bot-combat.js';
 
+function lowerLaneDuel(def){
+ const g=new Game({hero:[0,2,5].includes(def)?1:0}),player=g.player;
+ const bot=g.entities.find(unit=>unit.def===def);
+ g.entities=g.entities.filter(unit=>unit===player||unit===bot||unit.type==='turret'||unit.type==='core');
+ g.waveIn=g.creepIn=1e5;
+ for(const [unit,x] of [[player,6100],[bot,6560]]){
+  Object.assign(unit,{x,y:MAP.floor,safe:0,grounded:true});
+ }
+ return {g,player,bot};
+}
+
+test('all six heroes pursue and deal return damage when a player fires on them in the lower lane',()=>{
+ for(let def=0;def<6;def++){
+  const {g,player,bot}=lowerLaneDuel(def);
+  g.damage(bot,50,player,'primary');
+  const order=g.botInput(bot,1/60);
+  assert.equal(bot.duelTarget,player);
+  assert.equal(order.move,-1);
+  const start=bot.x;
+  for(let frame=0;frame<180;frame++)g.step(1/60,{});
+  assert.ok(bot.x<start-60,'the defender closed the gap: '+def);
+  assert.ok(player.hp<player.maxHp,'the defender landed damage: '+def);
+ }
+});
+
+test('Skip breaks formation, casts on the attacker, and gives up the chase after losing sight',()=>{
+ const {g,player,bot}=lowerLaneDuel(3);
+ const droid=g.entity('droid',player.team,bot.x-70,MAP.floor,450);
+ bot.tactic='escort';
+ g.damage(bot,45,player,'primary');
+ g.damage(bot,20,droid,'primary');
+ assert.equal(g.botInput(bot,1/60).aim.x,player.x);
+ assert.equal(bot.duelTarget,player);
+ for(let frame=0;frame<100;frame++)g.step(1/60,{});
+ assert.ok(g.events.some(event=>event.id===bot.id&&event.type==='ability'));
+ player.cloak=4;
+ g.botInput(bot,1/60);
+ assert.equal(bot.duelTarget,null);
+});
+
+test('an enemy fleeing behind an uncovered turret cannot bait Skip into a dash',()=>{
+ const {g,player,bot}=lowerLaneDuel(3);
+ const gate=MAP.outerGates[player.team];
+ player.x=gate+590;bot.x=gate+800;
+ g.damage(bot,50,player,'primary');
+ const order=g.botInput(bot,1/60);
+ assert.ok(order.move>=0);
+ assert.ok(!order.skill0);
+ assert.ok(order.attack);
+});
+
 test('Skip reserves the tornado for contact and spaces its cast after a dash',()=>{
  const g=new Game({hero:3}),e=g.player;
  e.x=4000;e.y=MAP.floor;

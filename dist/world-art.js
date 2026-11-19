@@ -119,19 +119,24 @@ function openSky(c) {
 }
 
 function lowerSpillway(c) {
-  gradientSky(c,[[0,'#688b96'],[.42,'#a4bfba'],[.78,'#c2cdb3'],[1,'#749eaa']]);
-  paint(c,'M0 0 H1400 V61 L1321 61 1286 88 1231 81 1184 94 1133 73 1058 96 1024 89 966 130 913 135 855 113 791 123 745 100 690 111 625 87 556 103 491 98 432 126 390 119 342 140 277 131 217 155 172 142 123 173 57 160 0 179Z','#7e9d9b',null);
-  paint(c,'M0 385 L63 369 106 324 151 311 180 272 225 257 278 271 312 313 375 324 395 347 471 361 511 349 577 361 640 342 697 352 760 320 811 322 849 290 920 285 957 308 1021 298 1054 321 1122 336 1162 302 1233 296 1272 263 1336 251 1400 258 V545 H0Z','#839e97',null);
-  paint(c,'M81 354 L113 322 151 315 188 276 226 263 205 280 175 291 158 323 118 332Z M768 324 L808 324 852 294 914 291 891 298 862 300 817 335Z','#afba9f',null);
+  gradientSky(c,[[0,'#64afc0'],[.43,'#aae1d1'],[.78,'#f3dfab'],[1,'#70c8bf']]);
+  const ledge=c.createLinearGradient(0,0,0,180);
+  ledge.addColorStop(0,'#65959f');ledge.addColorStop(.76,'#80b4ae');ledge.addColorStop(1,'#a8c6b1');
+  paint(c,'M0 0 H1400 V61 L1321 61 1286 88 1231 81 1184 94 1133 73 1058 96 1024 89 966 130 913 135 855 113 791 123 745 100 690 111 625 87 556 103 491 98 432 126 390 119 342 140 277 131 217 155 172 142 123 173 57 160 0 179Z',ledge,null);
+  const sandstone=c.createLinearGradient(0,250,0,522);
+  sandstone.addColorStop(0,'#efd09c');sandstone.addColorStop(.38,'#dfb390');sandstone.addColorStop(.76,'#c9a89f');sandstone.addColorStop(1,'#a1c2b8');
+  paint(c,'M0 385 L63 369 106 324 151 311 180 272 225 257 278 271 312 313 375 324 395 347 471 361 511 349 577 361 640 342 697 352 760 320 811 322 849 290 920 285 957 308 1021 298 1054 321 1122 336 1162 302 1233 296 1272 263 1336 251 1400 258 V545 H0Z',sandstone,null);
+  paint(c,'M81 354 L113 322 151 315 188 276 226 263 205 280 175 291 158 323 118 332Z M768 324 L808 324 852 294 914 291 891 298 862 300 817 335Z','#ffdfaa',null);
+  paint(c,'M214 279 L222 271 265 280 285 301 278 321 285 342 277 353 272 330 275 306 257 288Z M504 370 L540 375 568 367 593 371 565 377 539 383Z M1179 319 L1218 308 1235 312 1261 295 1238 323 1221 320 1194 327Z','#ccad96',null);
   for(const [x,y,h] of [[315,317,170],[1067,322,165]]){
     c.save();c.translate(x,y);c.scale(1,h/170);
-    paint(c,'M0 0 L23 7 20 38 25 72 20 108 25 163 29 171 H-9 L-3 149 0 115 -3 78 2 48Z','#acccc1',null);
-    paint(c,'M7 6 L11 8 8 51 10 86 7 127 9 159 4 162 3 120 6 81 4 49Z','#d1dcc7',null);c.restore();
+    paint(c,'M0 0 L23 7 20 38 25 72 20 108 25 163 29 171 H-9 L-3 149 0 115 -3 78 2 48Z','#8ce4d0',null);
+    paint(c,'M7 6 L11 8 8 51 10 86 7 127 9 159 4 162 3 120 6 81 4 49Z','#ebffe2',null);c.restore();
   }
   const stream=c.createLinearGradient(0,486,0,760);
-  stream.addColorStop(0,'#9dc8bd');stream.addColorStop(.26,'#73acac');stream.addColorStop(1,'#577e92');
+  stream.addColorStop(0,'#a9ecd4');stream.addColorStop(.24,'#57d1be');stream.addColorStop(.66,'#39b1b4');stream.addColorStop(1,'#398ea7');
   c.fillStyle=stream;c.fillRect(0,486,muralWidth,274);
-  paint(c,'M196 494 L318 490 379 493 321 495Z M924 504 L1030 500 1199 504 1033 507Z M34 552 L117 549 175 551 106 554Z M490 564 L643 559 685 562 571 566Z M822 620 L933 616 1005 619 911 622Z','#bfcec0',null);
+  paint(c,'M196 494 L318 490 379 493 321 495Z M924 504 L1030 500 1199 504 1033 507Z M34 552 L117 549 175 551 106 554Z M490 564 L643 559 685 562 571 566Z M822 620 L933 616 1005 619 911 622Z','#c7f4da',null);
 }
 
 const murals=[openSky,lowerSpillway];

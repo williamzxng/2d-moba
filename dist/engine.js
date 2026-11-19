@@ -2,7 +2,7 @@ import {HEROES,W,H,PLATFORMS,PADS,MAP,getShopItems,skillStats,TURRET_RANGE,MID_C
 import {moveBody,standingPlatform,terrainHit,obstacleAhead,projectileEntry} from './collision.js';
 import {primaryAttack,releaseSkill,tickKit,tickGadget,applySlow,onGadgetDestroyed} from './kits.js';
 import {assignRunners,rotationInput,leadingDroid,siegePosition} from './rotations.js';
-import {planCombat} from './bot-combat.js';
+import {planCombat,skirmishInput} from './bot-combat.js';
 export class Game {
  constructor({hero=0,spectate=false,seed=42}={}) {this.seed=seed;this.time=0;this.tick=0;this.nextId=1;this.entities=[];this.shots=[];this.effects=[];this.pickups=[];this.healthPacks=MAP.health.map(p=>({...p,cooldown:0}));this.events=[];this.feed=[];this.killSequence=0;this.teamXP=[0,0];this.teamKills=[0,0];this.turretsDown=[0,0];this.winner=null;this.spectate=spectate;this.camera={x:1000,y:640};this.waveIn=3;this.wave=0;this.creepIn=0;this.announcement={text:'WELCOME TO MOSSBITE HOLLOW',sub:'Escort your droids. Break their core.',until:5};
   this.impact={outgoing:0,incoming:0,power:0,side:1};
@@ -152,6 +152,14 @@ export class Game {
   if(t.type==='turret' && (source.type==='hero'||source.owner?.type==='hero') && !this.hasEscort(source.team,t))amount*=.34;
   if(source.type==='turret'&&t.type==='hero')amount*=1.7;
   if(t.type==='turret'||t.type==='core')amount*=kind==='primary'?1:.7;if(t.shield>0){const blocked=Math.min(t.shield,amount);t.shield-=blocked;amount-=blocked;}t.hpTrail=Math.max(t.hpTrail||0,t.hp);t.hp-=amount;if(amount>0)t.cloak=0;t.hurt=.12;t.hitTime=.25;t.hitDir=Math.sign(t.x-(source.x??t.x-1))||1;t.hitPower=clamp(amount/150,.3,1);t.recall=0;const hero=source.type==='hero'?source:source.owner;if(hero){hero.damageDealt+=amount;if(t.type==='turret'||t.type==='core')hero.structureDamage+=amount;if(kind==='primary'){hero.hp=Math.min(hero.maxHp,hero.hp+amount*.1*hero.upgrades[2][4]);if(hero.upgrades[2][5])t.slow=.7*hero.upgrades[2][5];}}
+  if(value>0&&t.type==='hero'&&!t.human&&hero?.type==='hero'&&hero.team!==t.team){
+   if(hero.human||this.time>=(t.provokedUntil||0)||!t.attacker?.human){
+    t.attacker=hero;t.provokedUntil=this.time+3;
+   }
+   if(!hero.human&&t.tactic==='escort'&&this.time>=(t.nextCounter||0)){
+    t.counterUntil=this.time+1.4;t.nextCounter=this.time+6;
+   }
+  }
   if(amount>0 && (hero===this.follow||t===this.follow)){
    if(hero===this.follow)this.impact.outgoing=.18;
    if(t===this.follow){this.impact.incoming=.30;this.impact.side=Math.sign((source.x??t.x)-t.x)||1;}
@@ -306,6 +314,8 @@ export class Game {
   this.projectile(e,muzzleX,muzzleY,e.aimAngle,speed,gate?67:e.type==='sentry'?40*e.power:55,{r:gate?9:7,life:(range+45-e.barrelReach)/speed,kind:'turret'});this.emitFrom('unitFire',e,{kind:e.type});e.anim=.2;}
  creepStep(e,dt){const target=this.entities.find(t=>t.alive&&t.type==='hero'&&distance(e,t)<120);e.vx=clamp((e.home+Math.sin(this.time*1.2+e.id)*23-e.x)*3,-60,60);this.physics(e,dt);if(target&&e.attackCD<=0){e.attackCD=1.3;this.damage(target,25,e);}}
  botInput(e,dt){
+  const duel=skirmishInput(this,e);
+  if(duel)return duel;
   const tactic=rotationInput(this,e);
   if(tactic)return tactic;
   const s=this.stats(e),ratio=e.hp/e.maxHp;const atHome=Math.abs(e.x-MAP.shops[e.team])<180;if(ratio<.25)e.retreat=true;if(atHome&&ratio>.9)e.retreat=false;
