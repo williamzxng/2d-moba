@@ -312,6 +312,13 @@ export class Game {
   const origin={x:e.x,y:e.y-e.h*.5};let targets=this.targets(e,950).filter(t=>(t.type!=='creep'||ratio<.6)&&(t.type!=='boss'||Math.abs(e.y-t.y)<120&&Math.abs(e.x-t.x)<500)).sort((a,b)=>{const score=t=>Math.hypot(t.x-e.x,(t.y-e.y)*1.6)+(t.type==='hero'?-180:0)+(t.type==='turret'?80:0);return score(a)-score(b);});let target=targets[0];
   const rivalCore=this.entities.find(t=>t.type==='core'&&t.team!==e.team);let dest=MAP.cores[1-e.team],goalY=e.lane?MAP.upper:MAP.floor;
   const coreOpen=!this.coreLocked(rivalCore);
+  // On respawn take the open approach. A bruiser sent back through the
+  // canopy can miss several siege waves when both lower turrets are down.
+  if(coreOpen&&(atHome||e.lane===1&&e.y>MAP.upper+150)){
+   const lowerGuarded=this.entities.some(t=>t.alive&&t.type==='turret'&&t.team===rivalCore.team&&t.y===MAP.floor);
+   if(!lowerGuarded)e.lane=0;
+   else if(atHome&&e.runner)e.lane=1;
+  }
   if(!e.retreat&&coreOpen&&Math.abs(rivalCore.x-e.x)<1000)target=rivalCore;
   // One hero on each crew maintains lane pressure instead of joining every chase.
   if(!e.retreat&&e.lane===1&&(!target||distance(e,target)>220)){
@@ -328,7 +335,13 @@ export class Game {
    attack=distance(origin,{x:target.x,y:this.targetY(target,origin.y)})<s.range+40&&!terrainHit(origin.x,origin.y,target.x,this.targetY(target,origin.y));
   }
   if(target&&!e.retreat&&vertical<170&&terrainHit(origin.x,origin.y,target.x,this.targetY(target,origin.y))){move=Math.sign(target.x-e.x);if(e.grounded)jump=true;attack=false;}
-  if(goalY<e.y-120&&!e.retreat){const pad=PADS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);move=e.vy<0&&e.padCD>0?Math.sign(dest-e.x):Math.sign(pad-e.x)||e.face;}
+  if(goalY<e.y-120&&!e.retreat){
+   const pad=PADS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);
+   move=e.vy<0&&e.padCD>0?Math.sign(dest-e.x):Math.sign(pad-e.x)||e.face;
+   // From a jungle catwalk the lift is below the bot. Descend the grates,
+   // then release drop at the foot of the shaft so the launcher can engage.
+   if(e.def!==4&&e.padCD<=0&&Math.abs(pad-e.x)<55&&e.y<MAP.floor-40)drop=true;
+  }
   if(goalY>e.y+100&&e.grounded){const surface=standingPlatform(e);if(surface?.drop){drop=true;move=Math.sign(dest-e.x);}else if(surface){if(e.exitSurface!==surface.id){
     e.exitSurface=surface.id;
     e.exitEdge=Math.abs(e.x-surface.x)<Math.abs(e.x-surface.x-surface.w)?surface.x-48:surface.x+surface.w+48;
@@ -376,7 +389,11 @@ export class Game {
    e.botAim={x:target.x,y:this.targetY(target,origin.y)};
   }
   let aim=e.botAim||e.aim;
-  const recall=e.retreat&&!this.enemies(e,450).some(t=>t.type==='hero');if(recall)move=0;
+  const recall=e.retreat&&!atHome&&!this.enemies(e,600).some(t=>{
+   const reach=t.type==='turret'?TURRET_RANGE:t.type==='hero'?500:t.siege?450:170;
+   return Math.abs(t.x-e.x)<reach&&!terrainHit(t.x,this.targetY(t,origin.y),origin.x,origin.y);
+  });
+  if(recall||e.retreat&&e.atBase)move=0;
   const input={move,jump,jumpHeld,drop,attack:attack&&!e.retreat,aim,recall};
   const coveredTarget=target?.type!=='turret'||this.hasEscort(e.team,target);
   return planCombat(this,e,coveredTarget?target:null,input,!!gate);

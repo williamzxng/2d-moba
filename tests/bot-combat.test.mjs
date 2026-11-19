@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.js';
-import {MAP} from '../dist/data.js';
+import {MAP,PADS} from '../dist/data.js';
 import {planCombat} from '../dist/bot-combat.js';
 
 test('Skip reserves the tornado for contact and spaces its cast after a dash',()=>{
@@ -33,4 +33,17 @@ test('Zip’s first jump keeps its launch speed and his second jump rises higher
  assert.equal(p.vy,-speed*1.12+1800*dt);
  while(p.vy<0)g.step(dt);
  assert.ok(apex-p.y>(MAP.floor-apex)*1.2);
+});
+
+test('an upper-lane bot on the quarry catwalk drops to the pad and rides it up',()=>{
+ const g=new Game({hero:2}),p=g.player;
+ g.entities=g.entities.filter(t=>t===p||t.type==='turret'||t.type==='core');
+ g.waveIn=g.creepIn=1e6;
+ Object.assign(p,{x:PADS[1],y:960,lane:1,human:false,runner:false,grounded:true});
+ let launched=false;
+ for(let frame=0;frame<270&&p.y>MAP.upper;frame++){
+  g.step(1/60);
+  if(p.padCD>0)launched=true;
+ }
+ assert.ok(launched);assert.ok(p.y<=MAP.upper);
 });
