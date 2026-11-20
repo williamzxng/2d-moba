@@ -69,7 +69,12 @@ const utility = {
   collapse: [air(1600, 180, .7, 1.4), sine(105, 29, .65, 1)]
 };
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const mixLevel = .72;
+// Frequent shots sit below cast and pickup cues. The mortar and the paired
+// laser oscillators need extra headroom when all their layers fire together.
+const weaponGain = [.60, .64, .22, .49, .38, .45];
+const unitGain = {turret: .36, core: .47, sentry: .69, droid: .72, siege: .48, drone: .68};
+const skillGain = [[.82, .58], [.86, .73], [.72, .84], [.86, .86], [.86, .32], [.92, .84]];
+const mixLevel = .52;
 function cueFor(event) {
   switch (event.type) {
     case 'shoot': return weapons[event.voice];
@@ -100,7 +105,9 @@ export class AudioDirector {
       this.master.connect(this.ctx.destination);
       this.bus = this.ctx.createDynamicsCompressor();
       this.bus.threshold.value = -13;
-      this.bus.ratio.value = 4;
+      this.bus.ratio.value = 6;
+      this.bus.attack.value = .002;
+      this.bus.release.value = .12;
       this.bus.connect(this.master);
       const rate = this.ctx.sampleRate;
       this.noiseBuffer = this.ctx.createBuffer(1, rate * 2, rate);
@@ -167,6 +174,12 @@ export class AudioDirector {
     if (now - (this.recent.get(key) ?? -Infinity) < interval) return;
     this.recent.set(key, now);
     let volume = own ? .84 : .52 * (1 - distance / radius) ** 1.45;
+    if (event.type === 'shoot') volume *= weaponGain[event.voice];
+    if (event.type === 'unitFire') volume *= unitGain[event.kind];
+    if (event.type === 'ability') volume *= skillGain[event.voice][event.slot];
+    if (cue === utility.blast) volume *= .40;
+    if (cue === utility.collapse) volume *= .31;
+    if (movement && event.voice === 2) volume *= .68;
     let pitch = 1;
     if (movement) {
       volume *= event.type === 'stride' ? .23 : event.type === 'land' ? .35 + .34 * (event.power ?? .5) : .55;
