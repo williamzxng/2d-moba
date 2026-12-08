@@ -42,5 +42,3 @@ The checked-in `dist/` directory is the app source and the deployable site. The 
 ## Gameplay preview
 
 https://github.com/user-attachments/assets/284ceca7-237a-4db2-b164-750697f1ed71
-
-[Watch the original recording on X](https://x.com/willz4400/status/2123817338877460663).
