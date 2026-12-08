@@ -41,6 +41,6 @@ The checked-in `dist/` directory is the app source and the deployable site. The 
 
 ## Gameplay preview
 
-[![Rift Rascals gameplay preview](https://pbs.twimg.com/amplify_video_thumb/2123815498915938304/img/t24L5Bg5GXlfNuW1.jpg)](https://x.com/willz4400/status/2123817338877460663)
+https://github.com/user-attachments/assets/284ceca7-237a-4db2-b164-750697f1ed71
 
 [Watch the original recording on X](https://x.com/willz4400/status/2123817338877460663).
