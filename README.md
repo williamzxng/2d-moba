@@ -1,6 +1,6 @@
 # Rift Rascals
 
-[Play Rift Rascals](https://williamzxng.github.io/2d-moba/)
+[Play Rift Rascals](https://williamzxng.github.io/2d-moba/) · [Watch the demo clip on X](https://x.com/willz4400/status/2123817338877460663)
 
 Pick one of six heroes and join a three-on-three battle in Mossbite Hollow. Escort your droids down either lane, break through the gates, and destroy the enemy core. Five bots fill out the teams. You can also spectate an all-bot match.
 
